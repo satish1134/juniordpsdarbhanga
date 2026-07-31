@@ -290,6 +290,8 @@ DEFAULT_CONTENT = {
         "name_size": "md",       # sm | md | lg | xl
         "name_color": "#0a3d29", # hex color for the school name text
         "name_font": "fraunces", # font style key (see displaySizes.js)
+        "tagline_size": "md",    # sm | md | lg | xl (independent tagline size)
+        "tagline_case": "upper", # upper | normal (letter case for tagline)
         "hero_height": "md",     # sm | md | lg
         "gallery_size": "md",    # sm | md | lg
     },

@@ -5,8 +5,14 @@ export const LOGO_ICON_PX = { sm: 22, md: 28, lg: 36, xl: 44 };
 
 // School name font-size (main line) in pixels
 export const NAME_SIZE_PX = { sm: 18, md: 24, lg: 30, xl: 38 };
-// Tagline font-size (small line under name)
-export const TAGLINE_SIZE_PX = { sm: 10, md: 12, lg: 13, xl: 14 };
+// Tagline font-size (independent from name size)
+export const TAGLINE_SIZE_PX = { sm: 10, md: 12, lg: 14, xl: 16 };
+
+// Letter case options for the tagline text
+export const TAGLINE_CASE_OPTIONS = [
+  { key: "upper", label: "UPPER CASE" },
+  { key: "normal", label: "Normal Case" },
+];
 
 // Hero section min height (viewport height percent)
 export const HERO_MIN_VH = { sm: 78, md: 92, lg: 108 };

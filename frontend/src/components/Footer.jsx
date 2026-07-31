@@ -12,7 +12,8 @@ const Footer = () => {
   const logoBox = pick(LOGO_BOX_PX, display.logo_size);
   const logoIcon = pick(LOGO_ICON_PX, display.logo_size);
   const nameSize = pick(NAME_SIZE_PX, display.name_size);
-  const tagSize = pick(TAGLINE_SIZE_PX, display.name_size);
+  const tagSize = pick(TAGLINE_SIZE_PX, display.tagline_size || display.name_size);
+  const tagCase = display.tagline_case === "normal" ? "none" : "uppercase";
   const logoRadius = LOGO_RADIUS_CLASS[display.logo_shape] || LOGO_RADIUS_CLASS.circle;
   const nameFont = fontFamilyFor(display.name_font);
   return (
@@ -47,8 +48,8 @@ const Footer = () => {
                 </div>
                 {schoolInfo.tagline && (
                   <div
-                    className="tracking-[0.22em] uppercase text-[#c99f3b] font-semibold mt-0.5"
-                    style={{ fontSize: tagSize }}
+                    className="tracking-[0.22em] text-[#c99f3b] font-semibold mt-0.5"
+                    style={{ fontSize: tagSize, textTransform: tagCase }}
                   >
                     {schoolInfo.tagline}
                   </div>

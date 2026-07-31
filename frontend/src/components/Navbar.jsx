@@ -13,7 +13,8 @@ const Navbar = ({ onEnquiry }) => {
   const logoBox = pick(LOGO_BOX_PX, display.logo_size);
   const logoIcon = pick(LOGO_ICON_PX, display.logo_size);
   const nameSize = pick(NAME_SIZE_PX, display.name_size);
-  const tagSize = pick(TAGLINE_SIZE_PX, display.name_size);
+  const tagSize = pick(TAGLINE_SIZE_PX, display.tagline_size || display.name_size);
+  const tagCase = display.tagline_case === "normal" ? "none" : "uppercase";
   const logoRadius = LOGO_RADIUS_CLASS[display.logo_shape] || LOGO_RADIUS_CLASS.circle;
   const nameColor = display.name_color || "#0a3d29";
   const nameFont = fontFamilyFor(display.name_font);
@@ -116,8 +117,8 @@ const Navbar = ({ onEnquiry }) => {
               </div>
               {schoolInfo.tagline && (
                 <div
-                  className="tracking-[0.22em] uppercase text-[#0a5f3d]/70 font-semibold mt-0.5"
-                  style={{ fontSize: tagSize }}
+                  className="tracking-[0.22em] text-[#0a5f3d]/70 font-semibold mt-0.5"
+                  style={{ fontSize: tagSize, textTransform: tagCase }}
                 >
                   {schoolInfo.tagline}
                 </div>

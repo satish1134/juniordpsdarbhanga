@@ -6,9 +6,9 @@ import { Button } from "./ui/button";
 import { fetchContent, updateContent, resetContent } from "../lib/api";
 import { useToast } from "../hooks/use-toast";
 import {
-  LOGO_BOX_PX, NAME_SIZE_PX, HERO_MIN_VH, GALLERY_ROW_PX,
+  LOGO_BOX_PX, NAME_SIZE_PX, TAGLINE_SIZE_PX, HERO_MIN_VH, GALLERY_ROW_PX,
   SIZE_OPTIONS_4, SIZE_OPTIONS_3, GALLERY_OPTIONS_3, LOGO_SHAPE_OPTIONS, LOGO_RADIUS_CLASS,
-  NAME_COLOR_PRESETS, NAME_FONT_PRESETS, fontFamilyFor, pick,
+  NAME_COLOR_PRESETS, NAME_FONT_PRESETS, TAGLINE_CASE_OPTIONS, fontFamilyFor, pick,
 } from "../lib/displaySizes";
 
 // Reusable image picker: paste URL or upload file (compressed to <= ~500KB)
@@ -314,6 +314,21 @@ const ContentEditor = ({ onSaved }) => {
               options={SIZE_OPTIONS_4}
               previewMap={NAME_SIZE_PX}
             />
+            <SizeChooser
+              label="Tagline Font Size"
+              hint="Small text shown below the school name (e.g. 'Excellence in Education')."
+              value={(content.display && content.display.tagline_size) || "md"}
+              onChange={(v) => setSection("display", (d) => ({ ...(d || {}), tagline_size: v }))}
+              options={SIZE_OPTIONS_4}
+              previewMap={TAGLINE_SIZE_PX}
+            />
+            <SizeChooser
+              label="Tagline Letter Case"
+              hint="Show the tagline in ALL CAPS or use Normal Case."
+              value={(content.display && content.display.tagline_case) || "upper"}
+              onChange={(v) => setSection("display", (d) => ({ ...(d || {}), tagline_case: v }))}
+              options={TAGLINE_CASE_OPTIONS}
+            />
             {/* Name colour picker */}
             <div className="bg-[#f5f2ea] rounded-2xl border border-[#0a5f3d]/10 p-5">
               <div className="flex items-start justify-between gap-4 mb-4">
@@ -452,7 +467,13 @@ const ContentEditor = ({ onSaved }) => {
                   {content.school_info?.name || "Junior DPS Darbhanga"}
                 </div>
                 {content.school_info?.tagline && (
-                  <div className="tracking-[0.22em] uppercase text-[#0a5f3d]/70 font-semibold mt-1 text-[12px]">
+                  <div
+                    className="tracking-[0.22em] text-[#0a5f3d]/70 font-semibold mt-1"
+                    style={{
+                      fontSize: pick(TAGLINE_SIZE_PX, content.display?.tagline_size || content.display?.name_size),
+                      textTransform: content.display?.tagline_case === "normal" ? "none" : "uppercase",
+                    }}
+                  >
                     {content.school_info.tagline}
                   </div>
                 )}
