@@ -5,12 +5,15 @@ import { Input } from "../components/ui/input";
 import { Button } from "../components/ui/button";
 import { adminLogin } from "../lib/api";
 import { useToast } from "../hooks/use-toast";
+import { useContent } from "../lib/ContentContext";
 
 const AdminLogin = () => {
   const [form, setForm] = useState({ username: "", password: "" });
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
   const navigate = useNavigate();
+  const { content } = useContent();
+  const schoolInfo = content.school_info || {};
 
   const submit = async (e) => {
     e.preventDefault();
@@ -37,12 +40,20 @@ const AdminLogin = () => {
 
       <div className="relative w-full max-w-md">
         <div className="flex items-center gap-3 mb-8">
-          <div className="w-12 h-12 rounded-xl bg-[#c99f3b] flex items-center justify-center">
-            <GraduationCap className="w-6 h-6 text-[#0a3d29]" />
-          </div>
+          {schoolInfo.logo ? (
+            <div className="w-14 h-14 rounded-xl bg-white flex items-center justify-center overflow-hidden p-1">
+              <img src={schoolInfo.logo} alt="School logo" className="w-full h-full object-contain" />
+            </div>
+          ) : (
+            <div className="w-14 h-14 rounded-xl bg-[#c99f3b] flex items-center justify-center">
+              <GraduationCap className="w-7 h-7 text-[#0a3d29]" />
+            </div>
+          )}
           <div>
-            <div className="font-display text-xl font-bold text-[#fff9e6]">Junior DPS</div>
-            <div className="text-[11px] tracking-[0.25em] uppercase text-[#c99f3b]">Admin Console</div>
+            <div className="font-display text-[22px] font-bold text-[#fff9e6] tracking-tight">
+              {schoolInfo.name || "Junior DPS Darbhanga"}
+            </div>
+            <div className="text-[11px] tracking-[0.25em] uppercase text-[#c99f3b] mt-0.5">Admin Console</div>
           </div>
         </div>
 

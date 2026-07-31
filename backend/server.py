@@ -235,6 +235,7 @@ DEFAULT_CONTENT = {
         "altPhone": "+91 9430008181",
         "email": "info@juniordpsdarbhanga.com",
         "timings": "08:00 AM \u2013 03:00 PM (Mon \u2013 Sat)",
+        "logo": "",
     },
     "hero_slides": [
         {"image": "https://images.unsplash.com/photo-1729284440498-19b2295ac7bb?crop=entropy&cs=srgb&fm=jpg&w=1920&q=85", "title": "Where Curiosity Meets Excellence", "subtitle": "A CBSE affiliated institution dedicated to holistic child development in the heart of Darbhanga."},

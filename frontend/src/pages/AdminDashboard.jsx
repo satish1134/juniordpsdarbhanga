@@ -33,7 +33,8 @@ const AdminDashboard = () => {
   const [showEditor, setShowEditor] = useState(false);
   const { toast } = useToast();
   const navigate = useNavigate();
-  const { refresh: refreshPublic } = useContent();
+  const { content, refresh: refreshPublic } = useContent();
+  const schoolInfo = content.school_info || {};
 
   const refresh = React.useCallback(async () => {
     setLoading(true);
@@ -133,11 +134,19 @@ const AdminDashboard = () => {
       <header className="bg-[#0a3d29] text-[#fff9e6] sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#c99f3b] flex items-center justify-center">
-              <GraduationCap className="w-5 h-5 text-[#0a3d29]" />
-            </div>
+            {schoolInfo.logo ? (
+              <div className="w-11 h-11 rounded-xl bg-[#fff9e6] flex items-center justify-center overflow-hidden p-1">
+                <img src={schoolInfo.logo} alt="School logo" className="w-full h-full object-contain" />
+              </div>
+            ) : (
+              <div className="w-11 h-11 rounded-xl bg-[#c99f3b] flex items-center justify-center">
+                <GraduationCap className="w-6 h-6 text-[#0a3d29]" />
+              </div>
+            )}
             <div className="leading-tight">
-              <div className="font-display text-lg font-bold">Junior DPS</div>
+              <div className="font-display text-[20px] font-bold tracking-tight">
+                {schoolInfo.name || "Junior DPS Darbhanga"}
+              </div>
               <div className="text-[10px] tracking-[0.25em] uppercase text-[#c99f3b]">Admin Console</div>
             </div>
           </Link>

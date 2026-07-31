@@ -11,6 +11,7 @@ export const schoolInfo = {
   altPhone: "+91 9430008181",
   email: "info@juniordpsdarbhanga.com",
   timings: "08:00 AM – 03:00 PM (Mon – Sat)",
+  logo: "",
 };
 
 export const stats = [

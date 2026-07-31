@@ -235,11 +235,28 @@ const ContentEditor = ({ onSaved }) => {
       {tab === "school_info" && (
         <SectionShell
           title="School Info"
-          subtitle="Address, phone, email — appears in header, footer and contact page."
+          subtitle="Logo, name, address, phone, email — appears in header, footer and contact page."
           saving={saving}
           onSave={() => save("school_info", content.school_info)}
           onReset={() => reset("school_info")}
         >
+          <div className="mb-6">
+            <Field label="School Logo (transparent PNG recommended)">
+              <div className="grid md:grid-cols-[220px_1fr] gap-5 items-start">
+                <div className="w-full">
+                  <ImagePicker
+                    value={content.school_info.logo || ""}
+                    onChange={(v) => setSection("school_info", (s) => ({ ...s, logo: v }))}
+                    aspect="aspect-square"
+                  />
+                </div>
+                <div className="text-[13px] text-[#1c2a24]/65 leading-relaxed pt-2">
+                  <p>Upload your school logo — it will appear next to the school name in the header, footer, admin login and back-to-top brand block.</p>
+                  <p className="mt-2">Ideal size: square (e.g. 512×512 px). PNG with transparent background looks best. Leave empty to use the default graduation-cap icon.</p>
+                </div>
+              </div>
+            </Field>
+          </div>
           <div className="grid md:grid-cols-2 gap-5">
             {[
               ["name", "School Name"],

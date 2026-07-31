@@ -80,15 +80,27 @@ const Navbar = ({ onEnquiry }) => {
       >
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-3">
-            <div className="relative">
-              <div className="w-11 h-11 rounded-xl bg-[#0a5f3d] flex items-center justify-center shadow-lg shadow-[#0a5f3d]/20">
-                <GraduationCap className="w-6 h-6 text-[#fff9e6]" />
-              </div>
+            <div className="relative shrink-0">
+              {schoolInfo.logo ? (
+                <div className="w-14 h-14 rounded-xl bg-white shadow-lg shadow-[#0a5f3d]/15 border border-[#0a5f3d]/10 flex items-center justify-center overflow-hidden p-1">
+                  <img src={schoolInfo.logo} alt={schoolInfo.name || "School logo"} className="w-full h-full object-contain" />
+                </div>
+              ) : (
+                <div className="w-14 h-14 rounded-xl bg-[#0a5f3d] flex items-center justify-center shadow-lg shadow-[#0a5f3d]/20">
+                  <GraduationCap className="w-7 h-7 text-[#fff9e6]" />
+                </div>
+              )}
               <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-[#c99f3b] border-2 border-[#fbfaf6]"></span>
             </div>
             <div className="leading-tight">
-              <div className="font-display text-[19px] font-bold text-[#0a3d29]">Junior DPS</div>
-              <div className="text-[11px] tracking-[0.22em] uppercase text-[#0a5f3d]/70">Darbhanga</div>
+              <div className="font-display text-[22px] md:text-[26px] font-bold text-[#0a3d29] tracking-tight">
+                {schoolInfo.name || "Junior DPS Darbhanga"}
+              </div>
+              {schoolInfo.tagline && (
+                <div className="text-[11px] md:text-[12px] tracking-[0.22em] uppercase text-[#0a5f3d]/70 font-semibold mt-0.5">
+                  {schoolInfo.tagline}
+                </div>
+              )}
             </div>
           </Link>
 

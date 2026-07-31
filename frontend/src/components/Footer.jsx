@@ -15,12 +15,24 @@ const Footer = () => {
         <div className="grid lg:grid-cols-12 gap-10">
           <div className="lg:col-span-4">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-[#c99f3b] flex items-center justify-center">
-                <GraduationCap className="w-6 h-6 text-[#0a3d29]" />
-              </div>
-              <div>
-                <div className="font-display text-xl font-bold">Junior DPS</div>
-                <div className="text-[11px] tracking-[0.25em] uppercase text-[#c99f3b]">Darbhanga</div>
+              {schoolInfo.logo ? (
+                <div className="w-14 h-14 rounded-xl bg-[#fff9e6] flex items-center justify-center overflow-hidden p-1">
+                  <img src={schoolInfo.logo} alt={schoolInfo.name || "School logo"} className="w-full h-full object-contain" />
+                </div>
+              ) : (
+                <div className="w-14 h-14 rounded-xl bg-[#c99f3b] flex items-center justify-center">
+                  <GraduationCap className="w-7 h-7 text-[#0a3d29]" />
+                </div>
+              )}
+              <div className="leading-tight">
+                <div className="font-display text-[22px] md:text-[24px] font-bold tracking-tight">
+                  {schoolInfo.name || "Junior DPS Darbhanga"}
+                </div>
+                {schoolInfo.tagline && (
+                  <div className="text-[11px] tracking-[0.22em] uppercase text-[#c99f3b] font-semibold mt-0.5">
+                    {schoolInfo.tagline}
+                  </div>
+                )}
               </div>
             </div>
             <p className="mt-6 text-[14.5px] leading-relaxed text-[#fff9e6]/70 max-w-sm">
