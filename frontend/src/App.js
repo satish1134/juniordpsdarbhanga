@@ -3,6 +3,7 @@ import "./App.css";
 import { BrowserRouter, Routes, Route, useLocation, useNavigate, Outlet } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import AdminFloatingLink from "./components/AdminFloatingLink";
 import { Toaster } from "./components/ui/toaster";
 import { ArrowUp } from "lucide-react";
 import HomePage from "./pages/HomePage";
@@ -49,6 +50,7 @@ const PublicLayout = () => {
       <Navbar onEnquiry={scrollToEnquiry} />
       <Outlet context={{ scrollToEnquiry }} />
       <Footer />
+      <AdminFloatingLink />
       {showTop && (
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}

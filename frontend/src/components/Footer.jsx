@@ -1,7 +1,8 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { navLinks } from "../mock";
 import { useContent } from "../lib/ContentContext";
-import { Facebook, Instagram, Youtube, Linkedin, GraduationCap, MapPin, Phone, Mail } from "lucide-react";
+import { Facebook, Instagram, Youtube, Linkedin, GraduationCap, MapPin, Phone, Mail, LockKeyhole } from "lucide-react";
 
 const Footer = () => {
   const { content } = useContent();
@@ -90,6 +91,13 @@ const Footer = () => {
             <a href="#" className="hover:text-[#c99f3b] transition">Privacy Policy</a>
             <a href="#" className="hover:text-[#c99f3b] transition">Terms of Use</a>
             <a href="#" className="hover:text-[#c99f3b] transition">Sitemap</a>
+            <Link
+              to="/admin/login"
+              className="flex items-center gap-1.5 text-[#c99f3b] hover:text-[#fff9e6] transition font-semibold"
+              title="Staff — edit website content"
+            >
+              <LockKeyhole className="w-3.5 h-3.5" /> Staff Login
+            </Link>
           </div>
         </div>
       </div>
