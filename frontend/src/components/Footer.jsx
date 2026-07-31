@@ -1,0 +1,97 @@
+import React from "react";
+import { schoolInfo, navLinks } from "../mock";
+import { Facebook, Instagram, Youtube, Linkedin, GraduationCap, MapPin, Phone, Mail } from "lucide-react";
+
+const Footer = () => {
+  return (
+    <footer className="relative bg-[#0a3d29] text-[#fff9e6] pt-20 pb-8 overflow-hidden">
+      <div className="blob w-[400px] h-[400px] bg-[#167a51] -top-40 -left-40 opacity-30" />
+      <div className="dots-bg absolute inset-0 opacity-30" />
+      <div className="relative max-w-7xl mx-auto px-6">
+        <div className="grid lg:grid-cols-12 gap-10">
+          <div className="lg:col-span-4">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-xl bg-[#c99f3b] flex items-center justify-center">
+                <GraduationCap className="w-6 h-6 text-[#0a3d29]" />
+              </div>
+              <div>
+                <div className="font-display text-xl font-bold">Junior DPS</div>
+                <div className="text-[11px] tracking-[0.25em] uppercase text-[#c99f3b]">Darbhanga</div>
+              </div>
+            </div>
+            <p className="mt-6 text-[14.5px] leading-relaxed text-[#fff9e6]/70 max-w-sm">
+              Nurturing curious minds and kind hearts since {schoolInfo.established}. A modern,
+              CBSE-affiliated day school for children from Nursery through Class X.
+            </p>
+            <div className="mt-6 flex items-center gap-3">
+              {[Facebook, Instagram, Youtube, Linkedin].map((Icon, i) => (
+                <a
+                  key={i}
+                  href="#"
+                  className="w-10 h-10 rounded-full border border-[#fff9e6]/20 flex items-center justify-center hover:bg-[#c99f3b] hover:text-[#0a3d29] hover:border-[#c99f3b] transition"
+                >
+                  <Icon className="w-4 h-4" />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <div className="lg:col-span-2">
+            <div className="text-[11px] tracking-[0.3em] uppercase text-[#c99f3b] font-semibold">Explore</div>
+            <ul className="mt-5 space-y-3">
+              {navLinks.map((l) => (
+                <li key={l.href}>
+                  <a href={l.href} className="text-[14.5px] text-[#fff9e6]/75 hover:text-[#c99f3b] transition">
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="lg:col-span-3">
+            <div className="text-[11px] tracking-[0.3em] uppercase text-[#c99f3b] font-semibold">Quick Links</div>
+            <ul className="mt-5 space-y-3">
+              {["Fee Structure", "School Calendar", "Uniform Guidelines", "Transport Routes", "Parent Login", "Career with us"].map((l) => (
+                <li key={l}>
+                  <a href="#" className="text-[14.5px] text-[#fff9e6]/75 hover:text-[#c99f3b] transition">{l}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="lg:col-span-3">
+            <div className="text-[11px] tracking-[0.3em] uppercase text-[#c99f3b] font-semibold">Reach Us</div>
+            <ul className="mt-5 space-y-4">
+              <li className="flex items-start gap-3 text-[14px] text-[#fff9e6]/80">
+                <MapPin className="w-4 h-4 mt-0.5 text-[#c99f3b]" />
+                <span>{schoolInfo.address}</span>
+              </li>
+              <li className="flex items-start gap-3 text-[14px] text-[#fff9e6]/80">
+                <Phone className="w-4 h-4 mt-0.5 text-[#c99f3b]" />
+                <span>{schoolInfo.phone}</span>
+              </li>
+              <li className="flex items-start gap-3 text-[14px] text-[#fff9e6]/80">
+                <Mail className="w-4 h-4 mt-0.5 text-[#c99f3b]" />
+                <span>{schoolInfo.email}</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-16 pt-8 border-t border-[#fff9e6]/10 flex flex-col md:flex-row items-center justify-between gap-4">
+          <p className="text-[13px] text-[#fff9e6]/60">
+            © {new Date().getFullYear()} Junior DPS Darbhanga. All rights reserved.
+          </p>
+          <div className="flex items-center gap-6 text-[13px] text-[#fff9e6]/60">
+            <a href="#" className="hover:text-[#c99f3b] transition">Privacy Policy</a>
+            <a href="#" className="hover:text-[#c99f3b] transition">Terms of Use</a>
+            <a href="#" className="hover:text-[#c99f3b] transition">Sitemap</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+};
+
+export default Footer;
