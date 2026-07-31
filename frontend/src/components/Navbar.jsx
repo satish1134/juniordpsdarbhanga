@@ -1,36 +1,60 @@
 import React, { useEffect, useState } from "react";
 import { Menu, X, Phone, Mail, MapPin, GraduationCap } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { navLinks, schoolInfo } from "../mock";
 import { Button } from "./ui/button";
 
 const Navbar = ({ onEnquiry }) => {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState("#home");
+  const [active, setActive] = useState("");
+  const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 30);
-      const sections = navLinks.map((n) => n.href.replace("#", ""));
-      for (const id of sections) {
-        const el = document.getElementById(id);
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          if (rect.top <= 120 && rect.bottom >= 120) {
-            setActive("#" + id);
-            break;
+      if (location.pathname === "/") {
+        const sections = ["home", "about", "academics", "facilities", "gallery", "contact"];
+        for (const id of sections) {
+          const el = document.getElementById(id);
+          if (el) {
+            const rect = el.getBoundingClientRect();
+            if (rect.top <= 120 && rect.bottom >= 120) {
+              setActive("#" + id);
+              break;
+            }
           }
         }
+      } else {
+        setActive(location.pathname);
       }
     };
     window.addEventListener("scroll", onScroll);
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [location.pathname]);
+
+  const handleClick = (l, e) => {
+    if (l.hash) {
+      e.preventDefault();
+      if (location.pathname !== "/") {
+        navigate("/" + l.hash);
+      } else {
+        const el = document.getElementById(l.hash.replace("#", ""));
+        if (el) el.scrollIntoView({ behavior: "smooth" });
+      }
+      setOpen(false);
+    }
+  };
+
+  const isActive = (l) => {
+    if (l.hash) return active === l.hash && location.pathname === "/";
+    return location.pathname === l.route;
+  };
 
   return (
     <>
-      {/* Top strip */}
       <div className="hidden md:block bg-[#0a5f3d] text-[#fff9e6] text-[13px]">
         <div className="max-w-7xl mx-auto px-6 py-2 flex items-center justify-between">
           <div className="flex items-center gap-6">
@@ -52,7 +76,7 @@ const Navbar = ({ onEnquiry }) => {
         }`}
       >
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          <a href="#home" className="flex items-center gap-3">
+          <Link to="/" className="flex items-center gap-3">
             <div className="relative">
               <div className="w-11 h-11 rounded-xl bg-[#0a5f3d] flex items-center justify-center shadow-lg shadow-[#0a5f3d]/20">
                 <GraduationCap className="w-6 h-6 text-[#fff9e6]" />
@@ -63,20 +87,33 @@ const Navbar = ({ onEnquiry }) => {
               <div className="font-display text-[19px] font-bold text-[#0a3d29]">Junior DPS</div>
               <div className="text-[11px] tracking-[0.22em] uppercase text-[#0a5f3d]/70">Darbhanga</div>
             </div>
-          </a>
+          </Link>
 
-          <nav className="hidden lg:flex items-center gap-9">
-            {navLinks.map((l) => (
-              <a
-                key={l.href}
-                href={l.href}
-                className={`nav-underline text-[14px] font-medium tracking-wide text-[#1c2a24] hover:text-[#0a5f3d] ${
-                  active === l.href ? "active text-[#0a5f3d]" : ""
-                }`}
-              >
-                {l.label}
-              </a>
-            ))}
+          <nav className="hidden lg:flex items-center gap-7">
+            {navLinks.map((l) =>
+              l.hash ? (
+                <a
+                  key={l.href}
+                  href={l.href}
+                  onClick={(e) => handleClick(l, e)}
+                  className={`nav-underline text-[14px] font-medium tracking-wide text-[#1c2a24] hover:text-[#0a5f3d] ${
+                    isActive(l) ? "active text-[#0a5f3d]" : ""
+                  }`}
+                >
+                  {l.label}
+                </a>
+              ) : (
+                <Link
+                  key={l.href}
+                  to={l.route}
+                  className={`nav-underline text-[14px] font-medium tracking-wide text-[#1c2a24] hover:text-[#0a5f3d] ${
+                    isActive(l) ? "active text-[#0a5f3d]" : ""
+                  }`}
+                >
+                  {l.label}
+                </Link>
+              )
+            )}
           </nav>
 
           <div className="hidden md:block">
@@ -100,16 +137,27 @@ const Navbar = ({ onEnquiry }) => {
         {open && (
           <div className="lg:hidden bg-[#fbfaf6] border-t border-[#0a5f3d]/10">
             <div className="px-6 py-4 flex flex-col gap-1">
-              {navLinks.map((l) => (
-                <a
-                  key={l.href}
-                  href={l.href}
-                  onClick={() => setOpen(false)}
-                  className="py-3 border-b border-[#0a5f3d]/5 text-[#1c2a24] font-medium"
-                >
-                  {l.label}
-                </a>
-              ))}
+              {navLinks.map((l) =>
+                l.hash ? (
+                  <a
+                    key={l.href}
+                    href={l.href}
+                    onClick={(e) => handleClick(l, e)}
+                    className="py-3 border-b border-[#0a5f3d]/5 text-[#1c2a24] font-medium"
+                  >
+                    {l.label}
+                  </a>
+                ) : (
+                  <Link
+                    key={l.href}
+                    to={l.route}
+                    onClick={() => setOpen(false)}
+                    className="py-3 border-b border-[#0a5f3d]/5 text-[#1c2a24] font-medium"
+                  >
+                    {l.label}
+                  </Link>
+                )
+              )}
               <Button
                 onClick={() => { setOpen(false); onEnquiry(); }}
                 className="mt-4 bg-[#0a5f3d] hover:bg-[#084a30] text-[#fff9e6] rounded-full h-11 font-semibold"

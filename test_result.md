@@ -101,3 +101,220 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+
+user_problem_statement: "Junior DPS Darbhanga School Website - Backend API Testing"
+
+backend:
+  - task: "Root API endpoint"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "GET /api/ returns correct message 'Junior DPS Darbhanga API'. Test passed."
+
+  - task: "Enquiry creation endpoint"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "POST /api/enquiries creates enquiry with id, status='new', created_at. All fields persist correctly. Test passed."
+
+  - task: "Admin authentication - login success"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "POST /api/admin/login with correct credentials (admin/admin123) returns valid JWT token and username. Test passed."
+
+  - task: "Admin authentication - login failure"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "POST /api/admin/login with wrong password correctly returns 401 Unauthorized. Test passed."
+
+  - task: "Admin profile endpoint with token"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "GET /api/admin/me with valid Bearer token returns {username, role}. Test passed."
+
+  - task: "Admin profile endpoint without token"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "GET /api/admin/me without token correctly returns 401 Unauthorized. Test passed."
+
+  - task: "List enquiries with authentication"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "GET /api/enquiries with valid Bearer token returns list of enquiries including created test enquiry. Test passed."
+
+  - task: "List enquiries without authentication"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "GET /api/enquiries without token correctly returns 401 Unauthorized. Test passed."
+
+  - task: "Update enquiry status"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "PATCH /api/enquiries/{id} with Bearer token and {status: 'contacted'} successfully updates enquiry status. Test passed."
+
+  - task: "Public news listing"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "GET /api/news (public, no auth) returns list of 3 seeded news items (Admissions, Science Fair, Reading Challenge). Test passed."
+
+  - task: "Create news article"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "POST /api/news with Bearer token and complete news payload creates news article with id. Test passed."
+
+  - task: "Update news article"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "PUT /api/news/{id} with Bearer token successfully updates news article. Changes reflected correctly. Test passed."
+
+  - task: "Delete news article"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "DELETE /api/news/{id} with Bearer token successfully deletes news article. Test passed."
+
+  - task: "Delete enquiry"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "DELETE /api/enquiries/{id} with Bearer token successfully deletes enquiry. Test passed."
+
+  - task: "MongoDB data persistence"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "All write operations (create, update, delete) persist correctly in MongoDB. Verified by creating test enquiry, retrieving it, and confirming data integrity. Database shows 3 seeded news items and proper cleanup of test data. Test passed."
+
+frontend:
+  - task: "Frontend testing"
+    implemented: false
+    working: "NA"
+    file: ""
+    stuck_count: 0
+    priority: "low"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "Frontend testing not performed as per system instructions - testing agent only tests backend APIs."
+
+metadata:
+  created_by: "testing_agent"
+  version: "1.0"
+  test_sequence: 1
+  run_ui: false
+  test_date: "2026-07-31"
+  backend_url: "https://dps-redesign-hub.preview.emergentagent.com/api"
+
+test_plan:
+  current_focus:
+    - "All backend API endpoints tested"
+  stuck_tasks: []
+  test_all: true
+  test_priority: "high_first"
+  test_results: "15/15 tests passed (100% success rate)"
+
+agent_communication:
+  - agent: "testing"
+    message: "Comprehensive backend API testing completed. All 14 specified endpoints tested plus MongoDB persistence verification. Results: 15/15 tests passed (100% success rate). All endpoints working correctly: root endpoint, enquiry CRUD, admin authentication (success/failure cases), admin profile (with/without token), news CRUD (public and authenticated), and MongoDB data persistence. Admin credentials (admin/admin123) working as configured in backend .env. JWT token generation and validation working correctly. All authorization checks (401 responses) functioning properly. MongoDB shows correct data: 3 seeded news items, proper cleanup of test data. Backend is production-ready."

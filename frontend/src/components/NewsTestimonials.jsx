@@ -1,8 +1,15 @@
-import React from "react";
-import { news, testimonials } from "../mock";
+import React, { useEffect, useState } from "react";
+import { testimonials } from "../mock";
+import { fetchNews } from "../lib/api";
 import { Calendar, ArrowUpRight, Quote } from "lucide-react";
 
 const NewsTestimonials = () => {
+  const [news, setNews] = useState([]);
+
+  useEffect(() => {
+    fetchNews().then((r) => setNews(r.data || [])).catch(() => setNews([]));
+  }, []);
+
   return (
     <section className="relative py-24">
       <div className="max-w-7xl mx-auto px-6">
@@ -14,36 +21,48 @@ const NewsTestimonials = () => {
               News, notices & <span className="italic text-[#c99f3b] font-medium">events.</span>
             </h2>
           </div>
-          <a href="#" className="text-[14px] font-semibold text-[#0a5f3d] hover:text-[#0a3d29] flex items-center gap-2">
-            View all updates <ArrowUpRight className="w-4 h-4" />
-          </a>
         </div>
 
-        <div className="mt-12 grid md:grid-cols-3 gap-5">
-          {news.map((n, i) => (
-            <article
-              key={i}
-              className="lift group bg-white rounded-3xl p-7 border border-[#0a5f3d]/10 flex flex-col"
-            >
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0a5f3d]/8 text-[#0a5f3d] text-[11px] font-semibold tracking-widest uppercase">
-                  {n.tag}
-                </span>
-                <span className="flex items-center gap-1.5 text-[12px] text-[#1c2a24]/60">
-                  <Calendar className="w-3.5 h-3.5" /> {n.date}
-                </span>
-              </div>
-              <h3 className="font-display text-xl font-semibold text-[#0a3d29] mt-5 leading-snug">
-                {n.title}
-              </h3>
-              <p className="mt-4 text-[14.5px] leading-relaxed text-[#1c2a24]/70 flex-1">{n.excerpt}</p>
-              <div className="mt-6 flex items-center gap-2 text-[13px] font-semibold text-[#0a5f3d]">
-                <span>Read more</span>
-                <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-              </div>
-            </article>
-          ))}
-        </div>
+        {news.length === 0 ? (
+          <div className="mt-12 text-center py-16 text-[#1c2a24]/50 text-sm">
+            No updates published yet — check back soon.
+          </div>
+        ) : (
+          <div className="mt-12 grid md:grid-cols-3 gap-5">
+            {news.slice(0, 3).map((n, i) => (
+              <article
+                key={n.id || i}
+                className="lift group bg-white rounded-3xl border border-[#0a5f3d]/10 flex flex-col overflow-hidden"
+              >
+                {n.cover_image ? (
+                  <div className="h-44 overflow-hidden zoom-parent">
+                    <img src={n.cover_image} alt={n.title} className="w-full h-full object-cover" />
+                  </div>
+                ) : (
+                  <div className="h-44 bg-gradient-to-br from-[#0a5f3d] to-[#0a3d29]" />
+                )}
+                <div className="p-7 flex-1 flex flex-col">
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0a5f3d]/8 text-[#0a5f3d] text-[11px] font-semibold tracking-widest uppercase">
+                      {n.tag}
+                    </span>
+                    <span className="flex items-center gap-1.5 text-[12px] text-[#1c2a24]/60">
+                      <Calendar className="w-3.5 h-3.5" /> {n.date}
+                    </span>
+                  </div>
+                  <h3 className="font-display text-xl font-semibold text-[#0a3d29] mt-5 leading-snug">
+                    {n.title}
+                  </h3>
+                  <p className="mt-3 text-[14.5px] leading-relaxed text-[#1c2a24]/70 flex-1">{n.excerpt}</p>
+                  <div className="mt-6 flex items-center gap-2 text-[13px] font-semibold text-[#0a5f3d]">
+                    <span>Read more</span>
+                    <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
 
         {/* Testimonials */}
         <div className="mt-24">
@@ -56,10 +75,7 @@ const NewsTestimonials = () => {
 
           <div className="mt-14 grid md:grid-cols-3 gap-5">
             {testimonials.map((t, i) => (
-              <div
-                key={i}
-                className="lift bg-[#0a3d29] text-[#fff9e6] rounded-3xl p-8 relative overflow-hidden"
-              >
+              <div key={i} className="lift bg-[#0a3d29] text-[#fff9e6] rounded-3xl p-8 relative overflow-hidden">
                 <Quote className="w-10 h-10 text-[#c99f3b] mb-6" strokeWidth={2.5} />
                 <p className="text-[15.5px] leading-[1.8] text-[#fff9e6]/90 italic">&ldquo;{t.quote}&rdquo;</p>
                 <div className="mt-8 pt-6 border-t border-[#fff9e6]/15">

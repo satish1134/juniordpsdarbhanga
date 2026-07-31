@@ -21,50 +21,39 @@ export const stats = [
 ];
 
 export const navLinks = [
-  { label: "Home", href: "#home" },
-  { label: "About", href: "#about" },
-  { label: "Academics", href: "#academics" },
-  { label: "Facilities", href: "#facilities" },
-  { label: "Gallery", href: "#gallery" },
-  { label: "Admissions", href: "#admissions" },
-  { label: "Contact", href: "#contact" },
+  { label: "Home", href: "/#home", route: "/", hash: "#home" },
+  { label: "About", href: "/#about", route: "/", hash: "#about" },
+  { label: "Academics", href: "/#academics", route: "/", hash: "#academics" },
+  { label: "Facilities", href: "/#facilities", route: "/", hash: "#facilities" },
+  { label: "Gallery", href: "/#gallery", route: "/", hash: "#gallery" },
+  { label: "Fees", href: "/fees", route: "/fees" },
+  { label: "Calendar", href: "/calendar", route: "/calendar" },
+  { label: "Contact", href: "/#contact", route: "/", hash: "#contact" },
 ];
 
 export const heroSlides = [
   {
-    image: "https://images.unsplash.com/photo-1629872928185-171e13c8e58b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODd8MHwxfHNlYXJjaHwzfHxJbmRpYW4lMjBzY2hvb2wlMjBjaGlsZHJlbnxlbnwwfHx8fDE3ODU0NjkyMTV8MA&ixlib=rb-4.1.0&q=85&w=1920",
+    image: "https://images.unsplash.com/photo-1729284440498-19b2295ac7bb?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjh8MHwxfHNlYXJjaHwxfHxzdHVkZW50cyUyMHVuaWZvcm18ZW58MHx8fHwxNzg1NDcwMTM5fDA&ixlib=rb-4.1.0&q=85&w=1920",
     title: "Where Curiosity Meets Excellence",
     subtitle: "A CBSE affiliated institution dedicated to holistic child development in the heart of Darbhanga.",
   },
   {
-    image: "https://images.unsplash.com/photo-1524069290683-0457abfe42c3?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODd8MHwxfHNlYXJjaHwxfHxJbmRpYW4lMjBzY2hvb2wlMjBjaGlsZHJlbnxlbnwwfHx8fDE3ODU0NjkyMTV8MA&ixlib=rb-4.1.0&q=85&w=1920",
+    image: "https://images.unsplash.com/photo-1524069290683-0457abfe42c3?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2MzR8MHwxfHNlYXJjaHwxfHxJbmRpYW4lMjBzY2hvb2x8ZW58MHx8fHwxNzg0NjEwNzEyfDA&ixlib=rb-4.1.0&q=85&w=1920",
     title: "Learning Beyond Textbooks",
     subtitle: "Modern pedagogy blended with values that stay with our children for a lifetime.",
   },
   {
-    image: "https://images.unsplash.com/photo-1577896851231-70ef18881754?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzl8MHwxfHNlYXJjaHw0fHxzY2hvb2wlMjBjbGFzc3Jvb218ZW58MHx8fHwxNzg1NDY5MjE1fDA&ixlib=rb-4.1.0&q=85&w=1920",
+    image: "https://images.unsplash.com/photo-1709290749293-c6152a187b14?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2MzR8MHwxfHNlYXJjaHwyfHxJbmRpYW4lMjBzY2hvb2x8ZW58MHx8fHwxNzg0NjEwNzEzfDA&ixlib=rb-4.1.0&q=85&w=1920",
     title: "Every Child, A Bright Star",
     subtitle: "Individual attention, small class sizes and mentors who truly care.",
   },
 ];
 
 export const aboutHighlights = [
-  {
-    title: "Value-Driven Education",
-    desc: "We blend academic rigour with Indian values, integrity and empathy to raise thoughtful citizens.",
-  },
-  {
-    title: "Experienced Faculty",
-    desc: "Passionate teachers with decades of collective experience across CBSE curriculum.",
-  },
-  {
-    title: "Safe & Modern Campus",
-    desc: "Air conditioned classrooms, CCTV surveillance and a warm nurturing environment.",
-  },
-  {
-    title: "Beyond Academics",
-    desc: "Music, sports, arts, robotics and career counselling from Class V onwards.",
-  },
+  { title: "Value-Driven Education", desc: "We blend academic rigour with Indian values, integrity and empathy to raise thoughtful citizens." },
+  { title: "Experienced Faculty", desc: "Passionate teachers with decades of collective experience across CBSE curriculum." },
+  { title: "Safe & Modern Campus", desc: "Air conditioned classrooms, CCTV surveillance and a warm nurturing environment." },
+  { title: "Beyond Academics", desc: "Music, sports, arts, robotics and career counselling from Class V onwards." },
 ];
 
 export const programs = [
@@ -74,7 +63,7 @@ export const programs = [
     ageRange: "3 – 5 years",
     desc: "Play-based learning that awakens curiosity, motor skills and confidence in our youngest learners.",
     highlights: ["Activity based learning", "Story & rhyme sessions", "Creative art corners"],
-    image: "https://images.unsplash.com/photo-1569173675610-42c361a86e37?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODd8MHwxfHNlYXJjaHw0fHxJbmRpYW4lMjBzY2hvb2wlMjBjaGlsZHJlbnxlbnwwfHx8fDE3ODU0NjkyMTV8MA&ixlib=rb-4.1.0&q=85&w=1200",
+    image: "https://images.unsplash.com/photo-1607211851821-8be3cd6146f0?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2ODl8MHwxfHNlYXJjaHw0fHxraWRzJTIwYXJ0fGVufDB8fHx8MTc4NTQ3MDE1M3ww&ixlib=rb-4.1.0&q=85&w=1200",
   },
   {
     level: "Primary",
@@ -82,7 +71,7 @@ export const programs = [
     ageRange: "6 – 10 years",
     desc: "Foundational literacy, numeracy and critical thinking supported by a caring mentor system.",
     highlights: ["CBSE aligned curriculum", "Reading & writing labs", "Life skill workshops"],
-    image: "https://images.pexels.com/photos/33415745/pexels-photo-33415745.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    image: "https://images.unsplash.com/photo-1642140027867-e5983a32119c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjh8MHwxfHNlYXJjaHw0fHxzdHVkZW50cyUyMHVuaWZvcm18ZW58MHx8fHwxNzg1NDcwMTM5fDA&ixlib=rb-4.1.0&q=85&w=1200",
   },
   {
     level: "Middle & Senior",
@@ -107,53 +96,20 @@ export const facilities = [
 ];
 
 export const galleryImages = [
-  { src: "https://images.unsplash.com/photo-1591123120675-6f7f1aae0e5b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njd8MHwxfHNlYXJjaHwxfHxzY2hvb2wlMjBjYW1wdXN8ZW58MHx8fHwxNzg1NDY5MjIwfDA&ixlib=rb-4.1.0&q=85&w=1000", caption: "Annual Sports Day 2025", tag: "Sports" },
+  { src: "https://images.unsplash.com/photo-1729284440498-19b2295ac7bb?crop=entropy&cs=srgb&fm=jpg&w=1000&q=85", caption: "Morning Assembly", tag: "Events" },
   { src: "https://images.pexels.com/photos/18471527/pexels-photo-18471527.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940", caption: "Young Scientists in Action", tag: "Academics" },
-  { src: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2OTV8MHwxfHNlYXJjaHw0fHxsaWJyYXJ5fGVufDB8fHx8MTc4NTQ2OTIyNnww&ixlib=rb-4.1.0&q=85&w=1000", caption: "Silent Reading Hour", tag: "Library" },
-  { src: "https://images.pexels.com/photos/10638115/pexels-photo-10638115.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940", caption: "Little Coders Club", tag: "Tech" },
-  { src: "https://images.unsplash.com/photo-1549896869-ca27eeffe4fb?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDN8MHwxfHNlYXJjaHwxfHxzcG9ydHMlMjBncm91bmR8ZW58MHx8fHwxNzg1NDY5MjI2fDA&ixlib=rb-4.1.0&q=85&w=1000", caption: "Inter-house Football Cup", tag: "Sports" },
-  { src: "https://images.unsplash.com/photo-1592066575517-58df903152f2?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njd8MHwxfHNlYXJjaHwyfHxzY2hvb2wlMjBjYW1wdXN8ZW58MHx8fHwxNzg1NDY5MjIwfDA&ixlib=rb-4.1.0&q=85&w=1000", caption: "Republic Day Celebrations", tag: "Events" },
-  { src: "https://images.pexels.com/photos/9572540/pexels-photo-9572540.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940", caption: "Story Time with Seniors", tag: "Library" },
+  { src: "https://images.unsplash.com/photo-1680178776508-41a276595b0f?crop=entropy&cs=srgb&fm=jpg&w=1000&q=85", caption: "Reading Corner", tag: "Library" },
+  { src: "https://images.unsplash.com/photo-1607211851821-8be3cd6146f0?crop=entropy&cs=srgb&fm=jpg&w=1000&q=85", caption: "Little Artists at Work", tag: "Arts" },
+  { src: "https://images.unsplash.com/photo-1595210382266-2d0077c1f541?crop=entropy&cs=srgb&fm=jpg&w=1000&q=85", caption: "Inter-house Cricket Cup", tag: "Sports" },
+  { src: "https://images.unsplash.com/photo-1463592177119-bab2a00f3ccb?crop=entropy&cs=srgb&fm=jpg&w=1000&q=85", caption: "Annual Cultural Fest", tag: "Events" },
+  { src: "https://images.pexels.com/photos/19760978/pexels-photo-19760978.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940", caption: "Safe School Transport", tag: "Campus" },
   { src: "https://images.pexels.com/photos/10638069/pexels-photo-10638069.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940", caption: "Digital Learning Session", tag: "Tech" },
 ];
 
-export const news = [
-  {
-    date: "12 Jul 2025",
-    tag: "Admissions",
-    title: "Admissions open for Session 2025-26",
-    excerpt: "Registrations now open for Nursery to Class IX. Limited seats available — apply early to secure your child's future.",
-  },
-  {
-    date: "28 Jun 2025",
-    tag: "Achievement",
-    title: "Our students shine at CBSE Region-level Science Fair",
-    excerpt: "Three of our senior students bagged medals at the CBSE regional science exhibition held in Patna.",
-  },
-  {
-    date: "14 Jun 2025",
-    tag: "Event",
-    title: "Summer Reading Challenge launched",
-    excerpt: "An 8-week reading marathon with rewards, book clubs and author interactions for students of all ages.",
-  },
-];
-
 export const testimonials = [
-  {
-    name: "Priya Sharma",
-    role: "Parent, Class IV",
-    quote: "The teachers at Junior DPS Darbhanga genuinely care. My daughter looks forward to school every single day — that says everything.",
-  },
-  {
-    name: "Rakesh Kumar",
-    role: "Parent, Class VIII",
-    quote: "The balance between academics, sports and moral values is remarkable. My son has grown into a confident, curious learner.",
-  },
-  {
-    name: "Anjali Jha",
-    role: "Alumnus, Class of 2022",
-    quote: "The foundation I received here helped me crack my board exams comfortably. The mentors are still just a call away.",
-  },
+  { name: "Priya Sharma", role: "Parent, Class IV", quote: "The teachers at Junior DPS Darbhanga genuinely care. My daughter looks forward to school every single day — that says everything." },
+  { name: "Rakesh Kumar", role: "Parent, Class VIII", quote: "The balance between academics, sports and moral values is remarkable. My son has grown into a confident, curious learner." },
+  { name: "Anjali Jha", role: "Alumnus, Class of 2022", quote: "The foundation I received here helped me crack my board exams comfortably. The mentors are still just a call away." },
 ];
 
 export const principalMessage = {
@@ -169,4 +125,43 @@ export const admissionSteps = [
   { step: 2, title: "Interaction", desc: "A friendly interaction with the child and parents to understand needs and expectations." },
   { step: 3, title: "Documentation", desc: "Submit birth certificate, previous report card, address proof and passport photos." },
   { step: 4, title: "Fee Payment & Welcome", desc: "Complete admission fee payment and receive your welcome kit — you're home!" },
+];
+
+// Fee data
+export const feeStructure = [
+  { class: "Nursery – KG", admission: 8000, annual: 6000, tuition: 2800, transport: 1500 },
+  { class: "Class I – II", admission: 9000, annual: 7000, tuition: 3200, transport: 1500 },
+  { class: "Class III – V", admission: 10000, annual: 8000, tuition: 3600, transport: 1800 },
+  { class: "Class VI – VIII", admission: 11000, annual: 9000, tuition: 4200, transport: 1800 },
+  { class: "Class IX – X", admission: 12000, annual: 10000, tuition: 4800, transport: 2000 },
+];
+
+export const feeNotes = [
+  "Admission fee is a one-time payment charged at the time of enrolment.",
+  "Tuition fee is billed on a monthly basis; annual charges are collected once a year in April.",
+  "Transport fee varies based on distance zone; the amount shown is the base rate.",
+  "Sibling discount of 10% on tuition applies from the second child onwards.",
+  "All fees are payable via bank transfer, UPI, or at the school office.",
+];
+
+// Calendar / events data
+export const calendarEvents = [
+  { date: "2025-04-01", title: "New Academic Session Begins", type: "Academic", desc: "Session 2025-26 commences for all classes." },
+  { date: "2025-04-14", title: "Ambedkar Jayanti", type: "Holiday", desc: "School remains closed." },
+  { date: "2025-05-01", title: "Labour Day", type: "Holiday", desc: "School remains closed." },
+  { date: "2025-05-20", title: "Summer Reading Challenge Kick-off", type: "Event", desc: "8-week reading marathon launches with class-wise book lists." },
+  { date: "2025-05-25", title: "Summer Vacation Begins", type: "Break", desc: "Vacation from 25 May – 15 June." },
+  { date: "2025-06-16", title: "School Reopens", type: "Academic", desc: "Classes resume after summer vacation." },
+  { date: "2025-07-15", title: "First Unit Test", type: "Exam", desc: "Unit test for Classes III to X (schedule shared with class teachers)." },
+  { date: "2025-08-15", title: "Independence Day Celebration", type: "Event", desc: "Flag hoisting, cultural programs and student speeches." },
+  { date: "2025-09-05", title: "Teachers' Day", type: "Event", desc: "Students celebrate their mentors with performances and cards." },
+  { date: "2025-09-20", title: "Half-Yearly Examinations", type: "Exam", desc: "For Classes III to X; datesheet issued a week prior." },
+  { date: "2025-10-02", title: "Gandhi Jayanti", type: "Holiday", desc: "School remains closed." },
+  { date: "2025-10-15", title: "Annual Sports Meet", type: "Event", desc: "Two-day sports meet on campus grounds — parents invited." },
+  { date: "2025-11-01", title: "Diwali Break", type: "Break", desc: "School closed from 1 – 5 November." },
+  { date: "2025-12-15", title: "Winter Carnival & Fete", type: "Event", desc: "Food stalls, games and cultural performances open to families." },
+  { date: "2026-01-26", title: "Republic Day Celebration", type: "Event", desc: "Cultural programs and prize distribution." },
+  { date: "2026-02-15", title: "Annual Function", type: "Event", desc: "Showcasing student talent across dance, drama and music." },
+  { date: "2026-03-01", title: "Final Examinations Begin", type: "Exam", desc: "Board exams (X) and annual exams for other classes." },
+  { date: "2026-04-15", title: "Result Declaration", type: "Academic", desc: "Results shared with parents; new session planning begins." },
 ];

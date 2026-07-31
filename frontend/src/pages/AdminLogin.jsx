@@ -1,0 +1,99 @@
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { GraduationCap, Lock, User, Loader2, ArrowRight } from "lucide-react";
+import { Input } from "../components/ui/input";
+import { Button } from "../components/ui/button";
+import { adminLogin } from "../lib/api";
+import { useToast } from "../hooks/use-toast";
+
+const AdminLogin = () => {
+  const [form, setForm] = useState({ username: "", password: "" });
+  const [loading, setLoading] = useState(false);
+  const { toast } = useToast();
+  const navigate = useNavigate();
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!form.username || !form.password) return;
+    setLoading(true);
+    try {
+      const res = await adminLogin(form.username, form.password);
+      localStorage.setItem("jdps_admin_token", res.data.token);
+      localStorage.setItem("jdps_admin_user", res.data.username);
+      toast({ title: "Welcome back", description: `Signed in as ${res.data.username}` });
+      navigate("/admin");
+    } catch (err) {
+      const msg = err?.response?.data?.detail || "Invalid credentials";
+      toast({ title: "Sign in failed", description: String(msg) });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#0a3d29] flex items-center justify-center px-6 py-20 relative overflow-hidden">
+      <div className="blob w-[500px] h-[500px] bg-[#c99f3b] -top-40 -right-40 opacity-25" />
+      <div className="blob w-[400px] h-[400px] bg-[#167a51] -bottom-40 -left-40 opacity-40" />
+      <div className="dots-bg absolute inset-0 opacity-25" />
+
+      <div className="relative w-full max-w-md">
+        <div className="flex items-center gap-3 mb-8">
+          <div className="w-12 h-12 rounded-xl bg-[#c99f3b] flex items-center justify-center">
+            <GraduationCap className="w-6 h-6 text-[#0a3d29]" />
+          </div>
+          <div>
+            <div className="font-display text-xl font-bold text-[#fff9e6]">Junior DPS</div>
+            <div className="text-[11px] tracking-[0.25em] uppercase text-[#c99f3b]">Admin Console</div>
+          </div>
+        </div>
+
+        <div className="bg-[#fff9e6] rounded-3xl p-8 shadow-2xl">
+          <h1 className="font-display text-3xl font-bold text-[#0a3d29]">Welcome back</h1>
+          <p className="text-[14px] text-[#1c2a24]/70 mt-2">Sign in to manage enquiries and news.</p>
+
+          <form onSubmit={submit} className="mt-8 space-y-5">
+            <div>
+              <label className="text-[11px] tracking-[0.25em] uppercase text-[#0a5f3d] font-semibold">Username</label>
+              <div className="mt-2 relative">
+                <User className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-[#0a5f3d]/60" />
+                <Input
+                  value={form.username}
+                  onChange={(e) => setForm({ ...form, username: e.target.value })}
+                  className="pl-11 h-12 bg-white border-[#0a5f3d]/15 rounded-xl focus-visible:ring-[#0a5f3d]"
+                  placeholder="admin"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="text-[11px] tracking-[0.25em] uppercase text-[#0a5f3d] font-semibold">Password</label>
+              <div className="mt-2 relative">
+                <Lock className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-[#0a5f3d]/60" />
+                <Input
+                  type="password"
+                  value={form.password}
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  className="pl-11 h-12 bg-white border-[#0a5f3d]/15 rounded-xl focus-visible:ring-[#0a5f3d]"
+                  placeholder="••••••••"
+                />
+              </div>
+            </div>
+
+            <Button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-[#0a5f3d] hover:bg-[#084a30] text-[#fff9e6] rounded-full h-12 font-semibold text-[15px] shadow-lg disabled:opacity-70"
+            >
+              {loading ? (<><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Signing in…</>) : (<>Sign In <ArrowRight className="w-4 h-4 ml-2" /></>)}
+            </Button>
+          </form>
+
+          <div className="mt-6 pt-6 border-t border-[#0a5f3d]/10 text-[12px] text-[#1c2a24]/60 leading-relaxed">
+            <strong className="text-[#0a3d29]">Demo credentials:</strong> username <code className="text-[#0a5f3d] font-semibold">admin</code> · password <code className="text-[#0a5f3d] font-semibold">admin123</code>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default AdminLogin;

@@ -1,27 +1,34 @@
 import React, { useState } from "react";
 import { schoolInfo } from "../mock";
-import { MapPin, Phone, Mail, Clock, Send } from "lucide-react";
+import { MapPin, Phone, Mail, Clock, Send, Loader2 } from "lucide-react";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import { Button } from "./ui/button";
 import { useToast } from "../hooks/use-toast";
+import { submitEnquiry } from "../lib/api";
 
 const Contact = () => {
   const { toast } = useToast();
   const [form, setForm] = useState({ name: "", email: "", phone: "", grade: "", message: "" });
+  const [loading, setLoading] = useState(false);
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     if (!form.name || !form.email || !form.phone) {
       toast({ title: "Please complete required fields", description: "Name, email and phone are required." });
       return;
     }
-    // Save to localStorage as mock
-    const existing = JSON.parse(localStorage.getItem("jdps_enquiries") || "[]");
-    existing.push({ ...form, at: new Date().toISOString() });
-    localStorage.setItem("jdps_enquiries", JSON.stringify(existing));
-    toast({ title: "Enquiry submitted", description: "Thank you! Our admissions team will reach out within 24 hours." });
-    setForm({ name: "", email: "", phone: "", grade: "", message: "" });
+    setLoading(true);
+    try {
+      await submitEnquiry(form);
+      toast({ title: "Enquiry submitted", description: "Thank you! Our admissions team will reach out within 24 hours." });
+      setForm({ name: "", email: "", phone: "", grade: "", message: "" });
+    } catch (err) {
+      const msg = err?.response?.data?.detail || err.message || "Something went wrong";
+      toast({ title: "Could not submit enquiry", description: String(msg) });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -129,10 +136,14 @@ const Contact = () => {
 
               <Button
                 type="submit"
-                className="mt-8 group bg-[#c99f3b] hover:bg-[#b48c2b] text-[#0a3d29] rounded-full h-12 px-8 font-semibold text-[15px] shadow-lg"
+                disabled={loading}
+                className="mt-8 group bg-[#c99f3b] hover:bg-[#b48c2b] text-[#0a3d29] rounded-full h-12 px-8 font-semibold text-[15px] shadow-lg disabled:opacity-70"
               >
-                Submit Enquiry
-                <Send className="w-4 h-4 ml-2 group-hover:translate-x-1 group-hover:-translate-y-0.5 transition-transform" />
+                {loading ? (
+                  <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Submitting…</>
+                ) : (
+                  <>Submit Enquiry <Send className="w-4 h-4 ml-2 group-hover:translate-x-1 group-hover:-translate-y-0.5 transition-transform" /></>
+                )}
               </Button>
             </div>
           </form>

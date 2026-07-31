@@ -1,21 +1,20 @@
 import React, { useState, useEffect } from "react";
 import "./App.css";
+import { BrowserRouter, Routes, Route, useLocation, useNavigate, Outlet } from "react-router-dom";
 import Navbar from "./components/Navbar";
-import Hero from "./components/Hero";
-import MarqueeBand from "./components/MarqueeBand";
-import About from "./components/About";
-import Academics from "./components/Academics";
-import Facilities from "./components/Facilities";
-import Gallery from "./components/Gallery";
-import NewsTestimonials from "./components/NewsTestimonials";
-import Admissions from "./components/Admissions";
-import Contact from "./components/Contact";
 import Footer from "./components/Footer";
 import { Toaster } from "./components/ui/toaster";
 import { ArrowUp } from "lucide-react";
+import HomePage from "./pages/HomePage";
+import FeesPage from "./pages/FeesPage";
+import CalendarPage from "./pages/CalendarPage";
+import AdminLogin from "./pages/AdminLogin";
+import AdminDashboard from "./pages/AdminDashboard";
 
-function App() {
+const PublicLayout = () => {
   const [showTop, setShowTop] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 600);
@@ -23,26 +22,32 @@ function App() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    if (location.hash) {
+      setTimeout(() => {
+        const el = document.getElementById(location.hash.replace("#", ""));
+        if (el) el.scrollIntoView({ behavior: "smooth" });
+      }, 100);
+    } else {
+      window.scrollTo({ top: 0 });
+    }
+  }, [location.pathname, location.hash]);
+
   const scrollToEnquiry = () => {
-    const el = document.getElementById("enquiry-form");
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-    else document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+    if (location.pathname !== "/") {
+      navigate("/#contact");
+    } else {
+      const el = document.getElementById("enquiry-form");
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      else document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+    }
   };
 
   return (
-    <div className="App">
+    <>
       <Navbar onEnquiry={scrollToEnquiry} />
-      <Hero onEnquiry={scrollToEnquiry} />
-      <MarqueeBand />
-      <About />
-      <Academics />
-      <Facilities />
-      <Gallery />
-      <NewsTestimonials />
-      <Admissions onEnquiry={scrollToEnquiry} />
-      <Contact />
+      <Outlet context={{ scrollToEnquiry }} />
       <Footer />
-
       {showTop && (
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
@@ -52,7 +57,35 @@ function App() {
           <ArrowUp className="w-5 h-5" />
         </button>
       )}
+    </>
+  );
+};
 
+const HomePageWrapper = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const scrollToEnquiry = () => {
+    const el = document.getElementById("enquiry-form");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    else document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+  };
+  return <HomePage onEnquiry={scrollToEnquiry} />;
+};
+
+function App() {
+  return (
+    <div className="App">
+      <BrowserRouter>
+        <Routes>
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={<HomePageWrapper />} />
+            <Route path="/fees" element={<FeesPage />} />
+            <Route path="/calendar" element={<CalendarPage />} />
+          </Route>
+          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route path="/admin" element={<AdminDashboard />} />
+        </Routes>
+      </BrowserRouter>
       <Toaster />
     </div>
   );
