@@ -224,6 +224,13 @@ async def delete_news(news_id: str, _: dict = Depends(require_admin)):
 
 # Default content used to seed and act as fallback
 DEFAULT_CONTENT = {
+    "hero_intro": {
+        "title_main": "Where curiosity",
+        "title_accent": "meets excellence.",
+        "description": "A modern, CBSE-affiliated school in the heart of Darbhanga, committed to shaping confident thinkers, kind humans and lifelong learners.",
+        "cta_primary": "Book a Campus Visit",
+        "cta_secondary": "Discover our story",
+    },
     "school_info": {
         "name": "Junior DPS Darbhanga",
         "tagline": "Nurturing Minds, Shaping Futures",

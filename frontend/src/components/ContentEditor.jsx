@@ -568,6 +568,67 @@ const ContentEditor = ({ onSaved }) => {
           onSave={() => save("hero_slides", content.hero_slides)}
           onReset={() => reset("hero_slides")}
         >
+          {/* Hero intro editor */}
+          <div className="mb-6 bg-[#f5f2ea] rounded-2xl border border-[#0a5f3d]/10 p-5">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <div className="font-display text-[17px] font-semibold text-[#0a3d29]">Hero Headline & Description</div>
+                <div className="text-[12px] text-[#1c2a24]/60 mt-1">Large headline, description paragraph and button labels shown on the left of the hero.</div>
+              </div>
+              <Button
+                onClick={() => save("hero_intro", content.hero_intro || {})}
+                className="bg-[#0a5f3d] hover:bg-[#084a30] text-[#fff9e6] rounded-full h-9 px-4 text-[13px] font-semibold"
+              >
+                <Save className="w-3.5 h-3.5 mr-2" /> Save intro
+              </Button>
+            </div>
+            <div className="grid md:grid-cols-2 gap-3">
+              <Field label="Headline — main line">
+                <Input
+                  value={content.hero_intro?.title_main || ""}
+                  onChange={(e) => setSection("hero_intro", (x) => ({ ...(x || {}), title_main: e.target.value }))}
+                  className="h-10 rounded-xl"
+                  placeholder="Where curiosity"
+                />
+              </Field>
+              <Field label="Headline — accent line (gradient)">
+                <Input
+                  value={content.hero_intro?.title_accent || ""}
+                  onChange={(e) => setSection("hero_intro", (x) => ({ ...(x || {}), title_accent: e.target.value }))}
+                  className="h-10 rounded-xl"
+                  placeholder="meets excellence."
+                />
+              </Field>
+              <div className="md:col-span-2">
+                <Field label="Description paragraph">
+                  <Textarea
+                    rows={3}
+                    value={content.hero_intro?.description || ""}
+                    onChange={(e) => setSection("hero_intro", (x) => ({ ...(x || {}), description: e.target.value }))}
+                    className="rounded-xl"
+                  />
+                </Field>
+              </div>
+              <Field label="Primary button label">
+                <Input
+                  value={content.hero_intro?.cta_primary || ""}
+                  onChange={(e) => setSection("hero_intro", (x) => ({ ...(x || {}), cta_primary: e.target.value }))}
+                  className="h-10 rounded-xl"
+                  placeholder="Book a Campus Visit"
+                />
+              </Field>
+              <Field label="Secondary link label">
+                <Input
+                  value={content.hero_intro?.cta_secondary || ""}
+                  onChange={(e) => setSection("hero_intro", (x) => ({ ...(x || {}), cta_secondary: e.target.value }))}
+                  className="h-10 rounded-xl"
+                  placeholder="Discover our story"
+                />
+              </Field>
+            </div>
+          </div>
+
+          <div className="text-[11px] tracking-[0.25em] uppercase text-[#0a5f3d]/70 font-semibold mb-3">Hero Photo Slides</div>
           <div className="space-y-4">
             {(content.hero_slides || []).map((s, i, arr) => (
               <ArrayCard

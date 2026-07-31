@@ -13,6 +13,7 @@ const Hero = ({ onEnquiry }) => {
   const stats = content.stats || [];
   const heroStats = stats.slice(0, 3);
   const heroBadge = content.hero_badge || {};
+  const heroIntro = content.hero_intro || {};
   const [idx, setIdx] = useState(0);
 
   useEffect(() => {
@@ -38,13 +39,12 @@ const Hero = ({ onEnquiry }) => {
           </div>
 
           <h1 className="font-display mt-6 text-[46px] sm:text-[58px] lg:text-[70px] leading-[1.02] font-bold text-[#0a3d29]">
-            <span className="block">Where curiosity</span>
-            <span className="block text-gradient-emerald italic font-medium">meets excellence.</span>
+            <span className="block">{heroIntro.title_main || "Where curiosity"}</span>
+            <span className="block text-gradient-emerald italic font-medium">{heroIntro.title_accent || "meets excellence."}</span>
           </h1>
 
           <p className="mt-6 text-[17px] leading-relaxed text-[#1c2a24]/75 max-w-xl">
-            A modern, CBSE-affiliated school in the heart of Darbhanga, committed to shaping
-            confident thinkers, kind humans and lifelong learners.
+            {heroIntro.description || "A modern, CBSE-affiliated school in the heart of Darbhanga, committed to shaping confident thinkers, kind humans and lifelong learners."}
           </p>
 
           <div className="mt-9 flex flex-wrap items-center gap-4">
@@ -52,7 +52,7 @@ const Hero = ({ onEnquiry }) => {
               onClick={onEnquiry}
               className="group bg-[#0a5f3d] hover:bg-[#084a30] text-[#fff9e6] rounded-full h-12 px-7 font-semibold text-[15px] shadow-xl shadow-[#0a5f3d]/25"
             >
-              Book a Campus Visit
+              {heroIntro.cta_primary || "Book a Campus Visit"}
               <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
             </Button>
             <a
@@ -62,7 +62,7 @@ const Hero = ({ onEnquiry }) => {
               <span className="w-12 h-12 rounded-full border border-[#0a5f3d]/30 flex items-center justify-center group-hover:bg-[#0a5f3d] group-hover:text-[#fff9e6] transition-all">
                 <Play className="w-4 h-4 ml-0.5" fill="currentColor" />
               </span>
-              Discover our story
+              {heroIntro.cta_secondary || "Discover our story"}
             </a>
           </div>
 
