@@ -278,6 +278,23 @@ DEFAULT_CONTENT = {
         {"class": "Class VI \u2013 VIII", "admission": 11000, "annual": 9000, "tuition": 4200, "transport": 1800},
         {"class": "Class IX \u2013 X", "admission": 12000, "annual": 10000, "tuition": 4800, "transport": 2000},
     ],
+    "fees_extras": {
+        "eyebrow": "Fee Structure",
+        "title_main": "A transparent",
+        "title_accent": "fee structure.",
+        "intro": "Session fee particulars for Junior DPS Darbhanga. All amounts are in Indian Rupees (\u20b9). Please contact the school office for zone-wise transport charges and any queries.",
+        "notes_title": "Fee policy notes",
+        "notes": [
+            "Admission fee is a one-time payment charged at the time of enrolment.",
+            "Tuition fee is billed on a monthly basis; annual charges are collected once a year in April.",
+            "Transport fee varies based on distance zone; the amount shown is the base rate.",
+            "Sibling discount of 10% on tuition applies from the second child onwards.",
+            "All fees are payable via bank transfer, UPI, or at the school office.",
+        ],
+        "payment_title": "Payment methods",
+        "payment_body": "Fees can be paid via bank transfer, UPI, cheque or in cash at the school office during working hours. A digital fee portal is coming soon for parents.",
+        "payment_cta": "Download Fee Brochure",
+    },
     "calendar_events": [
         {"date": "2025-04-01", "title": "New Academic Session Begins", "type": "Academic", "desc": "Session 2025-26 commences for all classes."},
         {"date": "2025-04-14", "title": "Ambedkar Jayanti", "type": "Holiday", "desc": "School remains closed."},

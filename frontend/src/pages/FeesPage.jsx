@@ -1,5 +1,4 @@
 import React from "react";
-import { feeNotes } from "../mock";
 import { useContent } from "../lib/ContentContext";
 import { Info, IndianRupee, ArrowRight, Download, CreditCard } from "lucide-react";
 import { Button } from "../components/ui/button";
@@ -11,6 +10,8 @@ const FeesPage = () => {
   const { content } = useContent();
   const feeStructure = content.fee_structure || [];
   const schoolInfo = content.school_info || {};
+  const extras = content.fees_extras || {};
+  const notes = extras.notes || [];
   return (
     <div className="pt-6 pb-24 bg-[#fbfaf6]">
       {/* Hero band */}
@@ -18,15 +19,13 @@ const FeesPage = () => {
         <div className="blob w-[400px] h-[400px] bg-[#c99f3b] -top-40 -right-40 opacity-25" />
         <div className="dots-bg absolute inset-0 opacity-25" />
         <div className="relative max-w-7xl mx-auto px-6">
-          <div className="text-[12px] tracking-[0.3em] uppercase text-[#c99f3b] font-semibold">Fee Structure</div>
+          <div className="text-[12px] tracking-[0.3em] uppercase text-[#c99f3b] font-semibold">{extras.eyebrow || "Fee Structure"}</div>
           <h1 className="font-display mt-3 text-[42px] md:text-[62px] leading-[1.05] font-bold">
-            A transparent
-            <span className="italic text-[#c99f3b] font-medium"> fee structure.</span>
+            {extras.title_main || "A transparent"}
+            <span className="italic text-[#c99f3b] font-medium"> {extras.title_accent || "fee structure."}</span>
           </h1>
           <p className="mt-6 text-[16px] leading-relaxed text-[#fff9e6]/80 max-w-2xl">
-            Session {new Date().getFullYear()}-{(new Date().getFullYear() + 1).toString().slice(-2)} fee particulars for
-            {" "}{schoolInfo.name}. All amounts are in Indian Rupees (₹). Please contact the school
-            office for zone-wise transport charges and any queries.
+            {extras.intro || `Session fee particulars for ${schoolInfo.name || "the school"}. All amounts are in Indian Rupees (₹).`}
           </p>
         </div>
       </section>
@@ -79,9 +78,9 @@ const FeesPage = () => {
                 <Info className="w-5 h-5 text-[#0a5f3d]" />
               </div>
               <div>
-                <h2 className="font-display text-2xl font-bold text-[#0a3d29]">Fee policy notes</h2>
+                <h2 className="font-display text-2xl font-bold text-[#0a3d29]">{extras.notes_title || "Fee policy notes"}</h2>
                 <ul className="mt-4 space-y-3">
-                  {feeNotes.map((n, i) => (
+                  {notes.map((n, i) => (
                     <li key={i} className="flex items-start gap-3 text-[14.5px] text-[#1c2a24]/75 leading-relaxed">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#c99f3b] mt-2 shrink-0"></span>
                       <span>{n}</span>
@@ -97,15 +96,14 @@ const FeesPage = () => {
               <div className="w-11 h-11 rounded-xl bg-[#c99f3b]/20 flex items-center justify-center">
                 <CreditCard className="w-5 h-5 text-[#c99f3b]" />
               </div>
-              <h3 className="font-display text-xl font-semibold mt-5">Payment methods</h3>
+              <h3 className="font-display text-xl font-semibold mt-5">{extras.payment_title || "Payment methods"}</h3>
               <p className="mt-3 text-[14px] leading-relaxed text-[#fff9e6]/75">
-                Fees can be paid via bank transfer, UPI, cheque or in cash at the school office
-                during working hours. A digital fee portal is coming soon for parents.
+                {extras.payment_body || "Fees can be paid via bank transfer, UPI, cheque or in cash at the school office."}
               </p>
             </div>
             <div className="mt-6 flex flex-col gap-3">
               <Button className="bg-[#c99f3b] hover:bg-[#b48c2b] text-[#0a3d29] rounded-full h-11 font-semibold justify-center">
-                <Download className="w-4 h-4 mr-2" /> Download Fee Brochure
+                <Download className="w-4 h-4 mr-2" /> {extras.payment_cta || "Download Fee Brochure"}
               </Button>
               <Link to="/#contact" className="text-[13px] text-[#fff9e6]/80 hover:text-[#c99f3b] flex items-center justify-center gap-2">
                 Talk to accounts <ArrowRight className="w-4 h-4" />

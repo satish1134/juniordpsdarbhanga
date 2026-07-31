@@ -838,11 +838,56 @@ const ContentEditor = ({ onSaved }) => {
       {tab === "fee_structure" && (
         <SectionShell
           title="Fee Structure"
-          subtitle="Class-wise fee amounts shown on the /fees page. Amounts in Indian Rupees (₹)."
+          subtitle="Section intro, class-wise fee amounts, policy notes and payment methods block on the /fees page."
           saving={saving}
           onSave={() => save("fee_structure", content.fee_structure)}
           onReset={() => reset("fee_structure")}
         >
+          {/* Intro + Notes + Payment editor */}
+          <div className="mb-6 bg-[#f5f2ea] rounded-2xl border border-[#0a5f3d]/10 p-5">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <div className="font-display text-[17px] font-semibold text-[#0a3d29]">Intro, Policy Notes & Payment Methods</div>
+                <div className="text-[12px] text-[#1c2a24]/60 mt-1">Everything on the /fees page except the class-wise table below.</div>
+              </div>
+              <Button
+                onClick={() => save("fees_extras", content.fees_extras || {})}
+                className="bg-[#0a5f3d] hover:bg-[#084a30] text-[#fff9e6] rounded-full h-9 px-4 text-[13px] font-semibold"
+              >
+                <Save className="w-3.5 h-3.5 mr-2" /> Save extras
+              </Button>
+            </div>
+            <div className="grid md:grid-cols-2 gap-3">
+              <Field label="Eyebrow"><Input value={content.fees_extras?.eyebrow || ""} onChange={(e) => setSection("fees_extras", (x) => ({ ...(x || {}), eyebrow: e.target.value }))} className="h-10 rounded-xl" /></Field>
+              <div />
+              <Field label="Headline — main"><Input value={content.fees_extras?.title_main || ""} onChange={(e) => setSection("fees_extras", (x) => ({ ...(x || {}), title_main: e.target.value }))} className="h-10 rounded-xl" /></Field>
+              <Field label="Headline — accent (italic gold)"><Input value={content.fees_extras?.title_accent || ""} onChange={(e) => setSection("fees_extras", (x) => ({ ...(x || {}), title_accent: e.target.value }))} className="h-10 rounded-xl" /></Field>
+              <div className="md:col-span-2">
+                <Field label="Intro paragraph"><Textarea rows={3} value={content.fees_extras?.intro || ""} onChange={(e) => setSection("fees_extras", (x) => ({ ...(x || {}), intro: e.target.value }))} className="rounded-xl" /></Field>
+              </div>
+              <div className="md:col-span-2">
+                <Field label="Policy Notes Card — Title"><Input value={content.fees_extras?.notes_title || ""} onChange={(e) => setSection("fees_extras", (x) => ({ ...(x || {}), notes_title: e.target.value }))} className="h-10 rounded-xl" /></Field>
+              </div>
+              <div className="md:col-span-2">
+                <Field label="Policy Notes (one per line)">
+                  <Textarea
+                    rows={6}
+                    value={((content.fees_extras && content.fees_extras.notes) || []).join("\n")}
+                    onChange={(e) => setSection("fees_extras", (x) => ({ ...(x || {}), notes: e.target.value.split("\n").map((s) => s.trim()).filter(Boolean) }))}
+                    className="rounded-xl"
+                    placeholder={"Admission fee is a one-time payment...\nTuition fee is billed monthly..."}
+                  />
+                </Field>
+              </div>
+              <Field label="Payment Card — Title"><Input value={content.fees_extras?.payment_title || ""} onChange={(e) => setSection("fees_extras", (x) => ({ ...(x || {}), payment_title: e.target.value }))} className="h-10 rounded-xl" /></Field>
+              <Field label="Payment Card — Button Label"><Input value={content.fees_extras?.payment_cta || ""} onChange={(e) => setSection("fees_extras", (x) => ({ ...(x || {}), payment_cta: e.target.value }))} className="h-10 rounded-xl" /></Field>
+              <div className="md:col-span-2">
+                <Field label="Payment Card — Description"><Textarea rows={3} value={content.fees_extras?.payment_body || ""} onChange={(e) => setSection("fees_extras", (x) => ({ ...(x || {}), payment_body: e.target.value }))} className="rounded-xl" /></Field>
+              </div>
+            </div>
+          </div>
+
+          <div className="text-[11px] tracking-[0.25em] uppercase text-[#0a5f3d]/70 font-semibold mb-3">Class-wise Fee Table</div>
           <div className="space-y-3">
             {(content.fee_structure || []).map((r, i, arr) => (
               <ArrayCard
