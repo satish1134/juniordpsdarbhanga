@@ -7,7 +7,8 @@ import { fetchContent, updateContent, resetContent } from "../lib/api";
 import { useToast } from "../hooks/use-toast";
 import {
   LOGO_BOX_PX, NAME_SIZE_PX, HERO_MIN_VH, GALLERY_ROW_PX,
-  SIZE_OPTIONS_4, SIZE_OPTIONS_3, GALLERY_OPTIONS_3, pick,
+  SIZE_OPTIONS_4, SIZE_OPTIONS_3, GALLERY_OPTIONS_3, LOGO_SHAPE_OPTIONS, LOGO_RADIUS_CLASS,
+  NAME_COLOR_PRESETS, pick,
 } from "../lib/displaySizes";
 
 // Reusable image picker: paste URL or upload file (compressed to <= ~500KB)
@@ -298,6 +299,13 @@ const ContentEditor = ({ onSaved }) => {
               previewMap={LOGO_BOX_PX}
             />
             <SizeChooser
+              label="Logo Shape"
+              hint="Square, rounded corners, or a perfect circle."
+              value={(content.display && content.display.logo_shape) || "circle"}
+              onChange={(v) => setSection("display", (d) => ({ ...(d || {}), logo_shape: v }))}
+              options={LOGO_SHAPE_OPTIONS}
+            />
+            <SizeChooser
               label="School Name Font Size"
               hint="Font size of the school name shown in the header, footer and admin pages."
               value={(content.display && content.display.name_size) || "md"}
@@ -305,6 +313,51 @@ const ContentEditor = ({ onSaved }) => {
               options={SIZE_OPTIONS_4}
               previewMap={NAME_SIZE_PX}
             />
+            {/* Name colour picker */}
+            <div className="bg-[#f5f2ea] rounded-2xl border border-[#0a5f3d]/10 p-5">
+              <div className="flex items-start justify-between gap-4 mb-4">
+                <div>
+                  <div className="font-display text-[17px] font-semibold text-[#0a3d29]">School Name Colour</div>
+                  <div className="text-[12px] text-[#1c2a24]/60 mt-1">Colour of the school name text in the header.</div>
+                </div>
+                <div
+                  className="w-11 h-11 rounded-xl border-2 border-white shadow"
+                  style={{ backgroundColor: (content.display && content.display.name_color) || "#0a3d29" }}
+                />
+              </div>
+              <div className="flex flex-wrap gap-2 mb-3">
+                {NAME_COLOR_PRESETS.map((p) => (
+                  <button
+                    key={p.color}
+                    type="button"
+                    onClick={() => setSection("display", (d) => ({ ...(d || {}), name_color: p.color }))}
+                    className={`flex items-center gap-2 px-3 h-9 rounded-full text-[12px] font-semibold border transition-all ${
+                      ((content.display && content.display.name_color) || "#0a3d29").toLowerCase() === p.color.toLowerCase()
+                        ? "bg-white border-[#0a3d29] shadow"
+                        : "bg-white/70 border-[#0a5f3d]/15 hover:border-[#0a5f3d]/40"
+                    }`}
+                    title={p.label}
+                  >
+                    <span className="w-4 h-4 rounded-full border border-black/10" style={{ backgroundColor: p.color }} />
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="color"
+                  value={(content.display && content.display.name_color) || "#0a3d29"}
+                  onChange={(e) => setSection("display", (d) => ({ ...(d || {}), name_color: e.target.value }))}
+                  className="w-11 h-11 rounded-lg border border-[#0a5f3d]/20 cursor-pointer bg-white"
+                />
+                <Input
+                  value={(content.display && content.display.name_color) || "#0a3d29"}
+                  onChange={(e) => setSection("display", (d) => ({ ...(d || {}), name_color: e.target.value }))}
+                  className="h-11 rounded-xl uppercase"
+                  placeholder="#0a3d29"
+                />
+              </div>
+            </div>
             <SizeChooser
               label="Hero Section Height"
               hint="How tall the hero (top) section is on the home page."
@@ -330,14 +383,18 @@ const ContentEditor = ({ onSaved }) => {
             <div className="flex items-center gap-3">
               {content.school_info?.logo ? (
                 <div
-                  className="rounded-xl bg-white shadow border border-[#0a5f3d]/10 flex items-center justify-center overflow-hidden p-1"
+                  className={`${LOGO_RADIUS_CLASS[(content.display || {}).logo_shape] || LOGO_RADIUS_CLASS.circle} bg-white shadow border border-[#0a5f3d]/10 flex items-center justify-center overflow-hidden p-1`}
                   style={{ width: pick(LOGO_BOX_PX, content.display?.logo_size), height: pick(LOGO_BOX_PX, content.display?.logo_size) }}
                 >
-                  <img src={content.school_info.logo} alt="Logo" className="w-full h-full object-contain" />
+                  <img
+                    src={content.school_info.logo}
+                    alt="Logo"
+                    className={`w-full h-full object-cover ${LOGO_RADIUS_CLASS[(content.display || {}).logo_shape] || LOGO_RADIUS_CLASS.circle}`}
+                  />
                 </div>
               ) : (
                 <div
-                  className="rounded-xl bg-[#0a5f3d] flex items-center justify-center text-[#fff9e6] font-display font-bold"
+                  className={`${LOGO_RADIUS_CLASS[(content.display || {}).logo_shape] || LOGO_RADIUS_CLASS.circle} bg-[#0a5f3d] flex items-center justify-center text-[#fff9e6] font-display font-bold`}
                   style={{
                     width: pick(LOGO_BOX_PX, content.display?.logo_size),
                     height: pick(LOGO_BOX_PX, content.display?.logo_size),
@@ -349,8 +406,12 @@ const ContentEditor = ({ onSaved }) => {
               )}
               <div className="leading-tight">
                 <div
-                  className="font-display font-bold text-[#0a3d29] tracking-tight"
-                  style={{ fontSize: pick(NAME_SIZE_PX, content.display?.name_size), lineHeight: 1.05 }}
+                  className="font-display font-bold tracking-tight"
+                  style={{
+                    fontSize: pick(NAME_SIZE_PX, content.display?.name_size),
+                    lineHeight: 1.05,
+                    color: (content.display && content.display.name_color) || "#0a3d29",
+                  }}
                 >
                   {content.school_info?.name || "Junior DPS Darbhanga"}
                 </div>

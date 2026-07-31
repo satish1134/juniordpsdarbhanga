@@ -6,6 +6,7 @@ import { Button } from "../components/ui/button";
 import { adminLogin } from "../lib/api";
 import { useToast } from "../hooks/use-toast";
 import { useContent } from "../lib/ContentContext";
+import { LOGO_RADIUS_CLASS } from "../lib/displaySizes";
 
 const AdminLogin = () => {
   const [form, setForm] = useState({ username: "", password: "" });
@@ -14,6 +15,7 @@ const AdminLogin = () => {
   const navigate = useNavigate();
   const { content } = useContent();
   const schoolInfo = content.school_info || {};
+  const logoRadius = LOGO_RADIUS_CLASS[(content.display || {}).logo_shape] || LOGO_RADIUS_CLASS.circle;
 
   const submit = async (e) => {
     e.preventDefault();
@@ -41,11 +43,11 @@ const AdminLogin = () => {
       <div className="relative w-full max-w-md">
         <div className="flex items-center gap-3 mb-8">
           {schoolInfo.logo ? (
-            <div className="w-14 h-14 rounded-xl bg-white flex items-center justify-center overflow-hidden p-1">
-              <img src={schoolInfo.logo} alt="School logo" className="w-full h-full object-contain" />
+            <div className={`w-14 h-14 ${logoRadius} bg-white flex items-center justify-center overflow-hidden p-1`}>
+              <img src={schoolInfo.logo} alt="School logo" className={`w-full h-full object-cover ${logoRadius}`} />
             </div>
           ) : (
-            <div className="w-14 h-14 rounded-xl bg-[#c99f3b] flex items-center justify-center">
+            <div className={`w-14 h-14 ${logoRadius} bg-[#c99f3b] flex items-center justify-center`}>
               <GraduationCap className="w-7 h-7 text-[#0a3d29]" />
             </div>
           )}

@@ -3,7 +3,7 @@ import { Menu, X, Phone, Mail, MapPin, GraduationCap } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { navLinks } from "../mock";
 import { useContent } from "../lib/ContentContext";
-import { LOGO_BOX_PX, LOGO_ICON_PX, NAME_SIZE_PX, TAGLINE_SIZE_PX, pick } from "../lib/displaySizes";
+import { LOGO_BOX_PX, LOGO_ICON_PX, NAME_SIZE_PX, TAGLINE_SIZE_PX, LOGO_RADIUS_CLASS, pick } from "../lib/displaySizes";
 import { Button } from "./ui/button";
 
 const Navbar = ({ onEnquiry }) => {
@@ -14,6 +14,8 @@ const Navbar = ({ onEnquiry }) => {
   const logoIcon = pick(LOGO_ICON_PX, display.logo_size);
   const nameSize = pick(NAME_SIZE_PX, display.name_size);
   const tagSize = pick(TAGLINE_SIZE_PX, display.name_size);
+  const logoRadius = LOGO_RADIUS_CLASS[display.logo_shape] || LOGO_RADIUS_CLASS.circle;
+  const nameColor = display.name_color || "#0a3d29";
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("");
@@ -89,14 +91,14 @@ const Navbar = ({ onEnquiry }) => {
             <div className="relative shrink-0">
               {schoolInfo.logo ? (
                 <div
-                  className="rounded-xl bg-white shadow-lg shadow-[#0a5f3d]/15 border border-[#0a5f3d]/10 flex items-center justify-center overflow-hidden p-1"
+                  className={`${logoRadius} bg-white shadow-lg shadow-[#0a5f3d]/15 border border-[#0a5f3d]/10 flex items-center justify-center overflow-hidden p-1`}
                   style={{ width: logoBox, height: logoBox }}
                 >
-                  <img src={schoolInfo.logo} alt={schoolInfo.name || "School logo"} className="w-full h-full object-contain" />
+                  <img src={schoolInfo.logo} alt={schoolInfo.name || "School logo"} className={`w-full h-full object-cover ${logoRadius}`} />
                 </div>
               ) : (
                 <div
-                  className="rounded-xl bg-[#0a5f3d] flex items-center justify-center shadow-lg shadow-[#0a5f3d]/20"
+                  className={`${logoRadius} bg-[#0a5f3d] flex items-center justify-center shadow-lg shadow-[#0a5f3d]/20`}
                   style={{ width: logoBox, height: logoBox }}
                 >
                   <GraduationCap style={{ width: logoIcon, height: logoIcon }} className="text-[#fff9e6]" />
@@ -106,8 +108,8 @@ const Navbar = ({ onEnquiry }) => {
             </div>
             <div className="leading-tight">
               <div
-                className="font-display font-bold text-[#0a3d29] tracking-tight"
-                style={{ fontSize: nameSize, lineHeight: 1.05 }}
+                className="font-display font-bold tracking-tight"
+                style={{ fontSize: nameSize, lineHeight: 1.05, color: nameColor }}
               >
                 {schoolInfo.name || "Junior DPS Darbhanga"}
               </div>

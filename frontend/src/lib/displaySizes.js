@@ -34,3 +34,26 @@ export const GALLERY_OPTIONS_3 = [
   { key: "md", label: "Medium" },
   { key: "lg", label: "Large" },
 ];
+
+export const LOGO_SHAPE_OPTIONS = [
+  { key: "square", label: "Square" },
+  { key: "rounded", label: "Rounded" },
+  { key: "circle", label: "Circle" },
+];
+
+// Map logo shape key -> Tailwind border-radius class
+export const LOGO_RADIUS_CLASS = {
+  square: "rounded-md",
+  rounded: "rounded-xl",
+  circle: "rounded-full",
+};
+
+// Preset name colors surfaced in the color picker
+export const NAME_COLOR_PRESETS = [
+  { color: "#0a3d29", label: "Emerald" },
+  { color: "#c99f3b", label: "Gold" },
+  { color: "#0f172a", label: "Ink" },
+  { color: "#1e3a8a", label: "Navy" },
+  { color: "#7c2d12", label: "Maroon" },
+  { color: "#111827", label: "Charcoal" },
+];

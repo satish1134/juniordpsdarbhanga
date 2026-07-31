@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { navLinks } from "../mock";
 import { useContent } from "../lib/ContentContext";
-import { LOGO_BOX_PX, LOGO_ICON_PX, NAME_SIZE_PX, TAGLINE_SIZE_PX, pick } from "../lib/displaySizes";
+import { LOGO_BOX_PX, LOGO_ICON_PX, NAME_SIZE_PX, TAGLINE_SIZE_PX, LOGO_RADIUS_CLASS, pick } from "../lib/displaySizes";
 import { Facebook, Instagram, Youtube, Linkedin, GraduationCap, MapPin, Phone, Mail, LockKeyhole } from "lucide-react";
 
 const Footer = () => {
@@ -13,6 +13,7 @@ const Footer = () => {
   const logoIcon = pick(LOGO_ICON_PX, display.logo_size);
   const nameSize = pick(NAME_SIZE_PX, display.name_size);
   const tagSize = pick(TAGLINE_SIZE_PX, display.name_size);
+  const logoRadius = LOGO_RADIUS_CLASS[display.logo_shape] || LOGO_RADIUS_CLASS.circle;
   return (
     <footer className="relative bg-[#0a3d29] text-[#fff9e6] pt-20 pb-8 overflow-hidden">
       <div className="blob w-[400px] h-[400px] bg-[#167a51] -top-40 -left-40 opacity-30" />
@@ -23,14 +24,14 @@ const Footer = () => {
             <div className="flex items-center gap-3">
               {schoolInfo.logo ? (
                 <div
-                  className="rounded-xl bg-[#fff9e6] flex items-center justify-center overflow-hidden p-1"
+                  className={`${logoRadius} bg-[#fff9e6] flex items-center justify-center overflow-hidden p-1`}
                   style={{ width: logoBox, height: logoBox }}
                 >
-                  <img src={schoolInfo.logo} alt={schoolInfo.name || "School logo"} className="w-full h-full object-contain" />
+                  <img src={schoolInfo.logo} alt={schoolInfo.name || "School logo"} className={`w-full h-full object-cover ${logoRadius}`} />
                 </div>
               ) : (
                 <div
-                  className="rounded-xl bg-[#c99f3b] flex items-center justify-center"
+                  className={`${logoRadius} bg-[#c99f3b] flex items-center justify-center`}
                   style={{ width: logoBox, height: logoBox }}
                 >
                   <GraduationCap style={{ width: logoIcon, height: logoIcon }} className="text-[#0a3d29]" />

@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../components/
 import { useToast } from "../hooks/use-toast";
 import ContentEditor from "../components/ContentEditor";
 import { useContent } from "../lib/ContentContext";
+import { LOGO_RADIUS_CLASS } from "../lib/displaySizes";
 import {
   adminMe, adminLogout, listEnquiries, updateEnquiryStatus, deleteEnquiry,
   listAllNews, createNews, updateNews, deleteNews,
@@ -35,6 +36,7 @@ const AdminDashboard = () => {
   const navigate = useNavigate();
   const { content, refresh: refreshPublic } = useContent();
   const schoolInfo = content.school_info || {};
+  const logoRadius = LOGO_RADIUS_CLASS[(content.display || {}).logo_shape] || LOGO_RADIUS_CLASS.circle;
 
   const refresh = React.useCallback(async () => {
     setLoading(true);
@@ -135,11 +137,11 @@ const AdminDashboard = () => {
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-3">
             {schoolInfo.logo ? (
-              <div className="w-11 h-11 rounded-xl bg-[#fff9e6] flex items-center justify-center overflow-hidden p-1">
-                <img src={schoolInfo.logo} alt="School logo" className="w-full h-full object-contain" />
+              <div className={`w-11 h-11 ${logoRadius} bg-[#fff9e6] flex items-center justify-center overflow-hidden p-1`}>
+                <img src={schoolInfo.logo} alt="School logo" className={`w-full h-full object-cover ${logoRadius}`} />
               </div>
             ) : (
-              <div className="w-11 h-11 rounded-xl bg-[#c99f3b] flex items-center justify-center">
+              <div className={`w-11 h-11 ${logoRadius} bg-[#c99f3b] flex items-center justify-center`}>
                 <GraduationCap className="w-6 h-6 text-[#0a3d29]" />
               </div>
             )}

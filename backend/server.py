@@ -286,7 +286,9 @@ DEFAULT_CONTENT = {
     ],
     "display": {
         "logo_size": "md",       # sm | md | lg | xl
+        "logo_shape": "circle",  # square | rounded | circle
         "name_size": "md",       # sm | md | lg | xl
+        "name_color": "#0a3d29", # hex color for the school name text
         "hero_height": "md",     # sm | md | lg
         "gallery_size": "md",    # sm | md | lg
     },
