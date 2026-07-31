@@ -289,8 +289,24 @@ DEFAULT_CONTENT = {
         "logo_shape": "circle",  # square | rounded | circle
         "name_size": "md",       # sm | md | lg | xl
         "name_color": "#0a3d29", # hex color for the school name text
+        "name_font": "fraunces", # font style key (see displaySizes.js)
         "hero_height": "md",     # sm | md | lg
         "gallery_size": "md",    # sm | md | lg
+    },
+    "mobile_app": {
+        "enabled": False,
+        "headline": "Get the Junior DPS Parent App",
+        "subhead": "Instant updates on attendance, homework, fee reminders and school news — right on your phone.",
+        "play_store_url": "",
+        "app_store_url": "",
+        "website_url": "",
+        "screenshot": "",
+        "features": [
+            "Attendance & homework alerts",
+            "Fee statements and receipts",
+            "Direct chat with class teachers",
+            "Event photos & calendar sync",
+        ],
     },
 }
 

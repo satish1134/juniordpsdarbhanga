@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../components/
 import { useToast } from "../hooks/use-toast";
 import ContentEditor from "../components/ContentEditor";
 import { useContent } from "../lib/ContentContext";
-import { LOGO_RADIUS_CLASS } from "../lib/displaySizes";
+import { LOGO_RADIUS_CLASS, fontFamilyFor } from "../lib/displaySizes";
 import {
   adminMe, adminLogout, listEnquiries, updateEnquiryStatus, deleteEnquiry,
   listAllNews, createNews, updateNews, deleteNews,
@@ -37,6 +37,7 @@ const AdminDashboard = () => {
   const { content, refresh: refreshPublic } = useContent();
   const schoolInfo = content.school_info || {};
   const logoRadius = LOGO_RADIUS_CLASS[(content.display || {}).logo_shape] || LOGO_RADIUS_CLASS.circle;
+  const nameFont = fontFamilyFor((content.display || {}).name_font);
 
   const refresh = React.useCallback(async () => {
     setLoading(true);
@@ -146,7 +147,7 @@ const AdminDashboard = () => {
               </div>
             )}
             <div className="leading-tight">
-              <div className="font-display text-[20px] font-bold tracking-tight">
+              <div className="font-bold text-[20px] tracking-tight" style={{ fontFamily: nameFont }}>
                 {schoolInfo.name || "Junior DPS Darbhanga"}
               </div>
               <div className="text-[10px] tracking-[0.25em] uppercase text-[#c99f3b]">Admin Console</div>

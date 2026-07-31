@@ -6,7 +6,7 @@ import { Button } from "../components/ui/button";
 import { adminLogin } from "../lib/api";
 import { useToast } from "../hooks/use-toast";
 import { useContent } from "../lib/ContentContext";
-import { LOGO_RADIUS_CLASS } from "../lib/displaySizes";
+import { LOGO_RADIUS_CLASS, fontFamilyFor } from "../lib/displaySizes";
 
 const AdminLogin = () => {
   const [form, setForm] = useState({ username: "", password: "" });
@@ -16,6 +16,7 @@ const AdminLogin = () => {
   const { content } = useContent();
   const schoolInfo = content.school_info || {};
   const logoRadius = LOGO_RADIUS_CLASS[(content.display || {}).logo_shape] || LOGO_RADIUS_CLASS.circle;
+  const nameFont = fontFamilyFor((content.display || {}).name_font);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -52,7 +53,7 @@ const AdminLogin = () => {
             </div>
           )}
           <div>
-            <div className="font-display text-[22px] font-bold text-[#fff9e6] tracking-tight">
+            <div className="font-bold text-[22px] text-[#fff9e6] tracking-tight" style={{ fontFamily: nameFont }}>
               {schoolInfo.name || "Junior DPS Darbhanga"}
             </div>
             <div className="text-[11px] tracking-[0.25em] uppercase text-[#c99f3b] mt-0.5">Admin Console</div>

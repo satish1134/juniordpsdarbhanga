@@ -8,7 +8,7 @@ import { useToast } from "../hooks/use-toast";
 import {
   LOGO_BOX_PX, NAME_SIZE_PX, HERO_MIN_VH, GALLERY_ROW_PX,
   SIZE_OPTIONS_4, SIZE_OPTIONS_3, GALLERY_OPTIONS_3, LOGO_SHAPE_OPTIONS, LOGO_RADIUS_CLASS,
-  NAME_COLOR_PRESETS, pick,
+  NAME_COLOR_PRESETS, NAME_FONT_PRESETS, fontFamilyFor, pick,
 } from "../lib/displaySizes";
 
 // Reusable image picker: paste URL or upload file (compressed to <= ~500KB)
@@ -192,6 +192,7 @@ const SECTIONS = [
   { key: "testimonials", label: "Testimonials" },
   { key: "fee_structure", label: "Fees" },
   { key: "calendar_events", label: "Calendar" },
+  { key: "mobile_app", label: "Mobile App" },
 ];
 
 const ContentEditor = ({ onSaved }) => {
@@ -358,6 +359,40 @@ const ContentEditor = ({ onSaved }) => {
                 />
               </div>
             </div>
+            {/* Font style chooser */}
+            <div className="bg-[#f5f2ea] rounded-2xl border border-[#0a5f3d]/10 p-5 md:col-span-2">
+              <div className="flex items-start justify-between gap-4 mb-4">
+                <div>
+                  <div className="font-display text-[17px] font-semibold text-[#0a3d29]">School Name Font Style</div>
+                  <div className="text-[12px] text-[#1c2a24]/60 mt-1">Pick a typeface for your school name. Each option is previewed in its actual font.</div>
+                </div>
+              </div>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                {NAME_FONT_PRESETS.map((f) => {
+                  const active = ((content.display && content.display.name_font) || "fraunces") === f.key;
+                  return (
+                    <button
+                      key={f.key}
+                      type="button"
+                      onClick={() => setSection("display", (d) => ({ ...(d || {}), name_font: f.key }))}
+                      className={`rounded-2xl border transition-all px-4 py-3 text-left ${
+                        active
+                          ? "bg-white border-[#0a3d29] shadow-md shadow-[#0a3d29]/20"
+                          : "bg-white/70 border-[#0a5f3d]/15 hover:border-[#0a5f3d]/40"
+                      }`}
+                    >
+                      <div className="text-[10px] tracking-[0.2em] uppercase text-[#0a5f3d]/70 font-semibold">{f.label}</div>
+                      <div
+                        className="mt-1 text-[22px] font-bold text-[#0a3d29] leading-tight truncate"
+                        style={{ fontFamily: f.family }}
+                      >
+                        {content.school_info?.name || "Junior DPS"}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
             <SizeChooser
               label="Hero Section Height"
               hint="How tall the hero (top) section is on the home page."
@@ -406,11 +441,12 @@ const ContentEditor = ({ onSaved }) => {
               )}
               <div className="leading-tight">
                 <div
-                  className="font-display font-bold tracking-tight"
+                  className="font-bold tracking-tight"
                   style={{
                     fontSize: pick(NAME_SIZE_PX, content.display?.name_size),
                     lineHeight: 1.05,
                     color: (content.display && content.display.name_color) || "#0a3d29",
+                    fontFamily: fontFamilyFor(content.display?.name_font),
                   }}
                 >
                   {content.school_info?.name || "Junior DPS Darbhanga"}
@@ -822,6 +858,98 @@ const ContentEditor = ({ onSaved }) => {
           >
             <Plus className="w-4 h-4 mr-2" /> Add Event
           </Button>
+        </SectionShell>
+      )}
+
+      {/* Mobile App */}
+      {tab === "mobile_app" && (
+        <SectionShell
+          title="Mobile App Section"
+          subtitle="A promo band with your Play Store & App Store links. Shows on the home page only when enabled."
+          saving={saving}
+          onSave={() => save("mobile_app", content.mobile_app || {})}
+          onReset={() => reset("mobile_app")}
+        >
+          <div className="space-y-5">
+            <label className="flex items-center gap-3 cursor-pointer bg-[#f5f2ea] border border-[#0a5f3d]/10 rounded-2xl p-4">
+              <input
+                type="checkbox"
+                checked={!!(content.mobile_app && content.mobile_app.enabled)}
+                onChange={(e) => setSection("mobile_app", (m) => ({ ...(m || {}), enabled: e.target.checked }))}
+                className="w-5 h-5 accent-[#0a5f3d]"
+              />
+              <div>
+                <div className="font-display text-[16px] font-semibold text-[#0a3d29]">Show Mobile App Promo on the home page</div>
+                <div className="text-[12.5px] text-[#1c2a24]/60">Turn this on once you have your app ready and paste the store links below.</div>
+              </div>
+            </label>
+
+            <div className="grid md:grid-cols-2 gap-5">
+              <Field label="Headline">
+                <Input
+                  value={(content.mobile_app && content.mobile_app.headline) || ""}
+                  onChange={(e) => setSection("mobile_app", (m) => ({ ...(m || {}), headline: e.target.value }))}
+                  className="h-11 rounded-xl"
+                  placeholder="Get the Junior DPS Parent App"
+                />
+              </Field>
+              <Field label="Google Play Store URL">
+                <Input
+                  value={(content.mobile_app && content.mobile_app.play_store_url) || ""}
+                  onChange={(e) => setSection("mobile_app", (m) => ({ ...(m || {}), play_store_url: e.target.value }))}
+                  className="h-11 rounded-xl"
+                  placeholder="https://play.google.com/store/apps/details?id=..."
+                />
+              </Field>
+              <div className="md:col-span-2">
+                <Field label="Sub-heading / Description">
+                  <Textarea
+                    rows={2}
+                    value={(content.mobile_app && content.mobile_app.subhead) || ""}
+                    onChange={(e) => setSection("mobile_app", (m) => ({ ...(m || {}), subhead: e.target.value }))}
+                    className="rounded-xl"
+                    placeholder="A short sentence about what the app does for parents."
+                  />
+                </Field>
+              </div>
+              <Field label="Apple App Store URL">
+                <Input
+                  value={(content.mobile_app && content.mobile_app.app_store_url) || ""}
+                  onChange={(e) => setSection("mobile_app", (m) => ({ ...(m || {}), app_store_url: e.target.value }))}
+                  className="h-11 rounded-xl"
+                  placeholder="https://apps.apple.com/app/..."
+                />
+              </Field>
+              <Field label="Web / PWA URL (optional)">
+                <Input
+                  value={(content.mobile_app && content.mobile_app.website_url) || ""}
+                  onChange={(e) => setSection("mobile_app", (m) => ({ ...(m || {}), website_url: e.target.value }))}
+                  className="h-11 rounded-xl"
+                  placeholder="https://app.juniordpsdarbhanga.com"
+                />
+              </Field>
+              <div className="md:col-span-2">
+                <Field label="App Screenshot / Phone Mockup (optional)">
+                  <ImagePicker
+                    value={(content.mobile_app && content.mobile_app.screenshot) || ""}
+                    onChange={(v) => setSection("mobile_app", (m) => ({ ...(m || {}), screenshot: v }))}
+                    aspect="aspect-[9/16]"
+                  />
+                </Field>
+              </div>
+              <div className="md:col-span-2">
+                <Field label="Key Features (one per line)">
+                  <Textarea
+                    rows={4}
+                    value={((content.mobile_app && content.mobile_app.features) || []).join("\n")}
+                    onChange={(e) => setSection("mobile_app", (m) => ({ ...(m || {}), features: e.target.value.split("\n").map((s) => s.trim()).filter(Boolean) }))}
+                    className="rounded-xl"
+                    placeholder={"Attendance & homework alerts\nFee statements and receipts\nDirect chat with class teachers"}
+                  />
+                </Field>
+              </div>
+            </div>
+          </div>
         </SectionShell>
       )}
     </div>

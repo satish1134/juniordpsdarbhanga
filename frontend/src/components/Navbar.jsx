@@ -3,7 +3,7 @@ import { Menu, X, Phone, Mail, MapPin, GraduationCap } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { navLinks } from "../mock";
 import { useContent } from "../lib/ContentContext";
-import { LOGO_BOX_PX, LOGO_ICON_PX, NAME_SIZE_PX, TAGLINE_SIZE_PX, LOGO_RADIUS_CLASS, pick } from "../lib/displaySizes";
+import { LOGO_BOX_PX, LOGO_ICON_PX, NAME_SIZE_PX, TAGLINE_SIZE_PX, LOGO_RADIUS_CLASS, fontFamilyFor, pick } from "../lib/displaySizes";
 import { Button } from "./ui/button";
 
 const Navbar = ({ onEnquiry }) => {
@@ -16,6 +16,7 @@ const Navbar = ({ onEnquiry }) => {
   const tagSize = pick(TAGLINE_SIZE_PX, display.name_size);
   const logoRadius = LOGO_RADIUS_CLASS[display.logo_shape] || LOGO_RADIUS_CLASS.circle;
   const nameColor = display.name_color || "#0a3d29";
+  const nameFont = fontFamilyFor(display.name_font);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("");
@@ -108,8 +109,8 @@ const Navbar = ({ onEnquiry }) => {
             </div>
             <div className="leading-tight">
               <div
-                className="font-display font-bold tracking-tight"
-                style={{ fontSize: nameSize, lineHeight: 1.05, color: nameColor }}
+                className="font-bold tracking-tight"
+                style={{ fontSize: nameSize, lineHeight: 1.05, color: nameColor, fontFamily: nameFont }}
               >
                 {schoolInfo.name || "Junior DPS Darbhanga"}
               </div>

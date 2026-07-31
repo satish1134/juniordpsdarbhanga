@@ -6,6 +6,7 @@ import Academics from "../components/Academics";
 import Facilities from "../components/Facilities";
 import Gallery from "../components/Gallery";
 import NewsTestimonials from "../components/NewsTestimonials";
+import MobileAppSection from "../components/MobileAppSection";
 import Admissions from "../components/Admissions";
 import Contact from "../components/Contact";
 
@@ -19,6 +20,7 @@ const HomePage = ({ onEnquiry }) => {
       <Facilities />
       <Gallery />
       <NewsTestimonials />
+      <MobileAppSection />
       <Admissions onEnquiry={onEnquiry} />
       <Contact />
     </>

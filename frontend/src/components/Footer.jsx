@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { navLinks } from "../mock";
 import { useContent } from "../lib/ContentContext";
-import { LOGO_BOX_PX, LOGO_ICON_PX, NAME_SIZE_PX, TAGLINE_SIZE_PX, LOGO_RADIUS_CLASS, pick } from "../lib/displaySizes";
+import { LOGO_BOX_PX, LOGO_ICON_PX, NAME_SIZE_PX, TAGLINE_SIZE_PX, LOGO_RADIUS_CLASS, fontFamilyFor, pick } from "../lib/displaySizes";
 import { Facebook, Instagram, Youtube, Linkedin, GraduationCap, MapPin, Phone, Mail, LockKeyhole } from "lucide-react";
 
 const Footer = () => {
@@ -14,6 +14,7 @@ const Footer = () => {
   const nameSize = pick(NAME_SIZE_PX, display.name_size);
   const tagSize = pick(TAGLINE_SIZE_PX, display.name_size);
   const logoRadius = LOGO_RADIUS_CLASS[display.logo_shape] || LOGO_RADIUS_CLASS.circle;
+  const nameFont = fontFamilyFor(display.name_font);
   return (
     <footer className="relative bg-[#0a3d29] text-[#fff9e6] pt-20 pb-8 overflow-hidden">
       <div className="blob w-[400px] h-[400px] bg-[#167a51] -top-40 -left-40 opacity-30" />
@@ -39,8 +40,8 @@ const Footer = () => {
               )}
               <div className="leading-tight">
                 <div
-                  className="font-display font-bold tracking-tight"
-                  style={{ fontSize: nameSize, lineHeight: 1.05 }}
+                  className="font-bold tracking-tight"
+                  style={{ fontSize: nameSize, lineHeight: 1.05, fontFamily: nameFont }}
                 >
                   {schoolInfo.name || "Junior DPS Darbhanga"}
                 </div>

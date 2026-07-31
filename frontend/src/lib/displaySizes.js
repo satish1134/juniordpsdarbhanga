@@ -48,6 +48,18 @@ export const LOGO_RADIUS_CLASS = {
   circle: "rounded-full",
 };
 
+// Font style presets for the school name text
+export const NAME_FONT_PRESETS = [
+  { key: "fraunces", label: "Fraunces (default)", family: "'Fraunces', Georgia, serif" },
+  { key: "playfair", label: "Playfair Display", family: "'Playfair Display', Georgia, serif" },
+  { key: "merriweather", label: "Merriweather", family: "'Merriweather', Georgia, serif" },
+  { key: "dmserif", label: "DM Serif Display", family: "'DM Serif Display', Georgia, serif" },
+  { key: "cinzel", label: "Cinzel Classic", family: "'Cinzel', Georgia, serif" },
+  { key: "poppins", label: "Poppins Modern", family: "'Poppins', system-ui, sans-serif" },
+  { key: "montserrat", label: "Montserrat Bold", family: "'Montserrat', system-ui, sans-serif" },
+  { key: "bebas", label: "Bebas Neue", family: "'Bebas Neue', system-ui, sans-serif" },
+];
+
 // Preset name colors surfaced in the color picker
 export const NAME_COLOR_PRESETS = [
   { color: "#0a3d29", label: "Emerald" },
@@ -59,3 +71,9 @@ export const NAME_COLOR_PRESETS = [
   { color: "#7c2d12", label: "Maroon" },
   { color: "#111827", label: "Charcoal" },
 ];
+
+// Helper — resolve a font key to its full CSS family value
+export const fontFamilyFor = (key) => {
+  const found = NAME_FONT_PRESETS.find((f) => f.key === key);
+  return (found && found.family) || NAME_FONT_PRESETS[0].family;
+};
