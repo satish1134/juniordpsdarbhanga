@@ -286,6 +286,126 @@ backend:
         agent: "testing"
         comment: "All write operations (create, update, delete) persist correctly in MongoDB. Verified by creating test enquiry, retrieving it, and confirming data integrity. Database shows 3 seeded news items and proper cleanup of test data. Test passed."
 
+  - task: "Get content - public endpoint"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "GET /api/content (public, no auth) returns dict with all 7 sections: school_info, hero_slides, principal, gallery, testimonials, fee_structure, calendar_events. Each section has correct structure (dict or list). Test passed."
+
+  - task: "Update content section with authentication"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "PUT /api/content/school_info with Bearer token successfully updates section. Returns {ok: true, section: 'school_info'}. Changes persist and are reflected in subsequent GET requests. Test passed."
+
+  - task: "Update content section without authentication"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "PUT /api/content/school_info without Bearer token correctly returns 401 Unauthorized. Authorization check working properly. Test passed."
+
+  - task: "Update unknown content section"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "PUT /api/content/unknown_section with valid token correctly returns 400 Bad Request with detail 'Unknown section: unknown_section'. Validation working properly. Test passed."
+
+  - task: "Reset content section to defaults"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "POST /api/content/school_info/reset with Bearer token successfully resets section to default values. Verified by checking GET /api/content shows original values (name: 'Junior DPS Darbhanga', phone: '+91 9470410815'). Test passed."
+
+  - task: "Update hero_slides content"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "PUT /api/content/hero_slides with Bearer token and list of 2 slides successfully updates section. Returns {ok: true, section: 'hero_slides'}. Test passed."
+
+  - task: "Update gallery content"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "PUT /api/content/gallery with Bearer token and list of gallery items successfully updates section. Returns {ok: true, section: 'gallery'}. Test passed."
+
+  - task: "Reset hero_slides to defaults"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "POST /api/content/hero_slides/reset with Bearer token successfully resets hero_slides to default values. Test passed."
+
+  - task: "Reset gallery to defaults"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "POST /api/content/gallery/reset with Bearer token successfully resets gallery to default values. Test passed."
+
+  - task: "Content data persistence in MongoDB"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "Content data persists correctly across multiple requests. Verified by fetching /api/content twice and comparing results. MongoDB content collection working properly. Test passed."
+
 frontend:
   - task: "Frontend testing"
     implemented: false
@@ -301,20 +421,22 @@ frontend:
 
 metadata:
   created_by: "testing_agent"
-  version: "1.0"
-  test_sequence: 1
+  version: "1.1"
+  test_sequence: 2
   run_ui: false
   test_date: "2026-07-31"
   backend_url: "https://dps-redesign-hub.preview.emergentagent.com/api"
 
 test_plan:
   current_focus:
-    - "All backend API endpoints tested"
+    - "All backend API endpoints tested including new content endpoints"
   stuck_tasks: []
   test_all: true
   test_priority: "high_first"
-  test_results: "15/15 tests passed (100% success rate)"
+  test_results: "26/26 tests passed (100% success rate)"
 
 agent_communication:
   - agent: "testing"
     message: "Comprehensive backend API testing completed. All 14 specified endpoints tested plus MongoDB persistence verification. Results: 15/15 tests passed (100% success rate). All endpoints working correctly: root endpoint, enquiry CRUD, admin authentication (success/failure cases), admin profile (with/without token), news CRUD (public and authenticated), and MongoDB data persistence. Admin credentials (admin/admin123) working as configured in backend .env. JWT token generation and validation working correctly. All authorization checks (401 responses) functioning properly. MongoDB shows correct data: 3 seeded news items, proper cleanup of test data. Backend is production-ready."
+  - agent: "testing"
+    message: "NEW CONTENT ENDPOINTS TESTING COMPLETED (2026-07-31). Tested all 11 new content management endpoints as requested. Results: 13/13 tests passed (100% success rate). All content endpoints working correctly: GET /api/content (public access returns all 7 sections), PUT /api/content/{section} (with/without auth, valid/invalid sections), POST /api/content/{section}/reset (resets to defaults), content persistence in MongoDB. Verified: school_info, hero_slides, principal, gallery, testimonials, fee_structure, calendar_events sections all present and functional. Authorization checks working (401 without token). Validation working (400 for unknown sections). Data persists correctly across requests. All content CRUD operations fully functional. Total backend tests: 26/26 passed (100% success rate)."

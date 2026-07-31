@@ -10,6 +10,7 @@ import FeesPage from "./pages/FeesPage";
 import CalendarPage from "./pages/CalendarPage";
 import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
+import { ContentProvider } from "./lib/ContentContext";
 
 const PublicLayout = () => {
   const [showTop, setShowTop] = useState(false);
@@ -75,17 +76,19 @@ const HomePageWrapper = () => {
 function App() {
   return (
     <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route element={<PublicLayout />}>
-            <Route path="/" element={<HomePageWrapper />} />
-            <Route path="/fees" element={<FeesPage />} />
-            <Route path="/calendar" element={<CalendarPage />} />
-          </Route>
-          <Route path="/admin/login" element={<AdminLogin />} />
-          <Route path="/admin" element={<AdminDashboard />} />
-        </Routes>
-      </BrowserRouter>
+      <ContentProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route element={<PublicLayout />}>
+              <Route path="/" element={<HomePageWrapper />} />
+              <Route path="/fees" element={<FeesPage />} />
+              <Route path="/calendar" element={<CalendarPage />} />
+            </Route>
+            <Route path="/admin/login" element={<AdminLogin />} />
+            <Route path="/admin" element={<AdminDashboard />} />
+          </Routes>
+        </BrowserRouter>
+      </ContentProvider>
       <Toaster />
     </div>
   );

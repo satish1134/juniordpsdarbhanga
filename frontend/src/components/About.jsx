@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Quote } from "lucide-react";
-import { aboutHighlights, stats, principalMessage } from "../mock";
+import { aboutHighlights, stats } from "../mock";
+import { useContent } from "../lib/ContentContext";
 
 const Counter = ({ value, suffix }) => {
   const [n, setN] = useState(0);
@@ -37,6 +38,8 @@ const Counter = ({ value, suffix }) => {
 };
 
 const About = () => {
+  const { content } = useContent();
+  const principalMessage = content.principal || {};
   return (
     <section id="about" className="relative py-24 overflow-hidden">
       <div className="max-w-7xl mx-auto px-6">

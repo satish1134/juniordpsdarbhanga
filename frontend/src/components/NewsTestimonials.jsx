@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { testimonials } from "../mock";
 import { fetchNews } from "../lib/api";
+import { useContent } from "../lib/ContentContext";
 import { Calendar, ArrowUpRight, Quote } from "lucide-react";
 
 const NewsTestimonials = () => {
   const [news, setNews] = useState([]);
+  const { content } = useContent();
+  const testimonials = content.testimonials || [];
 
   useEffect(() => {
     fetchNews().then((r) => setNews(r.data || [])).catch(() => setNews([]));

@@ -1,8 +1,11 @@
 import React from "react";
-import { schoolInfo, navLinks } from "../mock";
+import { navLinks } from "../mock";
+import { useContent } from "../lib/ContentContext";
 import { Facebook, Instagram, Youtube, Linkedin, GraduationCap, MapPin, Phone, Mail } from "lucide-react";
 
 const Footer = () => {
+  const { content } = useContent();
+  const schoolInfo = content.school_info || {};
   return (
     <footer className="relative bg-[#0a3d29] text-[#fff9e6] pt-20 pb-8 overflow-hidden">
       <div className="blob w-[400px] h-[400px] bg-[#167a51] -top-40 -left-40 opacity-30" />

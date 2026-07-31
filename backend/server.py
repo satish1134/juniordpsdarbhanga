@@ -7,7 +7,7 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, EmailStr
-from typing import List, Optional
+from typing import List, Optional, Any, Union
 import uuid
 from datetime import datetime, timedelta, timezone
 import jwt
@@ -75,6 +75,10 @@ class LoginResponse(BaseModel):
 
 class StatusPatch(BaseModel):
     status: str
+
+
+class ContentUpdate(BaseModel):
+    data: Union[list, dict]
 
 
 # =========== AUTH ===========
@@ -192,6 +196,115 @@ async def delete_news(news_id: str, _: dict = Depends(require_admin)):
     if res.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Not found")
     return {"ok": True}
+
+
+# ---- Site Content (public read, admin write) ----
+
+# Default content used to seed and act as fallback
+DEFAULT_CONTENT = {
+    "school_info": {
+        "name": "Junior DPS Darbhanga",
+        "tagline": "Nurturing Minds, Shaping Futures",
+        "fullName": "Junior Delhi Public School, Darbhanga",
+        "established": 2015,
+        "affiliation": "CBSE Affiliated",
+        "address": "Mufti Mohallah Rd, Mirzapur, Darbhanga, Bihar 846004",
+        "phone": "+91 9470410815",
+        "altPhone": "+91 9430008181",
+        "email": "info@juniordpsdarbhanga.com",
+        "timings": "08:00 AM \u2013 03:00 PM (Mon \u2013 Sat)",
+    },
+    "hero_slides": [
+        {"image": "https://images.unsplash.com/photo-1729284440498-19b2295ac7bb?crop=entropy&cs=srgb&fm=jpg&w=1920&q=85", "title": "Where Curiosity Meets Excellence", "subtitle": "A CBSE affiliated institution dedicated to holistic child development in the heart of Darbhanga."},
+        {"image": "https://images.unsplash.com/photo-1524069290683-0457abfe42c3?crop=entropy&cs=srgb&fm=jpg&w=1920&q=85", "title": "Learning Beyond Textbooks", "subtitle": "Modern pedagogy blended with values that stay with our children for a lifetime."},
+        {"image": "https://images.unsplash.com/photo-1709290749293-c6152a187b14?crop=entropy&cs=srgb&fm=jpg&w=1920&q=85", "title": "Every Child, A Bright Star", "subtitle": "Individual attention, small class sizes and mentors who truly care."},
+    ],
+    "principal": {
+        "name": "Mrs. Neelam Verma",
+        "title": "Principal, Junior DPS Darbhanga",
+        "photo": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?crop=entropy&cs=srgb&fm=jpg&w=800&q=80",
+        "message": "At Junior DPS Darbhanga, we believe every child carries a spark of brilliance waiting to be nurtured. Our promise to parents is simple \u2014 a safe, joyful and rigorous environment where children learn to think, care and contribute. As we step into a new academic year, we invite you to walk this beautiful journey of growth with us.",
+    },
+    "gallery": [
+        {"src": "https://images.unsplash.com/photo-1729284440498-19b2295ac7bb?crop=entropy&cs=srgb&fm=jpg&w=1000&q=85", "caption": "Morning Assembly", "tag": "Events"},
+        {"src": "https://images.pexels.com/photos/18471527/pexels-photo-18471527.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940", "caption": "Young Scientists in Action", "tag": "Academics"},
+        {"src": "https://images.unsplash.com/photo-1680178776508-41a276595b0f?crop=entropy&cs=srgb&fm=jpg&w=1000&q=85", "caption": "Reading Corner", "tag": "Library"},
+        {"src": "https://images.unsplash.com/photo-1607211851821-8be3cd6146f0?crop=entropy&cs=srgb&fm=jpg&w=1000&q=85", "caption": "Little Artists at Work", "tag": "Arts"},
+        {"src": "https://images.unsplash.com/photo-1595210382266-2d0077c1f541?crop=entropy&cs=srgb&fm=jpg&w=1000&q=85", "caption": "Inter-house Cricket Cup", "tag": "Sports"},
+        {"src": "https://images.unsplash.com/photo-1463592177119-bab2a00f3ccb?crop=entropy&cs=srgb&fm=jpg&w=1000&q=85", "caption": "Annual Cultural Fest", "tag": "Events"},
+        {"src": "https://images.pexels.com/photos/19760978/pexels-photo-19760978.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940", "caption": "Safe School Transport", "tag": "Campus"},
+        {"src": "https://images.pexels.com/photos/10638069/pexels-photo-10638069.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940", "caption": "Digital Learning Session", "tag": "Tech"},
+    ],
+    "testimonials": [
+        {"name": "Priya Sharma", "role": "Parent, Class IV", "quote": "The teachers at Junior DPS Darbhanga genuinely care. My daughter looks forward to school every single day \u2014 that says everything."},
+        {"name": "Rakesh Kumar", "role": "Parent, Class VIII", "quote": "The balance between academics, sports and moral values is remarkable. My son has grown into a confident, curious learner."},
+        {"name": "Anjali Jha", "role": "Alumnus, Class of 2022", "quote": "The foundation I received here helped me crack my board exams comfortably. The mentors are still just a call away."},
+    ],
+    "fee_structure": [
+        {"class": "Nursery \u2013 KG", "admission": 8000, "annual": 6000, "tuition": 2800, "transport": 1500},
+        {"class": "Class I \u2013 II", "admission": 9000, "annual": 7000, "tuition": 3200, "transport": 1500},
+        {"class": "Class III \u2013 V", "admission": 10000, "annual": 8000, "tuition": 3600, "transport": 1800},
+        {"class": "Class VI \u2013 VIII", "admission": 11000, "annual": 9000, "tuition": 4200, "transport": 1800},
+        {"class": "Class IX \u2013 X", "admission": 12000, "annual": 10000, "tuition": 4800, "transport": 2000},
+    ],
+    "calendar_events": [
+        {"date": "2025-04-01", "title": "New Academic Session Begins", "type": "Academic", "desc": "Session 2025-26 commences for all classes."},
+        {"date": "2025-04-14", "title": "Ambedkar Jayanti", "type": "Holiday", "desc": "School remains closed."},
+        {"date": "2025-05-25", "title": "Summer Vacation Begins", "type": "Break", "desc": "Vacation from 25 May \u2013 15 June."},
+        {"date": "2025-08-15", "title": "Independence Day Celebration", "type": "Event", "desc": "Flag hoisting, cultural programs and student speeches."},
+        {"date": "2025-09-05", "title": "Teachers' Day", "type": "Event", "desc": "Students celebrate their mentors with performances and cards."},
+        {"date": "2025-09-20", "title": "Half-Yearly Examinations", "type": "Exam", "desc": "For Classes III to X; datesheet issued a week prior."},
+        {"date": "2025-10-15", "title": "Annual Sports Meet", "type": "Event", "desc": "Two-day sports meet on campus grounds \u2014 parents invited."},
+        {"date": "2025-11-01", "title": "Diwali Break", "type": "Break", "desc": "School closed from 1 \u2013 5 November."},
+        {"date": "2025-12-15", "title": "Winter Carnival & Fete", "type": "Event", "desc": "Food stalls, games and cultural performances open to families."},
+        {"date": "2026-01-26", "title": "Republic Day Celebration", "type": "Event", "desc": "Cultural programs and prize distribution."},
+        {"date": "2026-02-15", "title": "Annual Function", "type": "Event", "desc": "Showcasing student talent across dance, drama and music."},
+        {"date": "2026-03-01", "title": "Final Examinations Begin", "type": "Exam", "desc": "Board exams (X) and annual exams for other classes."},
+    ],
+}
+
+
+@api_router.get("/content")
+async def get_content():
+    docs = await db.content.find().to_list(100)
+    result = {d["section"]: d["data"] for d in docs}
+    # fill in any missing defaults
+    for k, v in DEFAULT_CONTENT.items():
+        if k not in result:
+            result[k] = v
+    return result
+
+
+@api_router.put("/content/{section}")
+async def update_content(section: str, payload: ContentUpdate, _: dict = Depends(require_admin)):
+    if section not in DEFAULT_CONTENT:
+        raise HTTPException(status_code=400, detail=f"Unknown section: {section}")
+    await db.content.update_one(
+        {"section": section},
+        {"$set": {"section": section, "data": payload.data}},
+        upsert=True,
+    )
+    return {"ok": True, "section": section}
+
+
+@api_router.post("/content/{section}/reset")
+async def reset_content(section: str, _: dict = Depends(require_admin)):
+    if section not in DEFAULT_CONTENT:
+        raise HTTPException(status_code=400, detail="Unknown section")
+    await db.content.update_one(
+        {"section": section},
+        {"$set": {"section": section, "data": DEFAULT_CONTENT[section]}},
+        upsert=True,
+    )
+    return {"ok": True}
+
+
+@app.on_event("startup")
+async def seed_content():
+    for section, data in DEFAULT_CONTENT.items():
+        existing = await db.content.find_one({"section": section})
+        if not existing:
+            await db.content.insert_one({"section": section, "data": data})
 
 
 # ---- Seed default news if empty ----

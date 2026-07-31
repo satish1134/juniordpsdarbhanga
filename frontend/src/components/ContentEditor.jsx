@@ -1,0 +1,608 @@
+import React, { useEffect, useState } from "react";
+import { Loader2, Save, RotateCcw, Plus, Trash2, GripVertical, Upload, X, Image as ImageIcon } from "lucide-react";
+import { Input } from "./ui/input";
+import { Textarea } from "./ui/textarea";
+import { Button } from "./ui/button";
+import { fetchContent, updateContent, resetContent } from "../lib/api";
+import { useToast } from "../hooks/use-toast";
+
+// Reusable image picker: paste URL or upload file (compressed to <= ~500KB)
+const ImagePicker = ({ value, onChange, aspect = "aspect-video" }) => {
+  const { toast } = useToast();
+  const handleFile = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    // Compress image using canvas to keep base64 small
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 1400;
+        const scale = Math.min(1, maxW / img.width);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+        if (dataUrl.length > 900 * 1024) {
+          toast({ title: "Image still large", description: "Try a smaller or shorter photo." });
+        }
+        onChange(dataUrl);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  return (
+    <div>
+      <div className="flex gap-2">
+        <Input
+          value={value || ""}
+          onChange={(e) => onChange(e.target.value)}
+          className="rounded-xl h-10 text-[13px]"
+          placeholder="Paste image URL or upload below"
+        />
+        <label className="cursor-pointer flex items-center justify-center h-10 px-3 rounded-xl bg-[#0a5f3d]/8 text-[#0a5f3d] text-[12.5px] font-semibold hover:bg-[#0a5f3d]/15 whitespace-nowrap">
+          <Upload className="w-3.5 h-3.5 mr-1.5" /> Upload
+          <input type="file" accept="image/*" className="hidden" onChange={handleFile} />
+        </label>
+      </div>
+      {value ? (
+        <div className={`mt-2 relative rounded-xl overflow-hidden ${aspect} bg-[#f5f2ea]`}>
+          <img src={value} alt="preview" className="w-full h-full object-cover" />
+          <button
+            type="button"
+            onClick={() => onChange("")}
+            className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      ) : (
+        <div className={`mt-2 rounded-xl border-2 border-dashed border-[#0a5f3d]/20 ${aspect} flex flex-col items-center justify-center text-[#0a5f3d]/50 text-[12px]`}>
+          <ImageIcon className="w-6 h-6 mb-1" />
+          No image
+        </div>
+      )}
+    </div>
+  );
+};
+
+const SectionShell = ({ title, subtitle, onSave, onReset, saving, children }) => (
+  <div className="bg-white rounded-3xl border border-[#0a5f3d]/10 p-7">
+    <div className="flex items-start justify-between gap-4 mb-6">
+      <div>
+        <h3 className="font-display text-2xl font-bold text-[#0a3d29]">{title}</h3>
+        {subtitle && <p className="text-[13px] text-[#1c2a24]/60 mt-1">{subtitle}</p>}
+      </div>
+      <div className="flex gap-2 shrink-0">
+        <Button variant="outline" onClick={onReset} className="rounded-full h-10 border-[#0a5f3d]/20 text-[#0a5f3d] hover:bg-[#0a5f3d]/8">
+          <RotateCcw className="w-3.5 h-3.5 mr-2" /> Reset
+        </Button>
+        <Button onClick={onSave} disabled={saving} className="bg-[#0a5f3d] hover:bg-[#084a30] text-[#fff9e6] rounded-full h-10 px-5 font-semibold">
+          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-3.5 h-3.5 mr-2" /> Save</>}
+        </Button>
+      </div>
+    </div>
+    {children}
+  </div>
+);
+
+const Field = ({ label, children }) => (
+  <div>
+    <label className="text-[11px] tracking-[0.25em] uppercase text-[#0a5f3d] font-semibold">{label}</label>
+    <div className="mt-1.5">{children}</div>
+  </div>
+);
+
+const move = (arr, from, to) => {
+  const copy = [...arr];
+  const [item] = copy.splice(from, 1);
+  copy.splice(to, 0, item);
+  return copy;
+};
+
+const ArrayCard = ({ index, total, onRemove, onMoveUp, onMoveDown, children }) => (
+  <div className="bg-[#f5f2ea] rounded-2xl border border-[#0a5f3d]/10 p-5 relative">
+    <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center gap-2 text-[11px] font-bold tracking-widest uppercase text-[#0a5f3d]">
+        <GripVertical className="w-3.5 h-3.5" /> Item {index + 1} of {total}
+      </div>
+      <div className="flex gap-1">
+        <button
+          onClick={onMoveUp}
+          disabled={index === 0}
+          className="w-7 h-7 rounded-lg bg-white border border-[#0a5f3d]/15 text-[#0a5f3d] flex items-center justify-center text-[11px] hover:bg-[#0a5f3d]/8 disabled:opacity-30"
+        >
+          ↑
+        </button>
+        <button
+          onClick={onMoveDown}
+          disabled={index === total - 1}
+          className="w-7 h-7 rounded-lg bg-white border border-[#0a5f3d]/15 text-[#0a5f3d] flex items-center justify-center text-[11px] hover:bg-[#0a5f3d]/8 disabled:opacity-30"
+        >
+          ↓
+        </button>
+        <button
+          onClick={onRemove}
+          className="w-7 h-7 rounded-lg bg-white border border-[#c0392b]/25 text-[#c0392b] flex items-center justify-center hover:bg-[#c0392b]/8"
+        >
+          <Trash2 className="w-3.5 h-3.5" />
+        </button>
+      </div>
+    </div>
+    <div className="space-y-4">{children}</div>
+  </div>
+);
+
+const SECTIONS = [
+  { key: "school_info", label: "School Info" },
+  { key: "hero_slides", label: "Hero Slides" },
+  { key: "principal", label: "Principal" },
+  { key: "gallery", label: "Gallery" },
+  { key: "testimonials", label: "Testimonials" },
+  { key: "fee_structure", label: "Fees" },
+  { key: "calendar_events", label: "Calendar" },
+];
+
+const ContentEditor = ({ onSaved }) => {
+  const { toast } = useToast();
+  const [tab, setTab] = useState("school_info");
+  const [content, setContent] = useState(null);
+  const [saving, setSaving] = useState(false);
+
+  const load = async () => {
+    try {
+      const r = await fetchContent();
+      setContent(r.data);
+    } catch (err) {
+      toast({ title: "Failed to load content", description: err.message });
+    }
+  };
+
+  useEffect(() => { load(); }, []);
+
+  const save = async (section, data) => {
+    setSaving(true);
+    try {
+      await updateContent(section, data);
+      toast({ title: "Saved", description: "Public site has been updated." });
+      onSaved && onSaved();
+      await load();
+    } catch (err) {
+      toast({ title: "Save failed", description: err?.response?.data?.detail || err.message });
+    }
+    setSaving(false);
+  };
+
+  const reset = async (section) => {
+    if (!window.confirm(`Reset "${section}" back to the default content?`)) return;
+    setSaving(true);
+    try {
+      await resetContent(section);
+      toast({ title: "Reset to defaults" });
+      onSaved && onSaved();
+      await load();
+    } catch (err) {
+      toast({ title: "Reset failed", description: err.message });
+    }
+    setSaving(false);
+  };
+
+  const setSection = (key, updater) => {
+    setContent((c) => {
+      const cur = c[key];
+      const next = typeof updater === "function" ? updater(cur) : updater;
+      return { ...c, [key]: next };
+    });
+  };
+
+  if (!content) return <div className="text-center py-16"><Loader2 className="w-6 h-6 animate-spin inline text-[#0a5f3d]" /></div>;
+
+  return (
+    <div>
+      {/* Sub-tabs */}
+      <div className="flex flex-wrap gap-2 mb-6">
+        {SECTIONS.map((s) => (
+          <button
+            key={s.key}
+            onClick={() => setTab(s.key)}
+            className={`px-4 py-2 rounded-full text-[13px] font-semibold border transition ${
+              tab === s.key
+                ? "bg-[#0a3d29] text-[#fff9e6] border-[#0a3d29]"
+                : "bg-white text-[#0a3d29] border-[#0a5f3d]/15 hover:border-[#0a5f3d]/40"
+            }`}
+          >
+            {s.label}
+          </button>
+        ))}
+      </div>
+
+      {/* School Info */}
+      {tab === "school_info" && (
+        <SectionShell
+          title="School Info"
+          subtitle="Address, phone, email — appears in header, footer and contact page."
+          saving={saving}
+          onSave={() => save("school_info", content.school_info)}
+          onReset={() => reset("school_info")}
+        >
+          <div className="grid md:grid-cols-2 gap-5">
+            {[
+              ["name", "School Name"],
+              ["tagline", "Tagline"],
+              ["fullName", "Full Name"],
+              ["affiliation", "Affiliation"],
+              ["phone", "Primary Phone"],
+              ["altPhone", "Alt Phone"],
+              ["email", "Email"],
+              ["timings", "School Timings"],
+            ].map(([k, l]) => (
+              <Field key={k} label={l}>
+                <Input
+                  value={content.school_info[k] || ""}
+                  onChange={(e) => setSection("school_info", (s) => ({ ...s, [k]: e.target.value }))}
+                  className="h-11 rounded-xl"
+                />
+              </Field>
+            ))}
+            <div className="md:col-span-2">
+              <Field label="Address">
+                <Textarea
+                  rows={2}
+                  value={content.school_info.address || ""}
+                  onChange={(e) => setSection("school_info", (s) => ({ ...s, address: e.target.value }))}
+                  className="rounded-xl"
+                />
+              </Field>
+            </div>
+          </div>
+        </SectionShell>
+      )}
+
+      {/* Hero Slides */}
+      {tab === "hero_slides" && (
+        <SectionShell
+          title="Hero Slides"
+          subtitle="The rotating photos and headlines at the top of the home page."
+          saving={saving}
+          onSave={() => save("hero_slides", content.hero_slides)}
+          onReset={() => reset("hero_slides")}
+        >
+          <div className="space-y-4">
+            {(content.hero_slides || []).map((s, i, arr) => (
+              <ArrayCard
+                key={i}
+                index={i}
+                total={arr.length}
+                onRemove={() => setSection("hero_slides", (x) => x.filter((_, k) => k !== i))}
+                onMoveUp={() => setSection("hero_slides", (x) => move(x, i, i - 1))}
+                onMoveDown={() => setSection("hero_slides", (x) => move(x, i, i + 1))}
+              >
+                <Field label="Image">
+                  <ImagePicker
+                    value={s.image}
+                    onChange={(v) => setSection("hero_slides", (x) => x.map((it, k) => (k === i ? { ...it, image: v } : it)))}
+                    aspect="aspect-[16/8]"
+                  />
+                </Field>
+                <Field label="Title">
+                  <Input
+                    value={s.title || ""}
+                    onChange={(e) => setSection("hero_slides", (x) => x.map((it, k) => (k === i ? { ...it, title: e.target.value } : it)))}
+                    className="h-11 rounded-xl"
+                  />
+                </Field>
+                <Field label="Subtitle">
+                  <Textarea
+                    rows={2}
+                    value={s.subtitle || ""}
+                    onChange={(e) => setSection("hero_slides", (x) => x.map((it, k) => (k === i ? { ...it, subtitle: e.target.value } : it)))}
+                    className="rounded-xl"
+                  />
+                </Field>
+              </ArrayCard>
+            ))}
+            <Button
+              variant="outline"
+              onClick={() => setSection("hero_slides", (x) => [...x, { image: "", title: "New Slide", subtitle: "" }])}
+              className="rounded-full h-11 border-dashed border-[#0a5f3d]/30 text-[#0a5f3d] hover:bg-[#0a5f3d]/8"
+            >
+              <Plus className="w-4 h-4 mr-2" /> Add Slide
+            </Button>
+          </div>
+        </SectionShell>
+      )}
+
+      {/* Principal */}
+      {tab === "principal" && (
+        <SectionShell
+          title="Principal's Message"
+          subtitle="Shown in the About section on the home page."
+          saving={saving}
+          onSave={() => save("principal", content.principal)}
+          onReset={() => reset("principal")}
+        >
+          <div className="grid md:grid-cols-2 gap-6">
+            <div>
+              <Field label="Photo">
+                <ImagePicker
+                  value={content.principal.photo}
+                  onChange={(v) => setSection("principal", (p) => ({ ...p, photo: v }))}
+                  aspect="aspect-[4/5]"
+                />
+              </Field>
+            </div>
+            <div className="space-y-4">
+              <Field label="Name">
+                <Input
+                  value={content.principal.name || ""}
+                  onChange={(e) => setSection("principal", (p) => ({ ...p, name: e.target.value }))}
+                  className="h-11 rounded-xl"
+                />
+              </Field>
+              <Field label="Title / Designation">
+                <Input
+                  value={content.principal.title || ""}
+                  onChange={(e) => setSection("principal", (p) => ({ ...p, title: e.target.value }))}
+                  className="h-11 rounded-xl"
+                />
+              </Field>
+              <Field label="Message">
+                <Textarea
+                  rows={9}
+                  value={content.principal.message || ""}
+                  onChange={(e) => setSection("principal", (p) => ({ ...p, message: e.target.value }))}
+                  className="rounded-xl"
+                />
+              </Field>
+            </div>
+          </div>
+        </SectionShell>
+      )}
+
+      {/* Gallery */}
+      {tab === "gallery" && (
+        <SectionShell
+          title="Photo Gallery"
+          subtitle="Photos shown in the 'Life at School' gallery on the home page."
+          saving={saving}
+          onSave={() => save("gallery", content.gallery)}
+          onReset={() => reset("gallery")}
+        >
+          <div className="grid md:grid-cols-2 gap-4">
+            {(content.gallery || []).map((g, i, arr) => (
+              <ArrayCard
+                key={i}
+                index={i}
+                total={arr.length}
+                onRemove={() => setSection("gallery", (x) => x.filter((_, k) => k !== i))}
+                onMoveUp={() => setSection("gallery", (x) => move(x, i, i - 1))}
+                onMoveDown={() => setSection("gallery", (x) => move(x, i, i + 1))}
+              >
+                <Field label="Photo">
+                  <ImagePicker
+                    value={g.src}
+                    onChange={(v) => setSection("gallery", (x) => x.map((it, k) => (k === i ? { ...it, src: v } : it)))}
+                    aspect="aspect-[4/3]"
+                  />
+                </Field>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label="Caption">
+                    <Input
+                      value={g.caption || ""}
+                      onChange={(e) => setSection("gallery", (x) => x.map((it, k) => (k === i ? { ...it, caption: e.target.value } : it)))}
+                      className="h-10 rounded-xl"
+                    />
+                  </Field>
+                  <Field label="Tag">
+                    <Input
+                      value={g.tag || ""}
+                      onChange={(e) => setSection("gallery", (x) => x.map((it, k) => (k === i ? { ...it, tag: e.target.value } : it)))}
+                      className="h-10 rounded-xl"
+                      placeholder="e.g. Sports"
+                    />
+                  </Field>
+                </div>
+              </ArrayCard>
+            ))}
+          </div>
+          <Button
+            variant="outline"
+            onClick={() => setSection("gallery", (x) => [...x, { src: "", caption: "New photo", tag: "Events" }])}
+            className="mt-5 rounded-full h-11 border-dashed border-[#0a5f3d]/30 text-[#0a5f3d] hover:bg-[#0a5f3d]/8"
+          >
+            <Plus className="w-4 h-4 mr-2" /> Add Photo
+          </Button>
+        </SectionShell>
+      )}
+
+      {/* Testimonials */}
+      {tab === "testimonials" && (
+        <SectionShell
+          title="Testimonials"
+          subtitle="Quotes from parents, students and alumni shown on the home page."
+          saving={saving}
+          onSave={() => save("testimonials", content.testimonials)}
+          onReset={() => reset("testimonials")}
+        >
+          <div className="grid md:grid-cols-2 gap-4">
+            {(content.testimonials || []).map((t, i, arr) => (
+              <ArrayCard
+                key={i}
+                index={i}
+                total={arr.length}
+                onRemove={() => setSection("testimonials", (x) => x.filter((_, k) => k !== i))}
+                onMoveUp={() => setSection("testimonials", (x) => move(x, i, i - 1))}
+                onMoveDown={() => setSection("testimonials", (x) => move(x, i, i + 1))}
+              >
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label="Name">
+                    <Input
+                      value={t.name || ""}
+                      onChange={(e) => setSection("testimonials", (x) => x.map((it, k) => (k === i ? { ...it, name: e.target.value } : it)))}
+                      className="h-10 rounded-xl"
+                    />
+                  </Field>
+                  <Field label="Role">
+                    <Input
+                      value={t.role || ""}
+                      onChange={(e) => setSection("testimonials", (x) => x.map((it, k) => (k === i ? { ...it, role: e.target.value } : it)))}
+                      className="h-10 rounded-xl"
+                      placeholder="Parent, Class IV"
+                    />
+                  </Field>
+                </div>
+                <Field label="Quote">
+                  <Textarea
+                    rows={4}
+                    value={t.quote || ""}
+                    onChange={(e) => setSection("testimonials", (x) => x.map((it, k) => (k === i ? { ...it, quote: e.target.value } : it)))}
+                    className="rounded-xl"
+                  />
+                </Field>
+              </ArrayCard>
+            ))}
+          </div>
+          <Button
+            variant="outline"
+            onClick={() => setSection("testimonials", (x) => [...x, { name: "New Parent", role: "Parent", quote: "" }])}
+            className="mt-5 rounded-full h-11 border-dashed border-[#0a5f3d]/30 text-[#0a5f3d] hover:bg-[#0a5f3d]/8"
+          >
+            <Plus className="w-4 h-4 mr-2" /> Add Testimonial
+          </Button>
+        </SectionShell>
+      )}
+
+      {/* Fees */}
+      {tab === "fee_structure" && (
+        <SectionShell
+          title="Fee Structure"
+          subtitle="Class-wise fee amounts shown on the /fees page. Amounts in Indian Rupees (₹)."
+          saving={saving}
+          onSave={() => save("fee_structure", content.fee_structure)}
+          onReset={() => reset("fee_structure")}
+        >
+          <div className="space-y-3">
+            {(content.fee_structure || []).map((r, i, arr) => (
+              <ArrayCard
+                key={i}
+                index={i}
+                total={arr.length}
+                onRemove={() => setSection("fee_structure", (x) => x.filter((_, k) => k !== i))}
+                onMoveUp={() => setSection("fee_structure", (x) => move(x, i, i - 1))}
+                onMoveDown={() => setSection("fee_structure", (x) => move(x, i, i + 1))}
+              >
+                <div className="grid md:grid-cols-5 gap-3">
+                  <div className="md:col-span-1">
+                    <Field label="Class">
+                      <Input
+                        value={r.class || ""}
+                        onChange={(e) => setSection("fee_structure", (x) => x.map((it, k) => (k === i ? { ...it, class: e.target.value } : it)))}
+                        className="h-10 rounded-xl"
+                      />
+                    </Field>
+                  </div>
+                  {[
+                    ["admission", "Admission (₹)"],
+                    ["annual", "Annual (₹)"],
+                    ["tuition", "Tuition/mo (₹)"],
+                    ["transport", "Transport (₹)"],
+                  ].map(([k, l]) => (
+                    <Field key={k} label={l}>
+                      <Input
+                        type="number"
+                        value={r[k] ?? 0}
+                        onChange={(e) => setSection("fee_structure", (x) => x.map((it, kk) => (kk === i ? { ...it, [k]: Number(e.target.value) } : it)))}
+                        className="h-10 rounded-xl"
+                      />
+                    </Field>
+                  ))}
+                </div>
+              </ArrayCard>
+            ))}
+          </div>
+          <Button
+            variant="outline"
+            onClick={() => setSection("fee_structure", (x) => [...x, { class: "New Class", admission: 0, annual: 0, tuition: 0, transport: 0 }])}
+            className="mt-5 rounded-full h-11 border-dashed border-[#0a5f3d]/30 text-[#0a5f3d] hover:bg-[#0a5f3d]/8"
+          >
+            <Plus className="w-4 h-4 mr-2" /> Add Class Row
+          </Button>
+        </SectionShell>
+      )}
+
+      {/* Calendar */}
+      {tab === "calendar_events" && (
+        <SectionShell
+          title="School Calendar"
+          subtitle="Events shown on the /calendar page. Types: Academic, Holiday, Break, Event, Exam."
+          saving={saving}
+          onSave={() => save("calendar_events", content.calendar_events)}
+          onReset={() => reset("calendar_events")}
+        >
+          <div className="space-y-3">
+            {(content.calendar_events || []).map((ev, i, arr) => (
+              <ArrayCard
+                key={i}
+                index={i}
+                total={arr.length}
+                onRemove={() => setSection("calendar_events", (x) => x.filter((_, k) => k !== i))}
+                onMoveUp={() => setSection("calendar_events", (x) => move(x, i, i - 1))}
+                onMoveDown={() => setSection("calendar_events", (x) => move(x, i, i + 1))}
+              >
+                <div className="grid md:grid-cols-3 gap-3">
+                  <Field label="Date (YYYY-MM-DD)">
+                    <Input
+                      type="date"
+                      value={ev.date || ""}
+                      onChange={(e) => setSection("calendar_events", (x) => x.map((it, k) => (k === i ? { ...it, date: e.target.value } : it)))}
+                      className="h-10 rounded-xl"
+                    />
+                  </Field>
+                  <Field label="Type">
+                    <select
+                      value={ev.type || "Event"}
+                      onChange={(e) => setSection("calendar_events", (x) => x.map((it, k) => (k === i ? { ...it, type: e.target.value } : it)))}
+                      className="h-10 rounded-xl w-full border border-[#0a5f3d]/15 bg-white px-3 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0a5f3d]"
+                    >
+                      {["Academic", "Holiday", "Break", "Event", "Exam"].map((t) => (
+                        <option key={t} value={t}>{t}</option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label="Title">
+                    <Input
+                      value={ev.title || ""}
+                      onChange={(e) => setSection("calendar_events", (x) => x.map((it, k) => (k === i ? { ...it, title: e.target.value } : it)))}
+                      className="h-10 rounded-xl"
+                    />
+                  </Field>
+                </div>
+                <Field label="Description">
+                  <Textarea
+                    rows={2}
+                    value={ev.desc || ""}
+                    onChange={(e) => setSection("calendar_events", (x) => x.map((it, k) => (k === i ? { ...it, desc: e.target.value } : it)))}
+                    className="rounded-xl"
+                  />
+                </Field>
+              </ArrayCard>
+            ))}
+          </div>
+          <Button
+            variant="outline"
+            onClick={() => setSection("calendar_events", (x) => [...x, { date: new Date().toISOString().slice(0, 10), title: "New Event", type: "Event", desc: "" }])}
+            className="mt-5 rounded-full h-11 border-dashed border-[#0a5f3d]/30 text-[#0a5f3d] hover:bg-[#0a5f3d]/8"
+          >
+            <Plus className="w-4 h-4 mr-2" /> Add Event
+          </Button>
+        </SectionShell>
+      )}
+    </div>
+  );
+};
+
+export default ContentEditor;

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { schoolInfo } from "../mock";
+import { useContent } from "../lib/ContentContext";
 import { MapPin, Phone, Mail, Clock, Send, Loader2 } from "lucide-react";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
@@ -8,6 +8,8 @@ import { useToast } from "../hooks/use-toast";
 import { submitEnquiry } from "../lib/api";
 
 const Contact = () => {
+  const { content } = useContent();
+  const schoolInfo = content.school_info || {};
   const { toast } = useToast();
   const [form, setForm] = useState({ name: "", email: "", phone: "", grade: "", message: "" });
   const [loading, setLoading] = useState(false);

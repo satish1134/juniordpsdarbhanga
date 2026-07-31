@@ -1,17 +1,21 @@
 import React, { useEffect, useState } from "react";
 import { ArrowRight, Play, Sparkles, ChevronLeft, ChevronRight } from "lucide-react";
-import { heroSlides, schoolInfo } from "../mock";
+import { useContent } from "../lib/ContentContext";
 import { Button } from "./ui/button";
 
 const Hero = ({ onEnquiry }) => {
+  const { content } = useContent();
+  const heroSlides = content.hero_slides || [];
+  const schoolInfo = content.school_info || {};
   const [idx, setIdx] = useState(0);
 
   useEffect(() => {
+    if (heroSlides.length === 0) return;
     const t = setInterval(() => setIdx((i) => (i + 1) % heroSlides.length), 6000);
     return () => clearInterval(t);
-  }, []);
+  }, [heroSlides.length]);
 
-  const slide = heroSlides[idx];
+  const slide = heroSlides[idx] || { image: "", title: "", subtitle: "" };
 
   return (
     <section id="home" className="relative min-h-[92vh] overflow-hidden bg-[#fbfaf6]">

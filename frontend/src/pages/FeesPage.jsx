@@ -1,12 +1,16 @@
 import React from "react";
-import { feeStructure, feeNotes, schoolInfo } from "../mock";
+import { feeNotes } from "../mock";
+import { useContent } from "../lib/ContentContext";
 import { Info, IndianRupee, ArrowRight, Download, CreditCard } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Link } from "react-router-dom";
 
-const inr = (n) => n.toLocaleString("en-IN");
+const inr = (n) => Number(n || 0).toLocaleString("en-IN");
 
 const FeesPage = () => {
+  const { content } = useContent();
+  const feeStructure = content.fee_structure || [];
+  const schoolInfo = content.school_info || {};
   return (
     <div className="pt-6 pb-24 bg-[#fbfaf6]">
       {/* Hero band */}

@@ -1,18 +1,19 @@
 import React, { useState, useMemo } from "react";
-import { galleryImages } from "../mock";
+import { useContent } from "../lib/ContentContext";
 import { Dialog, DialogContent } from "./ui/dialog";
 import { X } from "lucide-react";
 
-const tags = ["All", ...Array.from(new Set(galleryImages.map((g) => g.tag)))];
-
 const Gallery = () => {
+  const { content } = useContent();
+  const galleryImages = content.gallery || [];
+  const tags = ["All", ...Array.from(new Set(galleryImages.map((g) => g.tag)))];
   const [filter, setFilter] = useState("All");
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState(null);
 
   const filtered = useMemo(() => {
     return filter === "All" ? galleryImages : galleryImages.filter((g) => g.tag === filter);
-  }, [filter]);
+  }, [filter, galleryImages]);
 
   return (
     <section id="gallery" className="relative py-24 bg-[#f5f2ea]">

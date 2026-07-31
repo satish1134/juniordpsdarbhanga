@@ -2,13 +2,16 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   GraduationCap, LogOut, Inbox, Newspaper, Loader2, Trash2, Edit3, Plus, X,
-  CheckCircle2, Clock, Mail, Phone, User, Calendar as CalIcon, Filter, ExternalLink
+  CheckCircle2, Clock, Mail, Phone, User, Calendar as CalIcon, Filter, ExternalLink,
+  Palette,
 } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Textarea } from "../components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../components/ui/dialog";
 import { useToast } from "../hooks/use-toast";
+import ContentEditor from "../components/ContentEditor";
+import { useContent } from "../lib/ContentContext";
 import {
   adminMe, listEnquiries, updateEnquiryStatus, deleteEnquiry,
   listAllNews, createNews, updateNews, deleteNews,
@@ -30,6 +33,7 @@ const AdminDashboard = () => {
   const [showEditor, setShowEditor] = useState(false);
   const { toast } = useToast();
   const navigate = useNavigate();
+  const { refresh: refreshPublic } = useContent();
 
   useEffect(() => {
     adminMe()
@@ -157,6 +161,7 @@ const AdminDashboard = () => {
           {[
             { key: "enquiries", label: "Enquiries", icon: Inbox, count: counts.all },
             { key: "news", label: "News & Notices", icon: Newspaper, count: news.length },
+            { key: "content", label: "Site Content", icon: Palette },
           ].map((t) => (
             <button
               key={t.key}
@@ -169,14 +174,21 @@ const AdminDashboard = () => {
             >
               <t.icon className="w-4 h-4" />
               {t.label}
-              <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${tab === t.key ? "bg-[#c99f3b] text-[#0a3d29]" : "bg-[#0a5f3d]/10 text-[#0a5f3d]"}`}>
-                {t.count}
-              </span>
+              {t.count !== undefined && (
+                <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${tab === t.key ? "bg-[#c99f3b] text-[#0a3d29]" : "bg-[#0a5f3d]/10 text-[#0a5f3d]"}`}>
+                  {t.count}
+                </span>
+              )}
             </button>
           ))}
         </div>
 
-        {loading && <div className="text-center py-24"><Loader2 className="w-6 h-6 animate-spin inline text-[#0a5f3d]" /></div>}
+        {loading && tab !== "content" && <div className="text-center py-24"><Loader2 className="w-6 h-6 animate-spin inline text-[#0a5f3d]" /></div>}
+
+        {/* Site Content */}
+        {tab === "content" && (
+          <ContentEditor onSaved={refreshPublic} />
+        )}
 
         {/* Enquiries */}
         {!loading && tab === "enquiries" && (

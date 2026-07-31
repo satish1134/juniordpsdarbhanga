@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { Menu, X, Phone, Mail, MapPin, GraduationCap } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { navLinks, schoolInfo } from "../mock";
+import { navLinks } from "../mock";
+import { useContent } from "../lib/ContentContext";
 import { Button } from "./ui/button";
 
 const Navbar = ({ onEnquiry }) => {
+  const { content } = useContent();
+  const schoolInfo = content.school_info || {};
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("");

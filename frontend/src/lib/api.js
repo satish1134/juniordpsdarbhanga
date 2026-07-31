@@ -19,6 +19,7 @@ export default api;
 // public helpers
 export const submitEnquiry = (payload) => api.post("/enquiries", payload);
 export const fetchNews = () => api.get("/news");
+export const fetchContent = () => api.get("/content");
 
 // admin
 export const adminLogin = (username, password) => api.post("/admin/login", { username, password });
@@ -30,3 +31,5 @@ export const listAllNews = () => api.get("/news/all");
 export const createNews = (payload) => api.post("/news", payload);
 export const updateNews = (id, payload) => api.put(`/news/${id}`, payload);
 export const deleteNews = (id) => api.delete(`/news/${id}`);
+export const updateContent = (section, data) => api.put(`/content/${section}`, { data });
+export const resetContent = (section) => api.post(`/content/${section}/reset`);

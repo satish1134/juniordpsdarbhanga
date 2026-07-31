@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { calendarEvents } from "../mock";
+import { useContent } from "../lib/ContentContext";
 import { Calendar as CalIcon, Filter } from "lucide-react";
 
 const typeColors = {
@@ -13,6 +13,8 @@ const typeColors = {
 const monthName = (d) => d.toLocaleString("en-IN", { month: "long", year: "numeric" });
 
 const CalendarPage = () => {
+  const { content } = useContent();
+  const calendarEvents = content.calendar_events || [];
   const [filter, setFilter] = useState("All");
   const types = ["All", ...Array.from(new Set(calendarEvents.map((e) => e.type)))];
 
@@ -27,7 +29,7 @@ const CalendarPage = () => {
       map.get(key).push(ev);
     });
     return Array.from(map.entries());
-  }, [filter]);
+  }, [filter, calendarEvents]);
 
   return (
     <div className="pb-24 bg-[#fbfaf6]">

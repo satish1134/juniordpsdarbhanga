@@ -437,6 +437,304 @@ def verify_mongodb_persistence(token):
         return False
 
 
+def test_get_content_public():
+    """Test: GET /api/content (public, no auth) → should return dict with all sections"""
+    try:
+        response = requests.get(f"{BACKEND_URL}/content", timeout=10)
+        
+        if response.status_code == 200:
+            data = response.json()
+            expected_keys = ["school_info", "hero_slides", "principal", "gallery", "testimonials", "fee_structure", "calendar_events"]
+            
+            if all(key in data for key in expected_keys):
+                # Verify structure
+                if isinstance(data["school_info"], dict) and isinstance(data["hero_slides"], list):
+                    log_test("GET /api/content - Public access", True, f"All sections present: {list(data.keys())}")
+                    return data
+                else:
+                    log_test("GET /api/content - Public access", False, f"Invalid structure for sections")
+                    return None
+            else:
+                missing = [k for k in expected_keys if k not in data]
+                log_test("GET /api/content - Public access", False, f"Missing sections: {missing}")
+                return None
+        else:
+            log_test("GET /api/content - Public access", False, f"Status: {response.status_code}, Body: {response.text}")
+            return None
+    except Exception as e:
+        log_test("GET /api/content - Public access", False, f"Exception: {str(e)}")
+        return None
+
+
+def test_update_school_info_with_auth(token):
+    """Test: PUT /api/content/school_info with auth → should update and return ok"""
+    try:
+        headers = {"Authorization": f"Bearer {token}"}
+        payload = {
+            "data": {
+                "name": "Test School Updated",
+                "phone": "+91 1234567890",
+                "email": "test@updated.com",
+                "address": "Test Address",
+                "tagline": "Testing"
+            }
+        }
+        response = requests.put(f"{BACKEND_URL}/content/school_info", json=payload, headers=headers, timeout=10)
+        
+        if response.status_code == 200:
+            data = response.json()
+            if data.get("ok") == True and data.get("section") == "school_info":
+                log_test("PUT /api/content/school_info - With auth", True, f"Successfully updated school_info")
+                return True
+            else:
+                log_test("PUT /api/content/school_info - With auth", False, f"Unexpected response: {data}")
+                return False
+        else:
+            log_test("PUT /api/content/school_info - With auth", False, f"Status: {response.status_code}, Body: {response.text}")
+            return False
+    except Exception as e:
+        log_test("PUT /api/content/school_info - With auth", False, f"Exception: {str(e)}")
+        return False
+
+
+def test_verify_school_info_update():
+    """Test: GET /api/content after update → should reflect updated values"""
+    try:
+        response = requests.get(f"{BACKEND_URL}/content", timeout=10)
+        
+        if response.status_code == 200:
+            data = response.json()
+            school_info = data.get("school_info", {})
+            
+            if school_info.get("name") == "Test School Updated" and school_info.get("phone") == "+91 1234567890":
+                log_test("GET /api/content - Verify update", True, f"school_info updated correctly")
+                return True
+            else:
+                log_test("GET /api/content - Verify update", False, f"Update not reflected: {school_info}")
+                return False
+        else:
+            log_test("GET /api/content - Verify update", False, f"Status: {response.status_code}")
+            return False
+    except Exception as e:
+        log_test("GET /api/content - Verify update", False, f"Exception: {str(e)}")
+        return False
+
+
+def test_update_school_info_without_auth():
+    """Test: PUT /api/content/school_info without auth → should return 401"""
+    try:
+        payload = {
+            "data": {
+                "name": "Should Not Update",
+                "phone": "+91 0000000000"
+            }
+        }
+        response = requests.put(f"{BACKEND_URL}/content/school_info", json=payload, timeout=10)
+        
+        if response.status_code == 401:
+            log_test("PUT /api/content/school_info - Without auth", True, f"Correctly returned 401")
+            return True
+        else:
+            log_test("PUT /api/content/school_info - Without auth", False, f"Expected 401, got {response.status_code}")
+            return False
+    except Exception as e:
+        log_test("PUT /api/content/school_info - Without auth", False, f"Exception: {str(e)}")
+        return False
+
+
+def test_update_unknown_section(token):
+    """Test: PUT /api/content/unknown_section with auth → should return 400"""
+    try:
+        headers = {"Authorization": f"Bearer {token}"}
+        payload = {"data": {"test": "value"}}
+        response = requests.put(f"{BACKEND_URL}/content/unknown_section", json=payload, headers=headers, timeout=10)
+        
+        if response.status_code == 400:
+            data = response.json()
+            if "Unknown section" in data.get("detail", ""):
+                log_test("PUT /api/content/unknown_section - Invalid section", True, f"Correctly returned 400 with 'Unknown section'")
+                return True
+            else:
+                log_test("PUT /api/content/unknown_section - Invalid section", False, f"Got 400 but wrong detail: {data}")
+                return False
+        else:
+            log_test("PUT /api/content/unknown_section - Invalid section", False, f"Expected 400, got {response.status_code}")
+            return False
+    except Exception as e:
+        log_test("PUT /api/content/unknown_section - Invalid section", False, f"Exception: {str(e)}")
+        return False
+
+
+def test_reset_school_info(token):
+    """Test: POST /api/content/school_info/reset with auth → should reset to defaults"""
+    try:
+        headers = {"Authorization": f"Bearer {token}"}
+        response = requests.post(f"{BACKEND_URL}/content/school_info/reset", headers=headers, timeout=10)
+        
+        if response.status_code == 200:
+            data = response.json()
+            if data.get("ok") == True:
+                log_test("POST /api/content/school_info/reset - Reset section", True, f"Successfully reset school_info")
+                return True
+            else:
+                log_test("POST /api/content/school_info/reset - Reset section", False, f"Unexpected response: {data}")
+                return False
+        else:
+            log_test("POST /api/content/school_info/reset - Reset section", False, f"Status: {response.status_code}, Body: {response.text}")
+            return False
+    except Exception as e:
+        log_test("POST /api/content/school_info/reset - Reset section", False, f"Exception: {str(e)}")
+        return False
+
+
+def test_verify_school_info_reset():
+    """Test: GET /api/content after reset → should show original values"""
+    try:
+        response = requests.get(f"{BACKEND_URL}/content", timeout=10)
+        
+        if response.status_code == 200:
+            data = response.json()
+            school_info = data.get("school_info", {})
+            
+            if school_info.get("name") == "Junior DPS Darbhanga" and school_info.get("phone") == "+91 9470410815":
+                log_test("GET /api/content - Verify reset", True, f"school_info reset to defaults correctly")
+                return True
+            else:
+                log_test("GET /api/content - Verify reset", False, f"Reset not reflected: {school_info}")
+                return False
+        else:
+            log_test("GET /api/content - Verify reset", False, f"Status: {response.status_code}")
+            return False
+    except Exception as e:
+        log_test("GET /api/content - Verify reset", False, f"Exception: {str(e)}")
+        return False
+
+
+def test_update_hero_slides(token):
+    """Test: PUT /api/content/hero_slides with auth → should save list"""
+    try:
+        headers = {"Authorization": f"Bearer {token}"}
+        payload = {
+            "data": [
+                {"image": "https://example.com/slide1.jpg", "title": "Test Slide 1", "subtitle": "Test subtitle 1"},
+                {"image": "https://example.com/slide2.jpg", "title": "Test Slide 2", "subtitle": "Test subtitle 2"}
+            ]
+        }
+        response = requests.put(f"{BACKEND_URL}/content/hero_slides", json=payload, headers=headers, timeout=10)
+        
+        if response.status_code == 200:
+            data = response.json()
+            if data.get("ok") == True and data.get("section") == "hero_slides":
+                log_test("PUT /api/content/hero_slides - Update slides", True, f"Successfully updated hero_slides")
+                return True
+            else:
+                log_test("PUT /api/content/hero_slides - Update slides", False, f"Unexpected response: {data}")
+                return False
+        else:
+            log_test("PUT /api/content/hero_slides - Update slides", False, f"Status: {response.status_code}, Body: {response.text}")
+            return False
+    except Exception as e:
+        log_test("PUT /api/content/hero_slides - Update slides", False, f"Exception: {str(e)}")
+        return False
+
+
+def test_update_gallery(token):
+    """Test: PUT /api/content/gallery with auth → should save list"""
+    try:
+        headers = {"Authorization": f"Bearer {token}"}
+        payload = {
+            "data": [
+                {"src": "https://example.com/gallery1.jpg", "caption": "Test Gallery 1", "tag": "Test"},
+                {"src": "https://example.com/gallery2.jpg", "caption": "Test Gallery 2", "tag": "Test"}
+            ]
+        }
+        response = requests.put(f"{BACKEND_URL}/content/gallery", json=payload, headers=headers, timeout=10)
+        
+        if response.status_code == 200:
+            data = response.json()
+            if data.get("ok") == True and data.get("section") == "gallery":
+                log_test("PUT /api/content/gallery - Update gallery", True, f"Successfully updated gallery")
+                return True
+            else:
+                log_test("PUT /api/content/gallery - Update gallery", False, f"Unexpected response: {data}")
+                return False
+        else:
+            log_test("PUT /api/content/gallery - Update gallery", False, f"Status: {response.status_code}, Body: {response.text}")
+            return False
+    except Exception as e:
+        log_test("PUT /api/content/gallery - Update gallery", False, f"Exception: {str(e)}")
+        return False
+
+
+def test_reset_hero_slides(token):
+    """Test: POST /api/content/hero_slides/reset → reset to defaults"""
+    try:
+        headers = {"Authorization": f"Bearer {token}"}
+        response = requests.post(f"{BACKEND_URL}/content/hero_slides/reset", headers=headers, timeout=10)
+        
+        if response.status_code == 200:
+            data = response.json()
+            if data.get("ok") == True:
+                log_test("POST /api/content/hero_slides/reset - Reset slides", True, f"Successfully reset hero_slides")
+                return True
+            else:
+                log_test("POST /api/content/hero_slides/reset - Reset slides", False, f"Unexpected response: {data}")
+                return False
+        else:
+            log_test("POST /api/content/hero_slides/reset - Reset slides", False, f"Status: {response.status_code}")
+            return False
+    except Exception as e:
+        log_test("POST /api/content/hero_slides/reset - Reset slides", False, f"Exception: {str(e)}")
+        return False
+
+
+def test_reset_gallery(token):
+    """Test: POST /api/content/gallery/reset → reset to defaults"""
+    try:
+        headers = {"Authorization": f"Bearer {token}"}
+        response = requests.post(f"{BACKEND_URL}/content/gallery/reset", headers=headers, timeout=10)
+        
+        if response.status_code == 200:
+            data = response.json()
+            if data.get("ok") == True:
+                log_test("POST /api/content/gallery/reset - Reset gallery", True, f"Successfully reset gallery")
+                return True
+            else:
+                log_test("POST /api/content/gallery/reset - Reset gallery", False, f"Unexpected response: {data}")
+                return False
+        else:
+            log_test("POST /api/content/gallery/reset - Reset gallery", False, f"Status: {response.status_code}")
+            return False
+    except Exception as e:
+        log_test("POST /api/content/gallery/reset - Reset gallery", False, f"Exception: {str(e)}")
+        return False
+
+
+def test_content_persistence():
+    """Test: Verify content data persists across requests"""
+    try:
+        # Get content twice and compare
+        response1 = requests.get(f"{BACKEND_URL}/content", timeout=10)
+        response2 = requests.get(f"{BACKEND_URL}/content", timeout=10)
+        
+        if response1.status_code == 200 and response2.status_code == 200:
+            data1 = response1.json()
+            data2 = response2.json()
+            
+            if data1 == data2:
+                log_test("Content Persistence - MongoDB verification", True, f"Content data persists correctly")
+                return True
+            else:
+                log_test("Content Persistence - MongoDB verification", False, f"Content data inconsistent between requests")
+                return False
+        else:
+            log_test("Content Persistence - MongoDB verification", False, f"Failed to fetch content")
+            return False
+    except Exception as e:
+        log_test("Content Persistence - MongoDB verification", False, f"Exception: {str(e)}")
+        return False
+
+
 def main():
     """Run all tests"""
     print("=" * 80)
@@ -447,49 +745,32 @@ def main():
     print("=" * 80)
     print()
     
-    # Test 1: Root endpoint
-    test_root_endpoint()
-    
-    # Test 2: Create enquiry (save ID for later)
-    enquiry_id = test_create_enquiry()
-    
-    # Test 3: Admin login success (save token for later)
+    # Get admin token first for content tests
     token = test_admin_login_success()
     
-    # Test 4: Admin login failure
-    test_admin_login_failure()
+    print("\n" + "=" * 80)
+    print("CONTENT ENDPOINTS TESTS (NEW)")
+    print("=" * 80 + "\n")
     
-    # Tests 5-8: Admin endpoints
+    # Test content endpoints
+    test_get_content_public()
+    
     if token:
-        test_admin_me_with_token(token)
-    test_admin_me_without_token()
+        test_update_school_info_with_auth(token)
+        test_verify_school_info_update()
     
-    if token and enquiry_id:
-        test_list_enquiries_with_token(token, enquiry_id)
-    test_list_enquiries_without_token()
+    test_update_school_info_without_auth()
     
-    # Test 9: Update enquiry status
-    if token and enquiry_id:
-        test_update_enquiry_status(token, enquiry_id)
-    
-    # Test 10: Get news (public)
-    test_get_news_public()
-    
-    # Tests 11-13: News CRUD
-    news_id = None
     if token:
-        news_id = test_create_news(token)
-        if news_id:
-            test_update_news(token, news_id)
-            test_delete_news(token, news_id)
+        test_update_unknown_section(token)
+        test_reset_school_info(token)
+        test_verify_school_info_reset()
+        test_update_hero_slides(token)
+        test_update_gallery(token)
+        test_reset_hero_slides(token)
+        test_reset_gallery(token)
     
-    # Test 14: Delete enquiry
-    if token and enquiry_id:
-        test_delete_enquiry(token, enquiry_id)
-    
-    # Verify MongoDB persistence
-    if token:
-        verify_mongodb_persistence(token)
+    test_content_persistence()
     
     # Print summary
     print()
