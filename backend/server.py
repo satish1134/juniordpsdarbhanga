@@ -318,6 +318,13 @@ DEFAULT_CONTENT = {
             "Event photos & calendar sync",
         ],
     },
+    "about_intro": {
+        "eyebrow": "About the school",
+        "title_main": "A decade of joyful learning,",
+        "title_accent": "deep-rooted values.",
+        "description": "Since 2015, Junior DPS Darbhanga has been a warm, purposeful home for young learners from Nursery to Class X. We combine a rigorous CBSE curriculum with the arts, sports and civic values that shape truly well-rounded children.",
+    },
+
     "about_highlights": [
         {"title": "Value-Driven Education", "desc": "We blend academic rigour with Indian values, integrity and empathy to raise thoughtful citizens."},
         {"title": "Experienced Faculty", "desc": "Passionate teachers with decades of collective experience across CBSE curriculum."},

@@ -1073,12 +1073,66 @@ const ContentEditor = ({ onSaved }) => {
       {/* About Highlights */}
       {tab === "about_highlights" && (
         <SectionShell
-          title="About — Highlight Cards"
-          subtitle="The four value cards shown in the About section on the home page."
+          title="About — Section Intro & Highlights"
+          subtitle="Section eyebrow, headline and description plus the four value cards shown below."
           saving={saving}
           onSave={() => save("about_highlights", content.about_highlights)}
           onReset={() => reset("about_highlights")}
         >
+          {/* Intro editor */}
+          <div className="mb-6 bg-[#f5f2ea] rounded-2xl border border-[#0a5f3d]/10 p-5">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <div className="font-display text-[17px] font-semibold text-[#0a3d29]">Section Intro</div>
+                <div className="text-[12px] text-[#1c2a24]/60 mt-1">Eyebrow, big headline and description at the top of the About section.</div>
+              </div>
+              <Button
+                onClick={() => save("about_intro", content.about_intro || {})}
+                className="bg-[#0a5f3d] hover:bg-[#084a30] text-[#fff9e6] rounded-full h-9 px-4 text-[13px] font-semibold"
+              >
+                <Save className="w-3.5 h-3.5 mr-2" /> Save intro
+              </Button>
+            </div>
+            <div className="grid md:grid-cols-2 gap-3">
+              <Field label="Eyebrow (small caps line)">
+                <Input
+                  value={content.about_intro?.eyebrow || ""}
+                  onChange={(e) => setSection("about_intro", (x) => ({ ...(x || {}), eyebrow: e.target.value }))}
+                  className="h-10 rounded-xl"
+                  placeholder="About the school"
+                />
+              </Field>
+              <div className="hidden md:block" />
+              <Field label="Headline — main text">
+                <Input
+                  value={content.about_intro?.title_main || ""}
+                  onChange={(e) => setSection("about_intro", (x) => ({ ...(x || {}), title_main: e.target.value }))}
+                  className="h-10 rounded-xl"
+                  placeholder="A decade of joyful learning,"
+                />
+              </Field>
+              <Field label="Headline — accent text (gold italic)">
+                <Input
+                  value={content.about_intro?.title_accent || ""}
+                  onChange={(e) => setSection("about_intro", (x) => ({ ...(x || {}), title_accent: e.target.value }))}
+                  className="h-10 rounded-xl"
+                  placeholder="deep-rooted values."
+                />
+              </Field>
+              <div className="md:col-span-2">
+                <Field label="Description paragraph">
+                  <Textarea
+                    rows={4}
+                    value={content.about_intro?.description || ""}
+                    onChange={(e) => setSection("about_intro", (x) => ({ ...(x || {}), description: e.target.value }))}
+                    className="rounded-xl"
+                  />
+                </Field>
+              </div>
+            </div>
+          </div>
+
+          <div className="text-[11px] tracking-[0.25em] uppercase text-[#0a5f3d]/70 font-semibold mb-3">Highlight Cards</div>
           <div className="grid md:grid-cols-2 gap-4">
             {(content.about_highlights || []).map((h, i, arr) => (
               <ArrayCard

@@ -42,23 +42,22 @@ const About = () => {
   const principalMessage = content.principal || {};
   const aboutHighlights = (content.about_highlights && content.about_highlights.length ? content.about_highlights : fallbackHighlights);
   const stats = (content.stats && content.stats.length ? content.stats : fallbackStats);
+  const intro = content.about_intro || {};
   return (
     <section id="about" className="relative py-24 overflow-hidden">
       <div className="max-w-7xl mx-auto px-6">
         {/* Section header */}
         <div className="grid lg:grid-cols-12 gap-10 items-end">
           <div className="lg:col-span-7">
-            <div className="text-[12px] tracking-[0.3em] uppercase text-[#0a5f3d] font-semibold">About the school</div>
+            <div className="text-[12px] tracking-[0.3em] uppercase text-[#0a5f3d] font-semibold">{intro.eyebrow || "About the school"}</div>
             <h2 className="font-display mt-3 text-[38px] md:text-[52px] leading-[1.05] font-bold text-[#0a3d29]">
-              A decade of joyful learning,
-              <span className="italic text-[#c99f3b] font-medium"> deep-rooted values.</span>
+              {intro.title_main || "A decade of joyful learning,"}
+              <span className="italic text-[#c99f3b] font-medium"> {intro.title_accent || "deep-rooted values."}</span>
             </h2>
           </div>
           <div className="lg:col-span-5">
             <p className="text-[16px] leading-relaxed text-[#1c2a24]/75">
-              Since 2015, Junior DPS Darbhanga has been a warm, purposeful home for young learners
-              from Nursery to Class X. We combine a rigorous CBSE curriculum with the arts, sports
-              and civic values that shape truly well-rounded children.
+              {intro.description || "Since 2015, Junior DPS Darbhanga has been a warm, purposeful home for young learners from Nursery to Class X. We combine a rigorous CBSE curriculum with the arts, sports and civic values that shape truly well-rounded children."}
             </p>
           </div>
         </div>
