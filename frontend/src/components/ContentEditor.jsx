@@ -199,6 +199,8 @@ const SECTIONS = [
   { key: "fee_structure", label: "Fees" },
   { key: "calendar_events", label: "Calendar" },
   { key: "mobile_app", label: "Mobile App" },
+  { key: "privacy_policy", label: "Privacy Policy" },
+  { key: "terms_of_use", label: "Terms of Use" },
 ];
 
 // Icons available in the Facilities editor icon dropdown
@@ -1411,6 +1413,95 @@ const ContentEditor = ({ onSaved }) => {
                 </Field>
               </div>
             </div>
+          </div>
+        </SectionShell>
+      )}
+      {/* Privacy & Terms use the same structure — render both from a single helper */}
+      {(tab === "privacy_policy" || tab === "terms_of_use") && (
+        <SectionShell
+          title={tab === "privacy_policy" ? "Privacy Policy" : "Terms of Use"}
+          subtitle={tab === "privacy_policy"
+            ? "Editable Privacy Policy shown at /privacy. Defaults follow CBSE-aligned best practices."
+            : "Editable Terms of Use shown at /terms. Defaults reference CBSE guidelines and Indian law."}
+          saving={saving}
+          onSave={() => save(tab, content[tab])}
+          onReset={() => reset(tab)}
+        >
+          <div className="grid md:grid-cols-2 gap-4 mb-6">
+            <Field label="Page Title">
+              <Input
+                value={content[tab]?.title || ""}
+                onChange={(e) => setSection(tab, (x) => ({ ...(x || {}), title: e.target.value }))}
+                className="h-11 rounded-xl"
+              />
+            </Field>
+            <Field label="Last Updated (display date)">
+              <Input
+                value={content[tab]?.updated || ""}
+                onChange={(e) => setSection(tab, (x) => ({ ...(x || {}), updated: e.target.value }))}
+                className="h-11 rounded-xl"
+                placeholder="01 July 2025"
+              />
+            </Field>
+            <div className="md:col-span-2">
+              <Field label="Intro paragraph">
+                <Textarea
+                  rows={3}
+                  value={content[tab]?.intro || ""}
+                  onChange={(e) => setSection(tab, (x) => ({ ...(x || {}), intro: e.target.value }))}
+                  className="rounded-xl"
+                />
+              </Field>
+            </div>
+          </div>
+
+          <div className="text-[11px] tracking-[0.25em] uppercase text-[#0a5f3d]/70 font-semibold mb-3">Sections</div>
+          <div className="space-y-4">
+            {(content[tab]?.sections || []).map((s, i, arr) => (
+              <ArrayCard
+                key={s._id || i}
+                index={i}
+                total={arr.length}
+                onRemove={() => setSection(tab, (x) => ({ ...(x || {}), sections: (x?.sections || []).filter((_, k) => k !== i) }))}
+                onMoveUp={() => setSection(tab, (x) => ({ ...(x || {}), sections: move(x?.sections || [], i, i - 1) }))}
+                onMoveDown={() => setSection(tab, (x) => ({ ...(x || {}), sections: move(x?.sections || [], i, i + 1) }))}
+              >
+                <Field label="Heading">
+                  <Input
+                    value={s.heading || ""}
+                    onChange={(e) => setSection(tab, (x) => ({
+                      ...(x || {}),
+                      sections: (x?.sections || []).map((it, k) => k === i ? { ...it, heading: e.target.value } : it),
+                    }))}
+                    className="h-10 rounded-xl"
+                  />
+                </Field>
+                <Field label="Body">
+                  <Textarea
+                    rows={5}
+                    value={s.body || ""}
+                    onChange={(e) => setSection(tab, (x) => ({
+                      ...(x || {}),
+                      sections: (x?.sections || []).map((it, k) => k === i ? { ...it, body: e.target.value } : it),
+                    }))}
+                    className="rounded-xl"
+                  />
+                </Field>
+              </ArrayCard>
+            ))}
+          </div>
+          <Button
+            variant="outline"
+            onClick={() => setSection(tab, (x) => ({
+              ...(x || {}),
+              sections: [...((x?.sections) || []), { _id: uid(), heading: "New section", body: "" }],
+            }))}
+            className="mt-5 rounded-full h-11 border-dashed border-[#0a5f3d]/30 text-[#0a5f3d] hover:bg-[#0a5f3d]/8"
+          >
+            <Plus className="w-4 h-4 mr-2" /> Add Section
+          </Button>
+          <div className="mt-4 text-[12px] text-[#1c2a24]/60">
+            Tip: Paragraph breaks inside the Body field are preserved on the public page.
           </div>
         </SectionShell>
       )}

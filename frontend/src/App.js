@@ -9,9 +9,11 @@ import { ArrowUp } from "lucide-react";
 import HomePage from "./pages/HomePage";
 import FeesPage from "./pages/FeesPage";
 import CalendarPage from "./pages/CalendarPage";
+import PolicyPage from "./pages/PolicyPage";
 import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
 import { ContentProvider } from "./lib/ContentContext";
+import { ShieldCheck, FileText } from "lucide-react";
 
 const PublicLayout = () => {
   const [showTop, setShowTop] = useState(false);
@@ -87,6 +89,8 @@ function App() {
               <Route path="/" element={<HomePageWrapper />} />
               <Route path="/fees" element={<FeesPage />} />
               <Route path="/calendar" element={<CalendarPage />} />
+              <Route path="/privacy" element={<PolicyPage sectionKey="privacy_policy" fallbackTitle="Privacy Policy" Icon={ShieldCheck} />} />
+              <Route path="/terms" element={<PolicyPage sectionKey="terms_of_use" fallbackTitle="Terms of Use" Icon={FileText} />} />
             </Route>
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin" element={<AdminDashboard />} />

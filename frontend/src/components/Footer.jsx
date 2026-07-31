@@ -121,8 +121,8 @@ const Footer = () => {
             © {new Date().getFullYear()} Junior DPS Darbhanga. All rights reserved.
           </p>
           <div className="flex items-center gap-6 text-[13px] text-[#fff9e6]/60">
-            <a href="#" className="hover:text-[#c99f3b] transition">Privacy Policy</a>
-            <a href="#" className="hover:text-[#c99f3b] transition">Terms of Use</a>
+            <Link to="/privacy" className="hover:text-[#c99f3b] transition">Privacy Policy</Link>
+            <Link to="/terms" className="hover:text-[#c99f3b] transition">Terms of Use</Link>
             <a href="#" className="hover:text-[#c99f3b] transition">Sitemap</a>
             <Link
               to="/admin/login"

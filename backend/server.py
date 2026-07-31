@@ -367,6 +367,105 @@ DEFAULT_CONTENT = {
         "cta_primary": "Start Application",
         "cta_secondary": "Visit Campus",
     },
+    "privacy_policy": {
+        "title": "Privacy Policy",
+        "updated": "01 July 2025",
+        "intro": "Junior DPS Darbhanga is committed to protecting the privacy of every child, parent and staff member who interacts with this website. This Privacy Policy explains what information we collect, how we use it, and the choices you have. By using the website you agree to the practices described here.",
+        "sections": [
+            {
+                "heading": "Information We Collect",
+                "body": "When you fill in an enquiry form, apply for admission or subscribe to school updates, we collect the details you voluntarily provide — parent name, child's name, contact number, email, class of interest and any message you send us. Server logs may automatically record IP address, browser type and pages viewed so we can keep the site secure and improve it.",
+            },
+            {
+                "heading": "How We Use Information",
+                "body": "Information is used strictly for school-related purposes: responding to admission enquiries, scheduling campus visits, sharing academic updates and complying with our regulatory obligations as a CBSE-affiliated institution. We do not sell, rent or trade personal data with any third party for marketing.",
+            },
+            {
+                "heading": "Children's Privacy",
+                "body": "The website is not designed for direct use by children under 13. Where a child's details are shared (for example, in an admission enquiry), we assume the parent or lawful guardian has provided them. Any account or portal features intended for students are governed by additional consent obtained at the time of admission.",
+            },
+            {
+                "heading": "Cookies & Analytics",
+                "body": "We use minimal cookies to keep you signed in to any staff dashboard and to remember your preferences. We may use privacy-respecting analytics to measure how the site is used in aggregate. You can disable cookies in your browser without losing access to the public pages of the site.",
+            },
+            {
+                "heading": "Data Sharing",
+                "body": "Enquiry information is accessible only to authorised admissions staff of Junior DPS Darbhanga. We may share information with government bodies (such as CBSE) or law enforcement when legally required, and with trusted service providers (email, hosting) who are contractually bound to protect your data.",
+            },
+            {
+                "heading": "Data Retention",
+                "body": "Enquiry records are retained for up to 24 months after the last contact. Admission and academic records are retained for the duration required by CBSE and applicable Indian law. Website server logs are kept for up to 90 days.",
+            },
+            {
+                "heading": "Your Rights",
+                "body": "You may write to us at any time to review, correct or delete the personal information we hold about you or your child. We will action reasonable requests within 30 days, subject to any legal obligation to preserve records.",
+            },
+            {
+                "heading": "Security",
+                "body": "We use industry-standard measures including HTTPS encryption, restricted admin access and secure password storage. No online service can be completely secure, but we work hard to safeguard your information and notify you promptly if any breach affects your data.",
+            },
+            {
+                "heading": "Changes to This Policy",
+                "body": "This policy may be updated from time to time. The 'Last updated' date at the top will always show the most recent revision. Continued use of the website after changes means you accept the updated policy.",
+            },
+            {
+                "heading": "Contact Us",
+                "body": "Questions about this Privacy Policy or your data can be sent to info@juniordpsdarbhanga.com or via post to Junior DPS Darbhanga, Mufti Mohallah Rd, Mirzapur, Darbhanga, Bihar 846004.",
+            },
+        ],
+    },
+    "terms_of_use": {
+        "title": "Terms of Use",
+        "updated": "01 July 2025",
+        "intro": "These Terms of Use govern access to and use of the Junior DPS Darbhanga website and any related services. By using the site you agree to these terms. If you do not agree, please do not use the site.",
+        "sections": [
+            {
+                "heading": "Acceptance of Terms",
+                "body": "By accessing this website, submitting an enquiry, or using the admin console you confirm that you are at least 18 years old (or are acting under the supervision of a parent or lawful guardian) and that you accept these Terms of Use along with our Privacy Policy.",
+            },
+            {
+                "heading": "Use of the Website",
+                "body": "You agree to use the website only for lawful, personal or informational purposes related to Junior DPS Darbhanga. You will not attempt to interfere with the operation of the site, upload harmful code, scrape data in bulk, or use it in any way that violates applicable law or the rights of others.",
+            },
+            {
+                "heading": "Intellectual Property",
+                "body": "All content on this website — including logos, photographs, curriculum descriptions, illustrations and copy — is the property of Junior DPS Darbhanga or its licensors and is protected by Indian and international copyright laws. You may not copy, reproduce, distribute or create derivative works without our prior written permission, except for personal, non-commercial viewing.",
+            },
+            {
+                "heading": "User Submissions",
+                "body": "Any information you submit through enquiry forms, feedback forms or comments should be truthful and not violate anyone else's rights. By submitting content you grant Junior DPS Darbhanga a non-exclusive, royalty-free licence to use it for school-related purposes.",
+            },
+            {
+                "heading": "Admissions & School Policies",
+                "body": "Details published on this website (fees, calendar, curriculum, admissions criteria) are provided in good faith and may change. Actual admission, fee and academic policies are governed by the official policies of Junior DPS Darbhanga and the guidelines of the Central Board of Secondary Education (CBSE), which take precedence over anything shown here.",
+            },
+            {
+                "heading": "Third-Party Links",
+                "body": "The website may link to third-party sites (for example, CBSE, external learning resources or our mobile app on the Play Store / App Store). We are not responsible for the content or privacy practices of those third-party sites; visit them at your own discretion.",
+            },
+            {
+                "heading": "Disclaimers",
+                "body": "The website is provided on an 'as is' and 'as available' basis. While we strive for accuracy, we do not warrant that the content is error-free, always available or fit for a particular purpose. To the fullest extent permitted by law, Junior DPS Darbhanga disclaims all warranties, express or implied.",
+            },
+            {
+                "heading": "Limitation of Liability",
+                "body": "To the extent permitted by Indian law, Junior DPS Darbhanga will not be liable for any indirect, incidental or consequential loss arising from your use of, or inability to use, this website.",
+            },
+            {
+                "heading": "Governing Law",
+                "body": "These Terms of Use are governed by the laws of India. Any dispute arising in connection with this website will be subject to the exclusive jurisdiction of the courts at Darbhanga, Bihar.",
+            },
+            {
+                "heading": "Changes to These Terms",
+                "body": "We may update these Terms of Use from time to time. The 'Last updated' date at the top will reflect the latest revision. Continued use of the website after updates means you accept the revised terms.",
+            },
+            {
+                "heading": "Contact Us",
+                "body": "For questions about these Terms of Use, please write to info@juniordpsdarbhanga.com.",
+            },
+        ],
+    },
+
 
     "stats": [
         {"label": "Years of Excellence", "value": 10, "suffix": "+"},
