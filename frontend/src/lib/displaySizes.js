@@ -51,6 +51,8 @@ export const LOGO_RADIUS_CLASS = {
 // Preset name colors surfaced in the color picker
 export const NAME_COLOR_PRESETS = [
   { color: "#0a3d29", label: "Emerald" },
+  { color: "#16a34a", label: "Green" },
+  { color: "#65a30d", label: "Lime" },
   { color: "#c99f3b", label: "Gold" },
   { color: "#0f172a", label: "Ink" },
   { color: "#1e3a8a", label: "Navy" },
