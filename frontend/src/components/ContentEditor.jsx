@@ -199,6 +199,7 @@ const SECTIONS = [
   { key: "fee_structure", label: "Fees" },
   { key: "calendar_events", label: "Calendar" },
   { key: "mobile_app", label: "Mobile App" },
+  { key: "footer", label: "Footer & Socials" },
   { key: "privacy_policy", label: "Privacy Policy" },
   { key: "terms_of_use", label: "Terms of Use" },
 ];
@@ -1577,6 +1578,94 @@ const ContentEditor = ({ onSaved }) => {
           </div>
         </SectionShell>
       )}
+      {/* Footer & Socials */}
+      {tab === "footer" && (
+        <SectionShell
+          title="Footer & Social Links"
+          subtitle="Short school description, quick links and social-media URLs shown in the site footer."
+          saving={saving}
+          onSave={() => save("footer", content.footer || {})}
+          onReset={() => reset("footer")}
+        >
+          <div className="space-y-5">
+            <Field label="Footer description">
+              <Textarea
+                rows={3}
+                value={content.footer?.description || ""}
+                onChange={(e) => setSection("footer", (x) => ({ ...(x || {}), description: e.target.value }))}
+                className="rounded-xl"
+                placeholder="Nurturing curious minds and kind hearts since 2015..."
+              />
+            </Field>
+
+            <div>
+              <div className="text-[11px] tracking-[0.25em] uppercase text-[#0a5f3d]/70 font-semibold mb-3">Social Media URLs</div>
+              <div className="text-[12.5px] text-[#1c2a24]/60 mb-3">Paste the full URL for any platform you use. Leave blank to hide that icon.</div>
+              <div className="grid md:grid-cols-2 gap-3">
+                {[
+                  ["facebook", "Facebook"],
+                  ["instagram", "Instagram"],
+                  ["youtube", "YouTube"],
+                  ["linkedin", "LinkedIn"],
+                  ["twitter", "Twitter / X"],
+                  ["whatsapp", "WhatsApp"],
+                ].map(([k, l]) => (
+                  <Field key={k} label={l}>
+                    <Input
+                      value={(content.footer?.socials || {})[k] || ""}
+                      onChange={(e) => setSection("footer", (x) => ({ ...(x || {}), socials: { ...((x && x.socials) || {}), [k]: e.target.value } }))}
+                      className="h-10 rounded-xl"
+                      placeholder={`https://${k === "whatsapp" ? "wa.me/91XXXXXXXXXX" : k + ".com/juniordpsdarbhanga"}`}
+                    />
+                  </Field>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <div className="text-[11px] tracking-[0.25em] uppercase text-[#0a5f3d]/70 font-semibold mb-3">Quick Links</div>
+              <div className="space-y-3">
+                {(content.footer?.quick_links || []).map((l, i, arr) => (
+                  <ArrayCard
+                    key={l._id || i}
+                    index={i}
+                    total={arr.length}
+                    onRemove={() => setSection("footer", (x) => ({ ...(x || {}), quick_links: (x?.quick_links || []).filter((_, k) => k !== i) }))}
+                    onMoveUp={() => setSection("footer", (x) => ({ ...(x || {}), quick_links: move(x?.quick_links || [], i, i - 1) }))}
+                    onMoveDown={() => setSection("footer", (x) => ({ ...(x || {}), quick_links: move(x?.quick_links || [], i, i + 1) }))}
+                  >
+                    <div className="grid grid-cols-2 gap-3">
+                      <Field label="Label">
+                        <Input
+                          value={l.label || ""}
+                          onChange={(e) => setSection("footer", (x) => ({ ...(x || {}), quick_links: (x?.quick_links || []).map((it, k) => k === i ? { ...it, label: e.target.value } : it) }))}
+                          className="h-10 rounded-xl"
+                        />
+                      </Field>
+                      <Field label="URL (starts with / for internal)">
+                        <Input
+                          value={l.href || ""}
+                          onChange={(e) => setSection("footer", (x) => ({ ...(x || {}), quick_links: (x?.quick_links || []).map((it, k) => k === i ? { ...it, href: e.target.value } : it) }))}
+                          className="h-10 rounded-xl"
+                          placeholder="/fees or https://..."
+                        />
+                      </Field>
+                    </div>
+                  </ArrayCard>
+                ))}
+              </div>
+              <Button
+                variant="outline"
+                onClick={() => setSection("footer", (x) => ({ ...(x || {}), quick_links: [...((x?.quick_links) || []), { _id: uid(), label: "New Link", href: "#" }] }))}
+                className="mt-3 rounded-full h-10 border-dashed border-[#0a5f3d]/30 text-[#0a5f3d] hover:bg-[#0a5f3d]/8"
+              >
+                <Plus className="w-4 h-4 mr-2" /> Add Quick Link
+              </Button>
+            </div>
+          </div>
+        </SectionShell>
+      )}
+
       {/* Privacy & Terms use the same structure — render both from a single helper */}
       {(tab === "privacy_policy" || tab === "terms_of_use") && (
         <SectionShell

@@ -3,12 +3,25 @@ import { Link } from "react-router-dom";
 import { navLinks } from "../mock";
 import { useContent } from "../lib/ContentContext";
 import { LOGO_BOX_PX, LOGO_ICON_PX, NAME_SIZE_PX, TAGLINE_SIZE_PX, LOGO_RADIUS_CLASS, fontFamilyFor, pick } from "../lib/displaySizes";
-import { Facebook, Instagram, Youtube, Linkedin, GraduationCap, MapPin, Phone, Mail, LockKeyhole } from "lucide-react";
+import { Facebook, Instagram, Youtube, Linkedin, Twitter, MessageCircle, GraduationCap, MapPin, Phone, Mail, LockKeyhole } from "lucide-react";
 
 const Footer = () => {
   const { content } = useContent();
   const schoolInfo = content.school_info || {};
   const display = content.display || {};
+  const footer = content.footer || {};
+  const socials = footer.socials || {};
+  const quickLinks = Array.isArray(footer.quick_links) && footer.quick_links.length
+    ? footer.quick_links
+    : [{ label: "Fee Structure", href: "/fees" }, { label: "School Calendar", href: "/calendar" }];
+  const socialIcons = [
+    { key: "facebook", Icon: Facebook },
+    { key: "instagram", Icon: Instagram },
+    { key: "youtube", Icon: Youtube },
+    { key: "linkedin", Icon: Linkedin },
+    { key: "twitter", Icon: Twitter },
+    { key: "whatsapp", Icon: MessageCircle },
+  ];
   const logoBox = pick(LOGO_BOX_PX, display.logo_size);
   const logoIcon = pick(LOGO_ICON_PX, display.logo_size);
   const nameSize = pick(NAME_SIZE_PX, display.name_size);
@@ -57,14 +70,16 @@ const Footer = () => {
               </div>
             </div>
             <p className="mt-6 text-[14.5px] leading-relaxed text-[#fff9e6]/70 max-w-sm">
-              Nurturing curious minds and kind hearts since {schoolInfo.established}. A modern,
-              CBSE-affiliated day school for children from Nursery through Class X.
+              {footer.description || `Nurturing curious minds and kind hearts since ${schoolInfo.established || 2015}. A modern, CBSE-affiliated day school for children from Nursery through Class X.`}
             </p>
             <div className="mt-6 flex items-center gap-3">
-              {[Facebook, Instagram, Youtube, Linkedin].map((Icon, i) => (
+              {socialIcons.filter(({ key }) => (socials[key] || "").trim()).map(({ key, Icon }) => (
                 <a
-                  key={i}
-                  href="#"
+                  key={key}
+                  href={socials[key]}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={key}
                   className="w-10 h-10 rounded-full border border-[#fff9e6]/20 flex items-center justify-center hover:bg-[#c99f3b] hover:text-[#0a3d29] hover:border-[#c99f3b] transition"
                 >
                   <Icon className="w-4 h-4" />
@@ -89,9 +104,13 @@ const Footer = () => {
           <div className="lg:col-span-3">
             <div className="text-[11px] tracking-[0.3em] uppercase text-[#c99f3b] font-semibold">Quick Links</div>
             <ul className="mt-5 space-y-3">
-              {["Fee Structure", "School Calendar", "Uniform Guidelines", "Transport Routes", "Parent Login", "Career with us"].map((l) => (
-                <li key={l}>
-                  <a href="#" className="text-[14.5px] text-[#fff9e6]/75 hover:text-[#c99f3b] transition">{l}</a>
+              {quickLinks.map((l, i) => (
+                <li key={i}>
+                  {l.href && l.href.startsWith("/") ? (
+                    <Link to={l.href} className="text-[14.5px] text-[#fff9e6]/75 hover:text-[#c99f3b] transition">{l.label}</Link>
+                  ) : (
+                    <a href={l.href || "#"} className="text-[14.5px] text-[#fff9e6]/75 hover:text-[#c99f3b] transition">{l.label}</a>
+                  )}
                 </li>
               ))}
             </ul>
