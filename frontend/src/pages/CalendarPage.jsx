@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { useContent } from "../lib/ContentContext";
 import { Calendar as CalIcon, Filter } from "lucide-react";
-
 const typeColors = {
   Academic: { bg: "bg-[#0a5f3d]/10", text: "text-[#0a5f3d]", dot: "bg-[#0a5f3d]" },
   Holiday: { bg: "bg-[#e74c3c]/10", text: "text-[#c0392b]", dot: "bg-[#c0392b]" },
@@ -14,7 +13,7 @@ const monthName = (d) => d.toLocaleString("en-IN", { month: "long", year: "numer
 
 const CalendarPage = () => {
   const { content } = useContent();
-  const calendarEvents = content.calendar_events || [];
+  const calendarEvents = useMemo(() => content.calendar_events || [], [content.calendar_events]);
   const [filter, setFilter] = useState("All");
   const types = ["All", ...Array.from(new Set(calendarEvents.map((e) => e.type)))];
 

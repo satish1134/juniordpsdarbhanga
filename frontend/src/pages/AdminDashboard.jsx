@@ -13,7 +13,7 @@ import { useToast } from "../hooks/use-toast";
 import ContentEditor from "../components/ContentEditor";
 import { useContent } from "../lib/ContentContext";
 import {
-  adminMe, listEnquiries, updateEnquiryStatus, deleteEnquiry,
+  adminMe, adminLogout, listEnquiries, updateEnquiryStatus, deleteEnquiry,
   listAllNews, createNews, updateNews, deleteNews,
 } from "../lib/api";
 
@@ -35,29 +35,26 @@ const AdminDashboard = () => {
   const navigate = useNavigate();
   const { refresh: refreshPublic } = useContent();
 
-  useEffect(() => {
-    adminMe()
-      .then(() => refresh())
-      .catch(() => {
-        localStorage.removeItem("jdps_admin_token");
-        navigate("/admin/login");
-      });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const refresh = async () => {
+  const refresh = React.useCallback(async () => {
     setLoading(true);
     try {
       const [e, n] = await Promise.all([listEnquiries(), listAllNews()]);
       setEnquiries(e.data);
       setNews(n.data);
-    } catch {}
+    } catch (err) {
+      console.error("Failed to refresh admin data:", err);
+    }
     setLoading(false);
-  };
+  }, []);
 
-  const logout = () => {
-    localStorage.removeItem("jdps_admin_token");
-    localStorage.removeItem("jdps_admin_user");
+  useEffect(() => {
+    adminMe()
+      .then(() => refresh())
+      .catch(() => navigate("/admin/login"));
+  }, [navigate, refresh]);
+
+  const logout = async () => {
+    try { await adminLogout(); } catch (err) { console.error("Logout failed:", err); }
     navigate("/admin/login");
   };
 

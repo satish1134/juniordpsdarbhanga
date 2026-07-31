@@ -28,8 +28,8 @@ export const ContentProvider = ({ children }) => {
     try {
       const r = await fetchContent();
       setContent((prev) => ({ ...prev, ...(r.data || {}) }));
-    } catch (e) {
-      // fall back to defaults on error
+    } catch (err) {
+      console.error("Failed to load site content, using defaults:", err);
     } finally {
       setLoading(false);
     }

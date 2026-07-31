@@ -1,12 +1,10 @@
 import React, { useState, useMemo } from "react";
 import { useContent } from "../lib/ContentContext";
 import { Dialog, DialogContent } from "./ui/dialog";
-import { X } from "lucide-react";
-
-const Gallery = () => {
+import { X } from "lucide-react";const Gallery = () => {
   const { content } = useContent();
-  const galleryImages = content.gallery || [];
-  const tags = ["All", ...Array.from(new Set(galleryImages.map((g) => g.tag)))];
+  const galleryImages = useMemo(() => content.gallery || [], [content.gallery]);
+  const tags = useMemo(() => ["All", ...Array.from(new Set(galleryImages.map((g) => g.tag)))], [galleryImages]);
   const [filter, setFilter] = useState("All");
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState(null);

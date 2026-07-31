@@ -18,8 +18,7 @@ const AdminLogin = () => {
     setLoading(true);
     try {
       const res = await adminLogin(form.username, form.password);
-      localStorage.setItem("jdps_admin_token", res.data.token);
-      localStorage.setItem("jdps_admin_user", res.data.username);
+      // Auth is now via httpOnly cookie set by the server; nothing to store client-side.
       toast({ title: "Welcome back", description: `Signed in as ${res.data.username}` });
       navigate("/admin");
     } catch (err) {

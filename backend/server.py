@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Depends, status
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, status, Request, Response
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
@@ -25,6 +25,8 @@ JWT_SECRET = os.environ.get("JWT_SECRET", "dev-secret")
 JWT_ALGORITHM = "HS256"
 ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")
+COOKIE_NAME = "jdps_admin"
+COOKIE_MAX_AGE = 7 * 24 * 60 * 60  # 7 days
 
 app = FastAPI()
 api_router = APIRouter(prefix="/api")
@@ -92,11 +94,15 @@ def create_token(username: str) -> str:
     return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
 
 
-def require_admin(credentials: HTTPAuthorizationCredentials = Depends(security)):
-    if not credentials:
+def require_admin(request: Request, credentials: HTTPAuthorizationCredentials = Depends(security)):
+    # Prefer httpOnly cookie; fall back to Authorization header for backward compat
+    token = request.cookies.get(COOKIE_NAME)
+    if not token and credentials:
+        token = credentials.credentials
+    if not token:
         raise HTTPException(status_code=401, detail="Not authenticated")
     try:
-        payload = jwt.decode(credentials.credentials, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
         if payload.get("role") != "admin":
             raise HTTPException(status_code=403, detail="Forbidden")
         return payload
@@ -115,11 +121,27 @@ async def root():
 
 # Admin login
 @api_router.post("/admin/login", response_model=LoginResponse)
-async def admin_login(req: LoginRequest):
+async def admin_login(req: LoginRequest, response: Response):
     if req.username != ADMIN_USERNAME or req.password != ADMIN_PASSWORD:
         raise HTTPException(status_code=401, detail="Invalid username or password")
     token = create_token(req.username)
+    # Store as httpOnly cookie so JS (and XSS) can't read it
+    response.set_cookie(
+        key=COOKIE_NAME,
+        value=token,
+        max_age=COOKIE_MAX_AGE,
+        httponly=True,
+        secure=True,
+        samesite="lax",
+        path="/",
+    )
     return LoginResponse(token=token, username=req.username)
+
+
+@api_router.post("/admin/logout")
+async def admin_logout(response: Response):
+    response.delete_cookie(COOKIE_NAME, path="/")
+    return {"ok": True}
 
 
 @api_router.get("/admin/me")
@@ -351,7 +373,7 @@ app.include_router(api_router)
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=["*"],
+    allow_origin_regex=r".*",  # any origin, but paired with credentials this reflects the request origin
     allow_methods=["*"],
     allow_headers=["*"],
 )

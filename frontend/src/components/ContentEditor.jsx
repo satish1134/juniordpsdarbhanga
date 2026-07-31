@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Loader2, Save, RotateCcw, Plus, Trash2, GripVertical, Upload, X, Image as ImageIcon } from "lucide-react";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
@@ -104,6 +104,11 @@ const move = (arr, from, to) => {
   return copy;
 };
 
+// Generate a stable client-side id if the item doesn't already have one
+const uid = () => (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `id-${Math.random().toString(36).slice(2)}-${Date.now()}`);
+const withId = (item) => (item && item._id ? item : { ...item, _id: uid() });
+const withIds = (arr) => (Array.isArray(arr) ? arr.map(withId) : arr);
+
 const ArrayCard = ({ index, total, onRemove, onMoveUp, onMoveDown, children }) => (
   <div className="bg-[#f5f2ea] rounded-2xl border border-[#0a5f3d]/10 p-5 relative">
     <div className="flex items-center justify-between mb-4">
@@ -153,16 +158,22 @@ const ContentEditor = ({ onSaved }) => {
   const [content, setContent] = useState(null);
   const [saving, setSaving] = useState(false);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     try {
       const r = await fetchContent();
-      setContent(r.data);
+      // Assign stable client-side ids to array items so React keys stay put across reorders
+      const data = { ...r.data };
+      ["hero_slides", "gallery", "testimonials", "fee_structure", "calendar_events"].forEach((k) => {
+        if (Array.isArray(data[k])) data[k] = withIds(data[k]);
+      });
+      setContent(data);
     } catch (err) {
+      console.error("Failed to load content:", err);
       toast({ title: "Failed to load content", description: err.message });
     }
-  };
+  }, [toast]);
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); }, [load]);
 
   const save = async (section, data) => {
     setSaving(true);
@@ -274,7 +285,7 @@ const ContentEditor = ({ onSaved }) => {
           <div className="space-y-4">
             {(content.hero_slides || []).map((s, i, arr) => (
               <ArrayCard
-                key={i}
+                key={s._id || i}
                 index={i}
                 total={arr.length}
                 onRemove={() => setSection("hero_slides", (x) => x.filter((_, k) => k !== i))}
@@ -307,7 +318,7 @@ const ContentEditor = ({ onSaved }) => {
             ))}
             <Button
               variant="outline"
-              onClick={() => setSection("hero_slides", (x) => [...x, { image: "", title: "New Slide", subtitle: "" }])}
+              onClick={() => setSection("hero_slides", (x) => [...x, { _id: uid(), image: "", title: "New Slide", subtitle: "" }])}
               className="rounded-full h-11 border-dashed border-[#0a5f3d]/30 text-[#0a5f3d] hover:bg-[#0a5f3d]/8"
             >
               <Plus className="w-4 h-4 mr-2" /> Add Slide
@@ -375,7 +386,7 @@ const ContentEditor = ({ onSaved }) => {
           <div className="grid md:grid-cols-2 gap-4">
             {(content.gallery || []).map((g, i, arr) => (
               <ArrayCard
-                key={i}
+                key={g._id || i}
                 index={i}
                 total={arr.length}
                 onRemove={() => setSection("gallery", (x) => x.filter((_, k) => k !== i))}
@@ -411,7 +422,7 @@ const ContentEditor = ({ onSaved }) => {
           </div>
           <Button
             variant="outline"
-            onClick={() => setSection("gallery", (x) => [...x, { src: "", caption: "New photo", tag: "Events" }])}
+            onClick={() => setSection("gallery", (x) => [...x, { _id: uid(), src: "", caption: "New photo", tag: "Events" }])}
             className="mt-5 rounded-full h-11 border-dashed border-[#0a5f3d]/30 text-[#0a5f3d] hover:bg-[#0a5f3d]/8"
           >
             <Plus className="w-4 h-4 mr-2" /> Add Photo
@@ -431,7 +442,7 @@ const ContentEditor = ({ onSaved }) => {
           <div className="grid md:grid-cols-2 gap-4">
             {(content.testimonials || []).map((t, i, arr) => (
               <ArrayCard
-                key={i}
+                key={t._id || i}
                 index={i}
                 total={arr.length}
                 onRemove={() => setSection("testimonials", (x) => x.filter((_, k) => k !== i))}
@@ -468,7 +479,7 @@ const ContentEditor = ({ onSaved }) => {
           </div>
           <Button
             variant="outline"
-            onClick={() => setSection("testimonials", (x) => [...x, { name: "New Parent", role: "Parent", quote: "" }])}
+            onClick={() => setSection("testimonials", (x) => [...x, { _id: uid(), name: "New Parent", role: "Parent", quote: "" }])}
             className="mt-5 rounded-full h-11 border-dashed border-[#0a5f3d]/30 text-[#0a5f3d] hover:bg-[#0a5f3d]/8"
           >
             <Plus className="w-4 h-4 mr-2" /> Add Testimonial
@@ -488,7 +499,7 @@ const ContentEditor = ({ onSaved }) => {
           <div className="space-y-3">
             {(content.fee_structure || []).map((r, i, arr) => (
               <ArrayCard
-                key={i}
+                key={r._id || i}
                 index={i}
                 total={arr.length}
                 onRemove={() => setSection("fee_structure", (x) => x.filter((_, k) => k !== i))}
@@ -526,7 +537,7 @@ const ContentEditor = ({ onSaved }) => {
           </div>
           <Button
             variant="outline"
-            onClick={() => setSection("fee_structure", (x) => [...x, { class: "New Class", admission: 0, annual: 0, tuition: 0, transport: 0 }])}
+            onClick={() => setSection("fee_structure", (x) => [...x, { _id: uid(), class: "New Class", admission: 0, annual: 0, tuition: 0, transport: 0 }])}
             className="mt-5 rounded-full h-11 border-dashed border-[#0a5f3d]/30 text-[#0a5f3d] hover:bg-[#0a5f3d]/8"
           >
             <Plus className="w-4 h-4 mr-2" /> Add Class Row
@@ -546,7 +557,7 @@ const ContentEditor = ({ onSaved }) => {
           <div className="space-y-3">
             {(content.calendar_events || []).map((ev, i, arr) => (
               <ArrayCard
-                key={i}
+                key={ev._id || i}
                 index={i}
                 total={arr.length}
                 onRemove={() => setSection("calendar_events", (x) => x.filter((_, k) => k !== i))}
@@ -594,7 +605,7 @@ const ContentEditor = ({ onSaved }) => {
           </div>
           <Button
             variant="outline"
-            onClick={() => setSection("calendar_events", (x) => [...x, { date: new Date().toISOString().slice(0, 10), title: "New Event", type: "Event", desc: "" }])}
+            onClick={() => setSection("calendar_events", (x) => [...x, { _id: uid(), date: new Date().toISOString().slice(0, 10), title: "New Event", type: "Event", desc: "" }])}
             className="mt-5 rounded-full h-11 border-dashed border-[#0a5f3d]/30 text-[#0a5f3d] hover:bg-[#0a5f3d]/8"
           >
             <Plus className="w-4 h-4 mr-2" /> Add Event

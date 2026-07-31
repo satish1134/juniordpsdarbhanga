@@ -3,16 +3,8 @@ import axios from "axios";
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
 
-const api = axios.create({ baseURL: API });
-
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("jdps_admin_token");
-  if (token) {
-    config.headers = config.headers || {};
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
+// Cookies are sent automatically with every request via withCredentials
+const api = axios.create({ baseURL: API, withCredentials: true });
 
 export default api;
 
@@ -23,6 +15,7 @@ export const fetchContent = () => api.get("/content");
 
 // admin
 export const adminLogin = (username, password) => api.post("/admin/login", { username, password });
+export const adminLogout = () => api.post("/admin/logout");
 export const adminMe = () => api.get("/admin/me");
 export const listEnquiries = () => api.get("/enquiries");
 export const updateEnquiryStatus = (id, status) => api.patch(`/enquiries/${id}`, { status });

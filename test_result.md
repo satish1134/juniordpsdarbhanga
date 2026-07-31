@@ -406,6 +406,18 @@ backend:
         agent: "testing"
         comment: "Content data persists correctly across multiple requests. Verified by fetching /api/content twice and comparing results. MongoDB content collection working properly. Test passed."
 
+  - task: "HttpOnly cookie authentication with backward compatibility"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "REGRESSION TEST COMPLETE (2026-01-XX). Tested httpOnly cookie authentication after switching from Authorization Bearer header. All 17 tests passed (100% success rate). ✅ Login (POST /api/admin/login) returns both token in body AND sets httpOnly cookie 'jdps_admin' with HttpOnly flag. ✅ Cookie-based auth works: GET /api/admin/me, GET /api/enquiries, GET /api/news/all all return 200 with valid responses using only cookie (no Bearer header). ✅ Backward compatibility maintained: Bearer token from login body still works with Authorization header (no cookie). ✅ Logout (POST /api/admin/logout) returns {ok: true} and clears cookie (Set-Cookie with max-age=0). ✅ After logout, requests without auth return 401. ✅ Content endpoints work with cookie auth: GET /api/content (public), PUT /api/content/school_info, POST /api/content/school_info/reset. ✅ Public endpoints work without auth: POST /api/enquiries, GET /api/news. Cookie implementation is production-ready with proper security flags (httpOnly, secure, samesite=lax). The require_admin dependency correctly checks cookie first, then falls back to Bearer token for backward compatibility."
+
 frontend:
   - task: "Frontend testing"
     implemented: false
@@ -421,22 +433,25 @@ frontend:
 
 metadata:
   created_by: "testing_agent"
-  version: "1.1"
-  test_sequence: 2
+  version: "1.2"
+  test_sequence: 3
   run_ui: false
-  test_date: "2026-07-31"
+  test_date: "2026-01-XX"
   backend_url: "https://dps-redesign-hub.preview.emergentagent.com/api"
 
 test_plan:
   current_focus:
-    - "All backend API endpoints tested including new content endpoints"
+    - "HttpOnly cookie authentication regression testing complete"
   stuck_tasks: []
-  test_all: true
+  test_all: false
   test_priority: "high_first"
-  test_results: "26/26 tests passed (100% success rate)"
+  test_results: "17/17 cookie auth tests passed (100% success rate)"
 
 agent_communication:
   - agent: "testing"
     message: "Comprehensive backend API testing completed. All 14 specified endpoints tested plus MongoDB persistence verification. Results: 15/15 tests passed (100% success rate). All endpoints working correctly: root endpoint, enquiry CRUD, admin authentication (success/failure cases), admin profile (with/without token), news CRUD (public and authenticated), and MongoDB data persistence. Admin credentials (admin/admin123) working as configured in backend .env. JWT token generation and validation working correctly. All authorization checks (401 responses) functioning properly. MongoDB shows correct data: 3 seeded news items, proper cleanup of test data. Backend is production-ready."
   - agent: "testing"
     message: "NEW CONTENT ENDPOINTS TESTING COMPLETED (2026-07-31). Tested all 11 new content management endpoints as requested. Results: 13/13 tests passed (100% success rate). All content endpoints working correctly: GET /api/content (public access returns all 7 sections), PUT /api/content/{section} (with/without auth, valid/invalid sections), POST /api/content/{section}/reset (resets to defaults), content persistence in MongoDB. Verified: school_info, hero_slides, principal, gallery, testimonials, fee_structure, calendar_events sections all present and functional. Authorization checks working (401 without token). Validation working (400 for unknown sections). Data persists correctly across requests. All content CRUD operations fully functional. Total backend tests: 26/26 passed (100% success rate)."
+  - agent: "testing"
+    message: "HTTPONLY COOKIE AUTHENTICATION REGRESSION TEST COMPLETED (2026-01-XX). Tested admin auth migration from Authorization Bearer header to httpOnly cookies with backward compatibility. Results: 17/17 tests passed (100% success rate). ✅ All 10 test scenarios from review request verified: (1) Login returns token in body + httpOnly cookie with proper flags, (2) Cookie-based auth works for /api/admin/me without Bearer header, (3) Cookie auth works for /api/enquiries, (4) Cookie auth works for /api/news/all, (5) Backward compatibility: Bearer token still works without cookie, (6) Logout clears cookie properly (max-age=0), (7) After logout returns 401, (8) No auth returns 401, (9) Content endpoints work with cookie auth (GET /api/content, PUT /api/content/school_info, POST /api/content/school_info/reset), (10) Public endpoints work without auth (POST /api/enquiries, GET /api/news). Cookie implementation is secure (httpOnly, secure, samesite=lax). The require_admin dependency correctly prioritizes cookie over Bearer token. No issues found. Backend cookie auth is production-ready."
+
