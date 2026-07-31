@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import "./App.css";
 import { BrowserRouter, Routes, Route, useLocation, useNavigate, Outlet } from "react-router-dom";
 import Navbar from "./components/Navbar";
@@ -35,7 +35,7 @@ const PublicLayout = () => {
     }
   }, [location.pathname, location.hash]);
 
-  const scrollToEnquiry = () => {
+  const scrollToEnquiry = useCallback(() => {
     if (location.pathname !== "/") {
       navigate("/#contact");
     } else {
@@ -43,12 +43,14 @@ const PublicLayout = () => {
       if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
       else document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
     }
-  };
+  }, [location.pathname, navigate]);
+
+  const outletCtx = useMemo(() => ({ scrollToEnquiry }), [scrollToEnquiry]);
 
   return (
     <>
       <Navbar onEnquiry={scrollToEnquiry} />
-      <Outlet context={{ scrollToEnquiry }} />
+      <Outlet context={outletCtx} />
       <Footer />
       <AdminFloatingLink />
       {showTop && (

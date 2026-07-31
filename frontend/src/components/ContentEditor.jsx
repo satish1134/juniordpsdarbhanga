@@ -5,6 +5,7 @@ import { Textarea } from "./ui/textarea";
 import { Button } from "./ui/button";
 import { fetchContent, updateContent, resetContent } from "../lib/api";
 import { useToast } from "../hooks/use-toast";
+import { logError } from "../lib/logger";
 import {
   LOGO_BOX_PX, NAME_SIZE_PX, TAGLINE_SIZE_PX, HERO_MIN_VH, GALLERY_ROW_PX,
   SIZE_OPTIONS_4, SIZE_OPTIONS_3, GALLERY_OPTIONS_3, LOGO_SHAPE_OPTIONS, LOGO_RADIUS_CLASS,
@@ -211,7 +212,7 @@ const ContentEditor = ({ onSaved }) => {
       });
       setContent(data);
     } catch (err) {
-      console.error("Failed to load content:", err);
+      logError("Failed to load content:", err);
       toast({ title: "Failed to load content", description: err.message });
     }
   }, [toast]);

@@ -13,6 +13,7 @@ import { useToast } from "../hooks/use-toast";
 import ContentEditor from "../components/ContentEditor";
 import { useContent } from "../lib/ContentContext";
 import { LOGO_RADIUS_CLASS, fontFamilyFor } from "../lib/displaySizes";
+import { logError } from "../lib/logger";
 import {
   adminMe, adminLogout, listEnquiries, updateEnquiryStatus, deleteEnquiry,
   listAllNews, createNews, updateNews, deleteNews,
@@ -46,7 +47,7 @@ const AdminDashboard = () => {
       setEnquiries(e.data);
       setNews(n.data);
     } catch (err) {
-      console.error("Failed to refresh admin data:", err);
+      logError("Failed to refresh admin data:", err);
     }
     setLoading(false);
   }, []);
@@ -58,7 +59,7 @@ const AdminDashboard = () => {
   }, [navigate, refresh]);
 
   const logout = async () => {
-    try { await adminLogout(); } catch (err) { console.error("Logout failed:", err); }
+    try { await adminLogout(); } catch (err) { logError("Logout failed:", err); }
     navigate("/admin/login");
   };
 

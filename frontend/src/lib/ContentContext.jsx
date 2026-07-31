@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from "react";
 import { fetchContent } from "./api";
+import { logError } from "./logger";
 import * as mock from "../mock";
 
 const DEFAULTS = {
@@ -29,7 +30,7 @@ export const ContentProvider = ({ children }) => {
       const r = await fetchContent();
       setContent((prev) => ({ ...prev, ...(r.data || {}) }));
     } catch (err) {
-      console.error("Failed to load site content, using defaults:", err);
+      logError("Failed to load site content, using defaults:", err);
     } finally {
       setLoading(false);
     }
@@ -39,9 +40,8 @@ export const ContentProvider = ({ children }) => {
     refresh();
   }, [refresh]);
 
-  return (
-    <ContentContext.Provider value={{ content, refresh, loading }}>
-      {children}
-    </ContentContext.Provider>
-  );
+  // Memoize the context value so consumers don't re-render on unrelated state changes
+  const value = useMemo(() => ({ content, refresh, loading }), [content, refresh, loading]);
+
+  return <ContentContext.Provider value={value}>{children}</ContentContext.Provider>;
 };
