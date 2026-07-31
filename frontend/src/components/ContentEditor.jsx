@@ -188,6 +188,7 @@ const SECTIONS = [
   { key: "school_info", label: "School Info" },
   { key: "display", label: "Sizes & Display" },
   { key: "hero_slides", label: "Hero Slides" },
+  { key: "stats", label: "Statistics" },
   { key: "about_highlights", label: "About" },
   { key: "principal", label: "Principal" },
   { key: "programs", label: "Academics" },
@@ -219,7 +220,7 @@ const ContentEditor = ({ onSaved }) => {
       // Assign stable client-side ids to array items so React keys stay put across reorders
       const data = { ...r.data };
       ["hero_slides", "gallery", "testimonials", "fee_structure", "calendar_events",
-       "about_highlights", "programs", "facilities_list", "admission_steps"].forEach((k) => {
+       "about_highlights", "programs", "facilities_list", "admission_steps", "stats"].forEach((k) => {
         if (Array.isArray(data[k])) data[k] = withIds(data[k]);
       });
       setContent(data);
@@ -892,6 +893,116 @@ const ContentEditor = ({ onSaved }) => {
           >
             <Plus className="w-4 h-4 mr-2" /> Add Event
           </Button>
+        </SectionShell>
+      )}
+
+      {/* Statistics */}
+      {tab === "stats" && (
+        <SectionShell
+          title="Statistics"
+          subtitle="Numbers shown in the hero trust-row (first 3), the About counter strip, and the floating hero badge."
+          saving={saving}
+          onSave={() => save("stats", content.stats)}
+          onReset={() => reset("stats")}
+        >
+          {/* Hero floating badge */}
+          <div className="mb-6 bg-[#f5f2ea] rounded-2xl border border-[#0a5f3d]/10 p-5">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <div className="font-display text-[17px] font-semibold text-[#0a3d29]">Hero Floating Badge</div>
+                <div className="text-[12px] text-[#1c2a24]/60 mt-1">The small card floating on the hero image (e.g. "98% Pass — CBSE Board 2025").</div>
+              </div>
+              <label className="flex items-center gap-2 text-[13px] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={content.hero_badge?.enabled !== false}
+                  onChange={(e) => setSection("hero_badge", (b) => ({ ...(b || {}), enabled: e.target.checked }))}
+                  className="w-4 h-4 accent-[#0a5f3d]"
+                />
+                Show badge
+              </label>
+            </div>
+            <div className="grid md:grid-cols-2 gap-3">
+              <Field label="Value">
+                <Input
+                  value={content.hero_badge?.value || ""}
+                  onChange={(e) => setSection("hero_badge", (b) => ({ ...(b || {}), value: e.target.value }))}
+                  className="h-10 rounded-xl"
+                  placeholder="98% Pass"
+                />
+              </Field>
+              <Field label="Sub-label">
+                <Input
+                  value={content.hero_badge?.label || ""}
+                  onChange={(e) => setSection("hero_badge", (b) => ({ ...(b || {}), label: e.target.value }))}
+                  className="h-10 rounded-xl"
+                  placeholder="CBSE Board 2025"
+                />
+              </Field>
+            </div>
+            <div className="mt-3 flex justify-end">
+              <Button
+                onClick={() => save("hero_badge", content.hero_badge || {})}
+                className="bg-[#0a5f3d] hover:bg-[#084a30] text-[#fff9e6] rounded-full h-9 px-4 text-[13px] font-semibold"
+              >
+                <Save className="w-3.5 h-3.5 mr-2" /> Save badge
+              </Button>
+            </div>
+          </div>
+
+          {/* Stat cards */}
+          <div className="text-[11px] tracking-[0.25em] uppercase text-[#0a5f3d]/70 font-semibold mb-3">Stat Cards</div>
+          <div className="grid md:grid-cols-2 gap-4">
+            {(content.stats || []).map((s, i, arr) => (
+              <ArrayCard
+                key={s._id || i}
+                index={i}
+                total={arr.length}
+                onRemove={() => setSection("stats", (x) => x.filter((_, k) => k !== i))}
+                onMoveUp={() => setSection("stats", (x) => move(x, i, i - 1))}
+                onMoveDown={() => setSection("stats", (x) => move(x, i, i + 1))}
+              >
+                <Field label="Label">
+                  <Input
+                    value={s.label || ""}
+                    onChange={(e) => setSection("stats", (x) => x.map((it, k) => (k === i ? { ...it, label: e.target.value } : it)))}
+                    className="h-10 rounded-xl"
+                    placeholder="Happy Students"
+                  />
+                </Field>
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="col-span-2">
+                    <Field label="Value (number)">
+                      <Input
+                        type="number"
+                        value={s.value ?? 0}
+                        onChange={(e) => setSection("stats", (x) => x.map((it, k) => (k === i ? { ...it, value: Number(e.target.value) } : it)))}
+                        className="h-10 rounded-xl"
+                      />
+                    </Field>
+                  </div>
+                  <Field label="Suffix">
+                    <Input
+                      value={s.suffix ?? ""}
+                      onChange={(e) => setSection("stats", (x) => x.map((it, k) => (k === i ? { ...it, suffix: e.target.value } : it)))}
+                      className="h-10 rounded-xl"
+                      placeholder="+"
+                    />
+                  </Field>
+                </div>
+              </ArrayCard>
+            ))}
+          </div>
+          <Button
+            variant="outline"
+            onClick={() => setSection("stats", (x) => [...(x || []), { _id: uid(), label: "New Stat", value: 0, suffix: "+" }])}
+            className="mt-5 rounded-full h-11 border-dashed border-[#0a5f3d]/30 text-[#0a5f3d] hover:bg-[#0a5f3d]/8"
+          >
+            <Plus className="w-4 h-4 mr-2" /> Add Stat
+          </Button>
+          <div className="mt-4 text-[12px] text-[#1c2a24]/60">
+            Tip: The first 3 stats appear in the hero trust row (Years / Students / Faculty). All 4 appear in the counter strip below the About section.
+          </div>
         </SectionShell>
       )}
 

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Quote } from "lucide-react";
-import { aboutHighlights as fallbackHighlights, stats } from "../mock";
+import { stats as fallbackStats, aboutHighlights as fallbackHighlights } from "../mock";
 import { useContent } from "../lib/ContentContext";
 
 const Counter = ({ value, suffix }) => {
@@ -41,6 +41,7 @@ const About = () => {
   const { content } = useContent();
   const principalMessage = content.principal || {};
   const aboutHighlights = (content.about_highlights && content.about_highlights.length ? content.about_highlights : fallbackHighlights);
+  const stats = (content.stats && content.stats.length ? content.stats : fallbackStats);
   return (
     <section id="about" className="relative py-24 overflow-hidden">
       <div className="max-w-7xl mx-auto px-6">

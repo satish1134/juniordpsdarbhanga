@@ -10,6 +10,9 @@ const Hero = ({ onEnquiry }) => {
   const schoolInfo = content.school_info || {};
   const display = content.display || {};
   const heroVh = pick(HERO_MIN_VH, display.hero_height);
+  const stats = content.stats || [];
+  const heroStats = stats.slice(0, 3);
+  const heroBadge = content.hero_badge || {};
   const [idx, setIdx] = useState(0);
 
   useEffect(() => {
@@ -65,18 +68,17 @@ const Hero = ({ onEnquiry }) => {
 
           {/* Trust row */}
           <div className="mt-12 grid grid-cols-3 gap-6 max-w-md">
-            <div>
-              <div className="font-display text-3xl font-bold text-[#0a3d29]">10<span className="text-[#c99f3b]">+</span></div>
-              <div className="text-xs uppercase tracking-widest text-[#1c2a24]/60 mt-1">Years</div>
-            </div>
-            <div className="border-l border-[#0a5f3d]/15 pl-6">
-              <div className="font-display text-3xl font-bold text-[#0a3d29]">1800<span className="text-[#c99f3b]">+</span></div>
-              <div className="text-xs uppercase tracking-widest text-[#1c2a24]/60 mt-1">Students</div>
-            </div>
-            <div className="border-l border-[#0a5f3d]/15 pl-6">
-              <div className="font-display text-3xl font-bold text-[#0a3d29]">85<span className="text-[#c99f3b]">+</span></div>
-              <div className="text-xs uppercase tracking-widest text-[#1c2a24]/60 mt-1">Faculty</div>
-            </div>
+            {heroStats.map((s, i) => (
+              <div key={i} className={i === 0 ? "" : "border-l border-[#0a5f3d]/15 pl-6"}>
+                <div className="font-display text-3xl font-bold text-[#0a3d29]">
+                  {Number(s.value || 0).toLocaleString()}
+                  <span className="text-[#c99f3b]">{s.suffix || ""}</span>
+                </div>
+                <div className="text-xs uppercase tracking-widest text-[#1c2a24]/60 mt-1">
+                  {(s.label || "").split(" ").slice(-1)[0]}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
 
@@ -124,17 +126,19 @@ const Hero = ({ onEnquiry }) => {
             </div>
 
             {/* Floating stat card */}
-            <div className="float-y hidden md:block absolute -left-8 bottom-16 bg-[#fbfaf6] rounded-2xl shadow-2xl shadow-[#0a3d29]/20 p-5 w-[240px] border border-[#0a5f3d]/10">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-xl bg-[#c99f3b]/15 flex items-center justify-center">
-                  <Sparkles className="w-5 h-5 text-[#c99f3b]" />
-                </div>
-                <div>
-                  <div className="font-display font-bold text-[#0a3d29] text-lg">98% Pass</div>
-                  <div className="text-[11px] uppercase tracking-widest text-[#1c2a24]/60">CBSE Board 2025</div>
+            {heroBadge.enabled !== false && (heroBadge.value || heroBadge.label) && (
+              <div className="float-y hidden md:block absolute -left-8 bottom-16 bg-[#fbfaf6] rounded-2xl shadow-2xl shadow-[#0a3d29]/20 p-5 w-[240px] border border-[#0a5f3d]/10">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-xl bg-[#c99f3b]/15 flex items-center justify-center">
+                    <Sparkles className="w-5 h-5 text-[#c99f3b]" />
+                  </div>
+                  <div>
+                    <div className="font-display font-bold text-[#0a3d29] text-lg">{heroBadge.value || ""}</div>
+                    <div className="text-[11px] uppercase tracking-widest text-[#1c2a24]/60">{heroBadge.label || ""}</div>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
 
             {/* Slide dots */}
             <div className="absolute -bottom-8 left-0 right-0 flex justify-center gap-2">

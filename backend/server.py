@@ -359,6 +359,18 @@ DEFAULT_CONTENT = {
         {"step": 3, "title": "Documentation", "desc": "Submit birth certificate, previous report card, address proof and passport photos."},
         {"step": 4, "title": "Fee Payment & Welcome", "desc": "Complete admission fee payment and receive your welcome kit — you're home!"},
     ],
+    "stats": [
+        {"label": "Years of Excellence", "value": 10, "suffix": "+"},
+        {"label": "Happy Students", "value": 1800, "suffix": "+"},
+        {"label": "Qualified Teachers", "value": 85, "suffix": "+"},
+        {"label": "Award Winning Programs", "value": 25, "suffix": "+"},
+    ],
+    "hero_badge": {
+        "enabled": True,
+        "value": "98% Pass",
+        "label": "CBSE Board 2025",
+    },
+
 
 }
 
