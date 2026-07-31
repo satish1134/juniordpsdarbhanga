@@ -359,6 +359,15 @@ DEFAULT_CONTENT = {
         {"step": 3, "title": "Documentation", "desc": "Submit birth certificate, previous report card, address proof and passport photos."},
         {"step": 4, "title": "Fee Payment & Welcome", "desc": "Complete admission fee payment and receive your welcome kit — you're home!"},
     ],
+    "admissions_intro": {
+        "eyebrow": "Admissions Open",
+        "title_main": "Join the class of",
+        "title_accent": "2025-26.",
+        "description": "Seats are filling quickly for Nursery to Class IX. Our simple four-step process makes enrolling your child a warm and welcoming experience.",
+        "cta_primary": "Start Application",
+        "cta_secondary": "Visit Campus",
+    },
+
     "stats": [
         {"label": "Years of Excellence", "value": 10, "suffix": "+"},
         {"label": "Happy Students", "value": 1800, "suffix": "+"},

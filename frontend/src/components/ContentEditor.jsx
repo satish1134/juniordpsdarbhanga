@@ -1199,11 +1199,80 @@ const ContentEditor = ({ onSaved }) => {
       {tab === "admission_steps" && (
         <SectionShell
           title="Admission Steps"
-          subtitle="Four cards guiding parents through your admission process."
+          subtitle="Section intro text (heading, description, buttons) and the four cards guiding parents through your admission process."
           saving={saving}
           onSave={() => save("admission_steps", content.admission_steps)}
           onReset={() => reset("admission_steps")}
         >
+          {/* Intro editor */}
+          <div className="mb-6 bg-[#f5f2ea] rounded-2xl border border-[#0a5f3d]/10 p-5">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <div className="font-display text-[17px] font-semibold text-[#0a3d29]">Section Intro</div>
+                <div className="text-[12px] text-[#1c2a24]/60 mt-1">Eyebrow, headline, description and button labels shown above the step cards.</div>
+              </div>
+              <Button
+                onClick={() => save("admissions_intro", content.admissions_intro || {})}
+                className="bg-[#0a5f3d] hover:bg-[#084a30] text-[#fff9e6] rounded-full h-9 px-4 text-[13px] font-semibold"
+              >
+                <Save className="w-3.5 h-3.5 mr-2" /> Save intro
+              </Button>
+            </div>
+            <div className="grid md:grid-cols-2 gap-3">
+              <Field label="Eyebrow (small caps line)">
+                <Input
+                  value={content.admissions_intro?.eyebrow || ""}
+                  onChange={(e) => setSection("admissions_intro", (x) => ({ ...(x || {}), eyebrow: e.target.value }))}
+                  className="h-10 rounded-xl"
+                  placeholder="Admissions Open"
+                />
+              </Field>
+              <Field label="Headline — main text">
+                <Input
+                  value={content.admissions_intro?.title_main || ""}
+                  onChange={(e) => setSection("admissions_intro", (x) => ({ ...(x || {}), title_main: e.target.value }))}
+                  className="h-10 rounded-xl"
+                  placeholder="Join the class of"
+                />
+              </Field>
+              <Field label="Headline — accent text (gold)">
+                <Input
+                  value={content.admissions_intro?.title_accent || ""}
+                  onChange={(e) => setSection("admissions_intro", (x) => ({ ...(x || {}), title_accent: e.target.value }))}
+                  className="h-10 rounded-xl"
+                  placeholder="2025-26."
+                />
+              </Field>
+              <div className="md:col-span-2">
+                <Field label="Description">
+                  <Textarea
+                    rows={3}
+                    value={content.admissions_intro?.description || ""}
+                    onChange={(e) => setSection("admissions_intro", (x) => ({ ...(x || {}), description: e.target.value }))}
+                    className="rounded-xl"
+                  />
+                </Field>
+              </div>
+              <Field label="Primary Button Label">
+                <Input
+                  value={content.admissions_intro?.cta_primary || ""}
+                  onChange={(e) => setSection("admissions_intro", (x) => ({ ...(x || {}), cta_primary: e.target.value }))}
+                  className="h-10 rounded-xl"
+                  placeholder="Start Application"
+                />
+              </Field>
+              <Field label="Secondary Button Label">
+                <Input
+                  value={content.admissions_intro?.cta_secondary || ""}
+                  onChange={(e) => setSection("admissions_intro", (x) => ({ ...(x || {}), cta_secondary: e.target.value }))}
+                  className="h-10 rounded-xl"
+                  placeholder="Visit Campus"
+                />
+              </Field>
+            </div>
+          </div>
+
+          <div className="text-[11px] tracking-[0.25em] uppercase text-[#0a5f3d]/70 font-semibold mb-3">Step Cards</div>
           <div className="grid md:grid-cols-2 gap-4">
             {(content.admission_steps || []).map((s, i, arr) => (
               <ArrayCard
