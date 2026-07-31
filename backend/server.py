@@ -310,6 +310,56 @@ DEFAULT_CONTENT = {
             "Event photos & calendar sync",
         ],
     },
+    "about_highlights": [
+        {"title": "Value-Driven Education", "desc": "We blend academic rigour with Indian values, integrity and empathy to raise thoughtful citizens."},
+        {"title": "Experienced Faculty", "desc": "Passionate teachers with decades of collective experience across CBSE curriculum."},
+        {"title": "Safe & Modern Campus", "desc": "Air conditioned classrooms, CCTV surveillance and a warm nurturing environment."},
+        {"title": "Beyond Academics", "desc": "Music, sports, arts, robotics and career counselling from Class V onwards."},
+    ],
+    "programs": [
+        {
+            "level": "Pre-Primary",
+            "grades": "Nursery \u2013 KG",
+            "ageRange": "3 \u2013 5 years",
+            "desc": "Play-based learning that awakens curiosity, motor skills and confidence in our youngest learners.",
+            "highlights": ["Activity based learning", "Story & rhyme sessions", "Creative art corners"],
+            "image": "https://images.unsplash.com/photo-1607211851821-8be3cd6146f0?crop=entropy&cs=srgb&fm=jpg&w=1200&q=85",
+        },
+        {
+            "level": "Primary",
+            "grades": "Class I \u2013 V",
+            "ageRange": "6 \u2013 10 years",
+            "desc": "Foundational literacy, numeracy and critical thinking supported by a caring mentor system.",
+            "highlights": ["CBSE aligned curriculum", "Reading & writing labs", "Life skill workshops"],
+            "image": "https://images.unsplash.com/photo-1642140027867-e5983a32119c?crop=entropy&cs=srgb&fm=jpg&w=1200&q=85",
+        },
+        {
+            "level": "Middle & Senior",
+            "grades": "Class VI \u2013 X",
+            "ageRange": "11 \u2013 16 years",
+            "desc": "Concept-driven learning, science & maths olympiad prep and structured career counselling.",
+            "highlights": ["Well equipped labs", "Olympiad & competition prep", "Career mentorship"],
+            "image": "https://images.pexels.com/photos/17530401/pexels-photo-17530401.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        },
+    ],
+    "facilities_list": [
+        {"name": "Smart Classrooms", "icon": "MonitorPlay", "desc": "Interactive digital boards & AC comfort in every classroom."},
+        {"name": "Science Laboratory", "icon": "FlaskConical", "desc": "Physics, chemistry & biology labs for hands-on exploration."},
+        {"name": "Computer Lab", "icon": "Laptop", "desc": "Latest computers with coding & AI foundations from Class III."},
+        {"name": "Library", "icon": "BookOpen", "desc": "Over 8,000 titles, quiet reading zones and digital catalogue."},
+        {"name": "Sports Ground", "icon": "Trophy", "desc": "Cricket, football, athletics and indoor sports academies."},
+        {"name": "Music & Arts", "icon": "Music", "desc": "Dedicated music, dance and visual arts studios."},
+        {"name": "Transport", "icon": "Bus", "desc": "GPS-tracked buses across Darbhanga with trained attendants."},
+        {"name": "Medical Room", "icon": "HeartPulse", "desc": "On-campus nurse, first-aid and tie-ups with local hospitals."},
+        {"name": "Cafeteria", "icon": "Utensils", "desc": "Hygienic, nutritious meals prepared under expert supervision."},
+    ],
+    "admission_steps": [
+        {"step": 1, "title": "Enquiry & Registration", "desc": "Fill the online enquiry form or visit the campus to collect a registration form."},
+        {"step": 2, "title": "Interaction", "desc": "A friendly interaction with the child and parents to understand needs and expectations."},
+        {"step": 3, "title": "Documentation", "desc": "Submit birth certificate, previous report card, address proof and passport photos."},
+        {"step": 4, "title": "Fee Payment & Welcome", "desc": "Complete admission fee payment and receive your welcome kit — you're home!"},
+    ],
+
 }
 
 

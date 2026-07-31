@@ -1,8 +1,11 @@
 import React, { useState } from "react";
-import { programs } from "../mock";
+import { programs as fallbackPrograms } from "../mock";
+import { useContent } from "../lib/ContentContext";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 
 const Academics = () => {
+  const { content } = useContent();
+  const programs = (content.programs && content.programs.length ? content.programs : fallbackPrograms);
   const [active, setActive] = useState(0);
 
   return (

@@ -1,9 +1,12 @@
 import React from "react";
-import { admissionSteps } from "../mock";
+import { admissionSteps as fallbackSteps } from "../mock";
+import { useContent } from "../lib/ContentContext";
 import { ArrowRight } from "lucide-react";
 import { Button } from "./ui/button";
 
 const Admissions = ({ onEnquiry }) => {
+  const { content } = useContent();
+  const admissionSteps = (content.admission_steps && content.admission_steps.length ? content.admission_steps : fallbackSteps);
   return (
     <section id="admissions" className="relative py-24 bg-[#0a3d29] text-[#fff9e6] overflow-hidden">
       <div className="blob w-[500px] h-[500px] bg-[#c99f3b] -top-40 -right-40 opacity-25" />

@@ -188,12 +188,23 @@ const SECTIONS = [
   { key: "school_info", label: "School Info" },
   { key: "display", label: "Sizes & Display" },
   { key: "hero_slides", label: "Hero Slides" },
+  { key: "about_highlights", label: "About" },
   { key: "principal", label: "Principal" },
+  { key: "programs", label: "Academics" },
+  { key: "facilities_list", label: "Facilities" },
   { key: "gallery", label: "Gallery" },
   { key: "testimonials", label: "Testimonials" },
+  { key: "admission_steps", label: "Admissions" },
   { key: "fee_structure", label: "Fees" },
   { key: "calendar_events", label: "Calendar" },
   { key: "mobile_app", label: "Mobile App" },
+];
+
+// Icons available in the Facilities editor icon dropdown
+const FACILITY_ICONS = [
+  "MonitorPlay", "FlaskConical", "Laptop", "BookOpen", "Trophy", "Music",
+  "Bus", "HeartPulse", "Utensils", "GraduationCap", "Palette", "Users",
+  "Wifi", "ShieldCheck", "Building2", "TreePine", "Microscope", "Camera",
 ];
 
 const ContentEditor = ({ onSaved }) => {
@@ -207,7 +218,8 @@ const ContentEditor = ({ onSaved }) => {
       const r = await fetchContent();
       // Assign stable client-side ids to array items so React keys stay put across reorders
       const data = { ...r.data };
-      ["hero_slides", "gallery", "testimonials", "fee_structure", "calendar_events"].forEach((k) => {
+      ["hero_slides", "gallery", "testimonials", "fee_structure", "calendar_events",
+       "about_highlights", "programs", "facilities_list", "admission_steps"].forEach((k) => {
         if (Array.isArray(data[k])) data[k] = withIds(data[k]);
       });
       setContent(data);
@@ -879,6 +891,254 @@ const ContentEditor = ({ onSaved }) => {
             className="mt-5 rounded-full h-11 border-dashed border-[#0a5f3d]/30 text-[#0a5f3d] hover:bg-[#0a5f3d]/8"
           >
             <Plus className="w-4 h-4 mr-2" /> Add Event
+          </Button>
+        </SectionShell>
+      )}
+
+      {/* About Highlights */}
+      {tab === "about_highlights" && (
+        <SectionShell
+          title="About — Highlight Cards"
+          subtitle="The four value cards shown in the About section on the home page."
+          saving={saving}
+          onSave={() => save("about_highlights", content.about_highlights)}
+          onReset={() => reset("about_highlights")}
+        >
+          <div className="grid md:grid-cols-2 gap-4">
+            {(content.about_highlights || []).map((h, i, arr) => (
+              <ArrayCard
+                key={h._id || i}
+                index={i}
+                total={arr.length}
+                onRemove={() => setSection("about_highlights", (x) => x.filter((_, k) => k !== i))}
+                onMoveUp={() => setSection("about_highlights", (x) => move(x, i, i - 1))}
+                onMoveDown={() => setSection("about_highlights", (x) => move(x, i, i + 1))}
+              >
+                <Field label="Title">
+                  <Input
+                    value={h.title || ""}
+                    onChange={(e) => setSection("about_highlights", (x) => x.map((it, k) => (k === i ? { ...it, title: e.target.value } : it)))}
+                    className="h-10 rounded-xl"
+                  />
+                </Field>
+                <Field label="Description">
+                  <Textarea
+                    rows={3}
+                    value={h.desc || ""}
+                    onChange={(e) => setSection("about_highlights", (x) => x.map((it, k) => (k === i ? { ...it, desc: e.target.value } : it)))}
+                    className="rounded-xl"
+                  />
+                </Field>
+              </ArrayCard>
+            ))}
+          </div>
+          <Button
+            variant="outline"
+            onClick={() => setSection("about_highlights", (x) => [...(x || []), { _id: uid(), title: "New highlight", desc: "" }])}
+            className="mt-5 rounded-full h-11 border-dashed border-[#0a5f3d]/30 text-[#0a5f3d] hover:bg-[#0a5f3d]/8"
+          >
+            <Plus className="w-4 h-4 mr-2" /> Add Highlight
+          </Button>
+        </SectionShell>
+      )}
+
+      {/* Academic Programs */}
+      {tab === "programs" && (
+        <SectionShell
+          title="Academic Programs"
+          subtitle="Class-level programs shown as tabs on the home page (Pre-Primary, Primary, Middle & Senior…)."
+          saving={saving}
+          onSave={() => save("programs", content.programs)}
+          onReset={() => reset("programs")}
+        >
+          <div className="space-y-4">
+            {(content.programs || []).map((p, i, arr) => (
+              <ArrayCard
+                key={p._id || i}
+                index={i}
+                total={arr.length}
+                onRemove={() => setSection("programs", (x) => x.filter((_, k) => k !== i))}
+                onMoveUp={() => setSection("programs", (x) => move(x, i, i - 1))}
+                onMoveDown={() => setSection("programs", (x) => move(x, i, i + 1))}
+              >
+                <div className="grid md:grid-cols-3 gap-3">
+                  <Field label="Level Name">
+                    <Input
+                      value={p.level || ""}
+                      onChange={(e) => setSection("programs", (x) => x.map((it, k) => (k === i ? { ...it, level: e.target.value } : it)))}
+                      className="h-10 rounded-xl"
+                      placeholder="Primary"
+                    />
+                  </Field>
+                  <Field label="Grades">
+                    <Input
+                      value={p.grades || ""}
+                      onChange={(e) => setSection("programs", (x) => x.map((it, k) => (k === i ? { ...it, grades: e.target.value } : it)))}
+                      className="h-10 rounded-xl"
+                      placeholder="Class I – V"
+                    />
+                  </Field>
+                  <Field label="Age Range">
+                    <Input
+                      value={p.ageRange || ""}
+                      onChange={(e) => setSection("programs", (x) => x.map((it, k) => (k === i ? { ...it, ageRange: e.target.value } : it)))}
+                      className="h-10 rounded-xl"
+                      placeholder="6 – 10 years"
+                    />
+                  </Field>
+                </div>
+                <Field label="Description">
+                  <Textarea
+                    rows={2}
+                    value={p.desc || ""}
+                    onChange={(e) => setSection("programs", (x) => x.map((it, k) => (k === i ? { ...it, desc: e.target.value } : it)))}
+                    className="rounded-xl"
+                  />
+                </Field>
+                <Field label="Highlights (one per line)">
+                  <Textarea
+                    rows={3}
+                    value={(p.highlights || []).join("\n")}
+                    onChange={(e) => setSection("programs", (x) => x.map((it, k) => (k === i ? { ...it, highlights: e.target.value.split("\n").map((s) => s.trim()).filter(Boolean) } : it)))}
+                    className="rounded-xl"
+                    placeholder={"CBSE aligned curriculum\nReading & writing labs"}
+                  />
+                </Field>
+                <Field label="Photo">
+                  <ImagePicker
+                    value={p.image || ""}
+                    onChange={(v) => setSection("programs", (x) => x.map((it, k) => (k === i ? { ...it, image: v } : it)))}
+                    aspect="aspect-[4/5]"
+                  />
+                </Field>
+              </ArrayCard>
+            ))}
+          </div>
+          <Button
+            variant="outline"
+            onClick={() => setSection("programs", (x) => [...(x || []), { _id: uid(), level: "New Program", grades: "", ageRange: "", desc: "", highlights: [], image: "" }])}
+            className="mt-5 rounded-full h-11 border-dashed border-[#0a5f3d]/30 text-[#0a5f3d] hover:bg-[#0a5f3d]/8"
+          >
+            <Plus className="w-4 h-4 mr-2" /> Add Program
+          </Button>
+        </SectionShell>
+      )}
+
+      {/* Facilities */}
+      {tab === "facilities_list" && (
+        <SectionShell
+          title="Campus Facilities"
+          subtitle="The 9 facility cards on the home page. Each has an icon, name and short description."
+          saving={saving}
+          onSave={() => save("facilities_list", content.facilities_list)}
+          onReset={() => reset("facilities_list")}
+        >
+          <div className="grid md:grid-cols-2 gap-4">
+            {(content.facilities_list || []).map((f, i, arr) => (
+              <ArrayCard
+                key={f._id || i}
+                index={i}
+                total={arr.length}
+                onRemove={() => setSection("facilities_list", (x) => x.filter((_, k) => k !== i))}
+                onMoveUp={() => setSection("facilities_list", (x) => move(x, i, i - 1))}
+                onMoveDown={() => setSection("facilities_list", (x) => move(x, i, i + 1))}
+              >
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label="Name">
+                    <Input
+                      value={f.name || ""}
+                      onChange={(e) => setSection("facilities_list", (x) => x.map((it, k) => (k === i ? { ...it, name: e.target.value } : it)))}
+                      className="h-10 rounded-xl"
+                    />
+                  </Field>
+                  <Field label="Icon">
+                    <select
+                      value={f.icon || "BookOpen"}
+                      onChange={(e) => setSection("facilities_list", (x) => x.map((it, k) => (k === i ? { ...it, icon: e.target.value } : it)))}
+                      className="h-10 rounded-xl w-full border border-[#0a5f3d]/15 bg-white px-3 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0a5f3d]"
+                    >
+                      {FACILITY_ICONS.map((n) => (
+                        <option key={n} value={n}>{n}</option>
+                      ))}
+                    </select>
+                  </Field>
+                </div>
+                <Field label="Description">
+                  <Textarea
+                    rows={2}
+                    value={f.desc || ""}
+                    onChange={(e) => setSection("facilities_list", (x) => x.map((it, k) => (k === i ? { ...it, desc: e.target.value } : it)))}
+                    className="rounded-xl"
+                  />
+                </Field>
+              </ArrayCard>
+            ))}
+          </div>
+          <Button
+            variant="outline"
+            onClick={() => setSection("facilities_list", (x) => [...(x || []), { _id: uid(), name: "New Facility", icon: "BookOpen", desc: "" }])}
+            className="mt-5 rounded-full h-11 border-dashed border-[#0a5f3d]/30 text-[#0a5f3d] hover:bg-[#0a5f3d]/8"
+          >
+            <Plus className="w-4 h-4 mr-2" /> Add Facility
+          </Button>
+        </SectionShell>
+      )}
+
+      {/* Admission Steps */}
+      {tab === "admission_steps" && (
+        <SectionShell
+          title="Admission Steps"
+          subtitle="Four cards guiding parents through your admission process."
+          saving={saving}
+          onSave={() => save("admission_steps", content.admission_steps)}
+          onReset={() => reset("admission_steps")}
+        >
+          <div className="grid md:grid-cols-2 gap-4">
+            {(content.admission_steps || []).map((s, i, arr) => (
+              <ArrayCard
+                key={s._id || i}
+                index={i}
+                total={arr.length}
+                onRemove={() => setSection("admission_steps", (x) => x.filter((_, k) => k !== i))}
+                onMoveUp={() => setSection("admission_steps", (x) => move(x, i, i - 1))}
+                onMoveDown={() => setSection("admission_steps", (x) => move(x, i, i + 1))}
+              >
+                <div className="grid grid-cols-3 gap-3">
+                  <Field label="Step No.">
+                    <Input
+                      type="number"
+                      value={s.step ?? i + 1}
+                      onChange={(e) => setSection("admission_steps", (x) => x.map((it, k) => (k === i ? { ...it, step: Number(e.target.value) } : it)))}
+                      className="h-10 rounded-xl"
+                    />
+                  </Field>
+                  <div className="col-span-2">
+                    <Field label="Title">
+                      <Input
+                        value={s.title || ""}
+                        onChange={(e) => setSection("admission_steps", (x) => x.map((it, k) => (k === i ? { ...it, title: e.target.value } : it)))}
+                        className="h-10 rounded-xl"
+                      />
+                    </Field>
+                  </div>
+                </div>
+                <Field label="Description">
+                  <Textarea
+                    rows={2}
+                    value={s.desc || ""}
+                    onChange={(e) => setSection("admission_steps", (x) => x.map((it, k) => (k === i ? { ...it, desc: e.target.value } : it)))}
+                    className="rounded-xl"
+                  />
+                </Field>
+              </ArrayCard>
+            ))}
+          </div>
+          <Button
+            variant="outline"
+            onClick={() => setSection("admission_steps", (x) => [...(x || []), { _id: uid(), step: (x?.length || 0) + 1, title: "New Step", desc: "" }])}
+            className="mt-5 rounded-full h-11 border-dashed border-[#0a5f3d]/30 text-[#0a5f3d] hover:bg-[#0a5f3d]/8"
+          >
+            <Plus className="w-4 h-4 mr-2" /> Add Step
           </Button>
         </SectionShell>
       )}

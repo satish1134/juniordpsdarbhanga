@@ -1,5 +1,6 @@
 import React from "react";
-import { facilities } from "../mock";
+import { facilities as fallbackFacilities } from "../mock";
+import { useContent } from "../lib/ContentContext";
 import {
   MonitorPlay, FlaskConical, Laptop, BookOpen, Trophy, Music, Bus, HeartPulse, Utensils,
 } from "lucide-react";
@@ -7,6 +8,8 @@ import {
 const iconMap = { MonitorPlay, FlaskConical, Laptop, BookOpen, Trophy, Music, Bus, HeartPulse, Utensils };
 
 const Facilities = () => {
+  const { content } = useContent();
+  const facilities = (content.facilities_list && content.facilities_list.length ? content.facilities_list : fallbackFacilities);
   return (
     <section id="facilities" className="relative py-24">
       <div className="max-w-7xl mx-auto px-6">
