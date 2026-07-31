@@ -34,7 +34,7 @@ const Hero = ({ onEnquiry }) => {
         <div className="lg:col-span-6 relative z-10">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#0a5f3d]/8 border border-[#0a5f3d]/15 text-[#0a5f3d] text-[12.5px] font-semibold tracking-wide">
             <Sparkles className="w-3.5 h-3.5" />
-            {schoolInfo.affiliation} • Est. {schoolInfo.established}
+            {schoolInfo.hero_eyebrow || `${schoolInfo.affiliation || ""} • Est. ${schoolInfo.established || ""}`.trim()}
           </div>
 
           <h1 className="font-display mt-6 text-[46px] sm:text-[58px] lg:text-[70px] leading-[1.02] font-bold text-[#0a3d29]">

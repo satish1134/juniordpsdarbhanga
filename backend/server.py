@@ -230,6 +230,7 @@ DEFAULT_CONTENT = {
         "fullName": "Junior Delhi Public School, Darbhanga",
         "established": 2015,
         "affiliation": "CBSE Affiliated",
+        "hero_eyebrow": "CBSE Affiliation \u2022 Est. 2015",
         "address": "Mufti Mohallah Rd, Mirzapur, Darbhanga, Bihar 846004",
         "phone": "+91 9470410815",
         "altPhone": "+91 9430008181",

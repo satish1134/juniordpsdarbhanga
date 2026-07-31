@@ -531,6 +531,7 @@ const ContentEditor = ({ onSaved }) => {
               ["tagline", "Tagline"],
               ["fullName", "Full Name"],
               ["affiliation", "Affiliation"],
+              ["hero_eyebrow", "Hero Pill (top of home page)"],
               ["phone", "Primary Phone"],
               ["altPhone", "Alt Phone"],
               ["email", "Email"],
