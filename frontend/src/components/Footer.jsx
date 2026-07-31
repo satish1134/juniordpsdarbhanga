@@ -2,11 +2,17 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { navLinks } from "../mock";
 import { useContent } from "../lib/ContentContext";
+import { LOGO_BOX_PX, LOGO_ICON_PX, NAME_SIZE_PX, TAGLINE_SIZE_PX, pick } from "../lib/displaySizes";
 import { Facebook, Instagram, Youtube, Linkedin, GraduationCap, MapPin, Phone, Mail, LockKeyhole } from "lucide-react";
 
 const Footer = () => {
   const { content } = useContent();
   const schoolInfo = content.school_info || {};
+  const display = content.display || {};
+  const logoBox = pick(LOGO_BOX_PX, display.logo_size);
+  const logoIcon = pick(LOGO_ICON_PX, display.logo_size);
+  const nameSize = pick(NAME_SIZE_PX, display.name_size);
+  const tagSize = pick(TAGLINE_SIZE_PX, display.name_size);
   return (
     <footer className="relative bg-[#0a3d29] text-[#fff9e6] pt-20 pb-8 overflow-hidden">
       <div className="blob w-[400px] h-[400px] bg-[#167a51] -top-40 -left-40 opacity-30" />
@@ -16,20 +22,32 @@ const Footer = () => {
           <div className="lg:col-span-4">
             <div className="flex items-center gap-3">
               {schoolInfo.logo ? (
-                <div className="w-14 h-14 rounded-xl bg-[#fff9e6] flex items-center justify-center overflow-hidden p-1">
+                <div
+                  className="rounded-xl bg-[#fff9e6] flex items-center justify-center overflow-hidden p-1"
+                  style={{ width: logoBox, height: logoBox }}
+                >
                   <img src={schoolInfo.logo} alt={schoolInfo.name || "School logo"} className="w-full h-full object-contain" />
                 </div>
               ) : (
-                <div className="w-14 h-14 rounded-xl bg-[#c99f3b] flex items-center justify-center">
-                  <GraduationCap className="w-7 h-7 text-[#0a3d29]" />
+                <div
+                  className="rounded-xl bg-[#c99f3b] flex items-center justify-center"
+                  style={{ width: logoBox, height: logoBox }}
+                >
+                  <GraduationCap style={{ width: logoIcon, height: logoIcon }} className="text-[#0a3d29]" />
                 </div>
               )}
               <div className="leading-tight">
-                <div className="font-display text-[22px] md:text-[24px] font-bold tracking-tight">
+                <div
+                  className="font-display font-bold tracking-tight"
+                  style={{ fontSize: nameSize, lineHeight: 1.05 }}
+                >
                   {schoolInfo.name || "Junior DPS Darbhanga"}
                 </div>
                 {schoolInfo.tagline && (
-                  <div className="text-[11px] tracking-[0.22em] uppercase text-[#c99f3b] font-semibold mt-0.5">
+                  <div
+                    className="tracking-[0.22em] uppercase text-[#c99f3b] font-semibold mt-0.5"
+                    style={{ fontSize: tagSize }}
+                  >
                     {schoolInfo.tagline}
                   </div>
                 )}

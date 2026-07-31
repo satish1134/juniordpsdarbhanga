@@ -1,10 +1,14 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Loader2, Save, RotateCcw, Plus, Trash2, GripVertical, Upload, X, Image as ImageIcon } from "lucide-react";
+import { Loader2, Save, RotateCcw, Plus, Trash2, GripVertical, Upload, X, Image as ImageIcon, Ruler } from "lucide-react";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import { Button } from "./ui/button";
 import { fetchContent, updateContent, resetContent } from "../lib/api";
 import { useToast } from "../hooks/use-toast";
+import {
+  LOGO_BOX_PX, NAME_SIZE_PX, HERO_MIN_VH, GALLERY_ROW_PX,
+  SIZE_OPTIONS_4, SIZE_OPTIONS_3, GALLERY_OPTIONS_3, pick,
+} from "../lib/displaySizes";
 
 // Reusable image picker: paste URL or upload file (compressed to <= ~500KB)
 const ImagePicker = ({ value, onChange, aspect = "aspect-video" }) => {
@@ -97,6 +101,42 @@ const Field = ({ label, children }) => (
   </div>
 );
 
+// Size chooser with 3 or 4 pill options and a live preview number
+const SizeChooser = ({ label, hint, value, onChange, options, previewMap, previewUnit = "px" }) => (
+  <div className="bg-[#f5f2ea] rounded-2xl border border-[#0a5f3d]/10 p-5">
+    <div className="flex items-start justify-between gap-4 mb-4">
+      <div>
+        <div className="font-display text-[17px] font-semibold text-[#0a3d29]">{label}</div>
+        {hint && <div className="text-[12px] text-[#1c2a24]/60 mt-1">{hint}</div>}
+      </div>
+      {previewMap && (
+        <div className="text-right shrink-0">
+          <div className="text-[10px] tracking-[0.2em] uppercase text-[#0a5f3d]/60 font-semibold">Preview</div>
+          <div className="font-display text-lg font-bold text-[#0a3d29] mt-0.5">
+            {previewMap[value] || previewMap.md}{previewUnit}
+          </div>
+        </div>
+      )}
+    </div>
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      {options.map((opt) => (
+        <button
+          key={opt.key}
+          type="button"
+          onClick={() => onChange(opt.key)}
+          className={`h-11 rounded-full text-[13px] font-semibold border transition-all ${
+            value === opt.key
+              ? "bg-[#0a3d29] text-[#fff9e6] border-[#0a3d29] shadow-md shadow-[#0a3d29]/25"
+              : "bg-white text-[#0a3d29] border-[#0a5f3d]/15 hover:border-[#0a5f3d]/40"
+          }`}
+        >
+          {opt.label}
+        </button>
+      ))}
+    </div>
+  </div>
+);
+
 const move = (arr, from, to) => {
   const copy = [...arr];
   const [item] = copy.splice(from, 1);
@@ -144,6 +184,7 @@ const ArrayCard = ({ index, total, onRemove, onMoveUp, onMoveDown, children }) =
 
 const SECTIONS = [
   { key: "school_info", label: "School Info" },
+  { key: "display", label: "Sizes & Display" },
   { key: "hero_slides", label: "Hero Slides" },
   { key: "principal", label: "Principal" },
   { key: "gallery", label: "Gallery" },
@@ -230,6 +271,99 @@ const ContentEditor = ({ onSaved }) => {
           </button>
         ))}
       </div>
+
+      {/* Display / Sizes */}
+      {tab === "display" && (
+        <SectionShell
+          title="Sizes & Display"
+          subtitle="Fine-tune how big the logo, school name and images appear on the public site."
+          saving={saving}
+          onSave={() => save("display", content.display || {})}
+          onReset={() => reset("display")}
+        >
+          <div className="flex items-start gap-3 mb-6 p-4 rounded-2xl bg-[#c99f3b]/10 border border-[#c99f3b]/30 text-[13px] text-[#8a6b1e]">
+            <Ruler className="w-4 h-4 mt-0.5 shrink-0" />
+            <div>
+              Pick a size for each element below and hit <strong>Save</strong>. Changes go live on the public site immediately.
+              Extra Large is best for schools with short names — long names auto-wrap gracefully.
+            </div>
+          </div>
+          <div className="grid md:grid-cols-2 gap-4">
+            <SizeChooser
+              label="School Logo Size"
+              hint="How large the logo tile appears in the header and footer."
+              value={(content.display && content.display.logo_size) || "md"}
+              onChange={(v) => setSection("display", (d) => ({ ...(d || {}), logo_size: v }))}
+              options={SIZE_OPTIONS_4}
+              previewMap={LOGO_BOX_PX}
+            />
+            <SizeChooser
+              label="School Name Font Size"
+              hint="Font size of the school name shown in the header, footer and admin pages."
+              value={(content.display && content.display.name_size) || "md"}
+              onChange={(v) => setSection("display", (d) => ({ ...(d || {}), name_size: v }))}
+              options={SIZE_OPTIONS_4}
+              previewMap={NAME_SIZE_PX}
+            />
+            <SizeChooser
+              label="Hero Section Height"
+              hint="How tall the hero (top) section is on the home page."
+              value={(content.display && content.display.hero_height) || "md"}
+              onChange={(v) => setSection("display", (d) => ({ ...(d || {}), hero_height: v }))}
+              options={SIZE_OPTIONS_3}
+              previewMap={HERO_MIN_VH}
+              previewUnit="vh"
+            />
+            <SizeChooser
+              label="Gallery Photo Size"
+              hint="Row height of the photo gallery grid on the home page."
+              value={(content.display && content.display.gallery_size) || "md"}
+              onChange={(v) => setSection("display", (d) => ({ ...(d || {}), gallery_size: v }))}
+              options={GALLERY_OPTIONS_3}
+              previewMap={GALLERY_ROW_PX}
+            />
+          </div>
+
+          {/* Live mini preview */}
+          <div className="mt-8 p-6 rounded-2xl border border-[#0a5f3d]/10 bg-white">
+            <div className="text-[11px] tracking-[0.25em] uppercase text-[#0a5f3d]/60 font-semibold mb-3">Live Preview — Header Brand</div>
+            <div className="flex items-center gap-3">
+              {content.school_info?.logo ? (
+                <div
+                  className="rounded-xl bg-white shadow border border-[#0a5f3d]/10 flex items-center justify-center overflow-hidden p-1"
+                  style={{ width: pick(LOGO_BOX_PX, content.display?.logo_size), height: pick(LOGO_BOX_PX, content.display?.logo_size) }}
+                >
+                  <img src={content.school_info.logo} alt="Logo" className="w-full h-full object-contain" />
+                </div>
+              ) : (
+                <div
+                  className="rounded-xl bg-[#0a5f3d] flex items-center justify-center text-[#fff9e6] font-display font-bold"
+                  style={{
+                    width: pick(LOGO_BOX_PX, content.display?.logo_size),
+                    height: pick(LOGO_BOX_PX, content.display?.logo_size),
+                    fontSize: pick(LOGO_BOX_PX, content.display?.logo_size) * 0.4,
+                  }}
+                >
+                  JD
+                </div>
+              )}
+              <div className="leading-tight">
+                <div
+                  className="font-display font-bold text-[#0a3d29] tracking-tight"
+                  style={{ fontSize: pick(NAME_SIZE_PX, content.display?.name_size), lineHeight: 1.05 }}
+                >
+                  {content.school_info?.name || "Junior DPS Darbhanga"}
+                </div>
+                {content.school_info?.tagline && (
+                  <div className="tracking-[0.22em] uppercase text-[#0a5f3d]/70 font-semibold mt-1 text-[12px]">
+                    {content.school_info.tagline}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </SectionShell>
+      )}
 
       {/* School Info */}
       {tab === "school_info" && (

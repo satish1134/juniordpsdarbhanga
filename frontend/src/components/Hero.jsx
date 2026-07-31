@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from "react";
 import { ArrowRight, Play, Sparkles, ChevronLeft, ChevronRight } from "lucide-react";
 import { useContent } from "../lib/ContentContext";
+import { HERO_MIN_VH, pick } from "../lib/displaySizes";
 import { Button } from "./ui/button";
 
 const Hero = ({ onEnquiry }) => {
   const { content } = useContent();
   const heroSlides = content.hero_slides || [];
   const schoolInfo = content.school_info || {};
+  const display = content.display || {};
+  const heroVh = pick(HERO_MIN_VH, display.hero_height);
   const [idx, setIdx] = useState(0);
 
   useEffect(() => {
@@ -18,7 +21,7 @@ const Hero = ({ onEnquiry }) => {
   const slide = heroSlides[idx] || { image: "", title: "", subtitle: "" };
 
   return (
-    <section id="home" className="relative min-h-[92vh] overflow-hidden bg-[#fbfaf6]">
+    <section id="home" className="relative overflow-hidden bg-[#fbfaf6]" style={{ minHeight: `${heroVh}vh` }}>
       {/* Decorative blobs */}
       <div className="blob bg-[#c99f3b] w-[420px] h-[420px] -top-24 -right-24" />
       <div className="blob bg-[#0a5f3d] w-[380px] h-[380px] -bottom-32 -left-24 opacity-30" />

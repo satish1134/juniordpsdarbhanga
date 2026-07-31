@@ -1,9 +1,14 @@
 import React, { useState, useMemo } from "react";
 import { useContent } from "../lib/ContentContext";
+import { GALLERY_ROW_PX, pick } from "../lib/displaySizes";
 import { Dialog, DialogContent } from "./ui/dialog";
-import { X } from "lucide-react";const Gallery = () => {
+import { X } from "lucide-react";
+
+const Gallery = () => {
   const { content } = useContent();
   const galleryImages = useMemo(() => content.gallery || [], [content.gallery]);
+  const display = content.display || {};
+  const rowHeight = pick(GALLERY_ROW_PX, display.gallery_size);
   const tags = useMemo(() => ["All", ...Array.from(new Set(galleryImages.map((g) => g.tag)))], [galleryImages]);
   const [filter, setFilter] = useState("All");
   const [open, setOpen] = useState(false);
@@ -41,7 +46,10 @@ import { X } from "lucide-react";const Gallery = () => {
           </div>
         </div>
 
-        <div className="mt-12 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 auto-rows-[220px]">
+        <div
+          className="mt-12 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"
+          style={{ gridAutoRows: `${rowHeight}px` }}
+        >
           {filtered.map((g, i) => {
             const spans = ["md:row-span-2", "", "", "md:col-span-2", "", "", "md:row-span-2", ""];
             return (

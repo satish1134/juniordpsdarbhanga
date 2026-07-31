@@ -284,6 +284,12 @@ DEFAULT_CONTENT = {
         {"date": "2026-02-15", "title": "Annual Function", "type": "Event", "desc": "Showcasing student talent across dance, drama and music."},
         {"date": "2026-03-01", "title": "Final Examinations Begin", "type": "Exam", "desc": "Board exams (X) and annual exams for other classes."},
     ],
+    "display": {
+        "logo_size": "md",       # sm | md | lg | xl
+        "name_size": "md",       # sm | md | lg | xl
+        "hero_height": "md",     # sm | md | lg
+        "gallery_size": "md",    # sm | md | lg
+    },
 }
 
 

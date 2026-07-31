@@ -3,11 +3,17 @@ import { Menu, X, Phone, Mail, MapPin, GraduationCap } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { navLinks } from "../mock";
 import { useContent } from "../lib/ContentContext";
+import { LOGO_BOX_PX, LOGO_ICON_PX, NAME_SIZE_PX, TAGLINE_SIZE_PX, pick } from "../lib/displaySizes";
 import { Button } from "./ui/button";
 
 const Navbar = ({ onEnquiry }) => {
   const { content } = useContent();
   const schoolInfo = content.school_info || {};
+  const display = content.display || {};
+  const logoBox = pick(LOGO_BOX_PX, display.logo_size);
+  const logoIcon = pick(LOGO_ICON_PX, display.logo_size);
+  const nameSize = pick(NAME_SIZE_PX, display.name_size);
+  const tagSize = pick(TAGLINE_SIZE_PX, display.name_size);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("");
@@ -82,22 +88,34 @@ const Navbar = ({ onEnquiry }) => {
           <Link to="/" className="flex items-center gap-3">
             <div className="relative shrink-0">
               {schoolInfo.logo ? (
-                <div className="w-14 h-14 rounded-xl bg-white shadow-lg shadow-[#0a5f3d]/15 border border-[#0a5f3d]/10 flex items-center justify-center overflow-hidden p-1">
+                <div
+                  className="rounded-xl bg-white shadow-lg shadow-[#0a5f3d]/15 border border-[#0a5f3d]/10 flex items-center justify-center overflow-hidden p-1"
+                  style={{ width: logoBox, height: logoBox }}
+                >
                   <img src={schoolInfo.logo} alt={schoolInfo.name || "School logo"} className="w-full h-full object-contain" />
                 </div>
               ) : (
-                <div className="w-14 h-14 rounded-xl bg-[#0a5f3d] flex items-center justify-center shadow-lg shadow-[#0a5f3d]/20">
-                  <GraduationCap className="w-7 h-7 text-[#fff9e6]" />
+                <div
+                  className="rounded-xl bg-[#0a5f3d] flex items-center justify-center shadow-lg shadow-[#0a5f3d]/20"
+                  style={{ width: logoBox, height: logoBox }}
+                >
+                  <GraduationCap style={{ width: logoIcon, height: logoIcon }} className="text-[#fff9e6]" />
                 </div>
               )}
               <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-[#c99f3b] border-2 border-[#fbfaf6]"></span>
             </div>
             <div className="leading-tight">
-              <div className="font-display text-[22px] md:text-[26px] font-bold text-[#0a3d29] tracking-tight">
+              <div
+                className="font-display font-bold text-[#0a3d29] tracking-tight"
+                style={{ fontSize: nameSize, lineHeight: 1.05 }}
+              >
                 {schoolInfo.name || "Junior DPS Darbhanga"}
               </div>
               {schoolInfo.tagline && (
-                <div className="text-[11px] md:text-[12px] tracking-[0.22em] uppercase text-[#0a5f3d]/70 font-semibold mt-0.5">
+                <div
+                  className="tracking-[0.22em] uppercase text-[#0a5f3d]/70 font-semibold mt-0.5"
+                  style={{ fontSize: tagSize }}
+                >
                   {schoolInfo.tagline}
                 </div>
               )}
