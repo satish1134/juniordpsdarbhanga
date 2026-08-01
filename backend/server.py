@@ -409,6 +409,19 @@ DEFAULT_CONTENT = {
         {"step": 3, "title": "Documentation", "desc": "Submit birth certificate, previous report card, address proof and passport photos."},
         {"step": 4, "title": "Fee Payment & Welcome", "desc": "Complete admission fee payment and receive your welcome kit — you're home!"},
     ],
+    "marquee": {
+        "items": [
+            "CBSE Affiliated",
+            "Nursery \u2013 Class X",
+            "Air-Conditioned Campus",
+            "24\u00d77 CCTV Surveillance",
+            "GPS-Tracked Transport",
+            "Career Counselling from Class V",
+            "STEM & Robotics Program",
+            "Music \u2022 Art \u2022 Sports",
+        ],
+    },
+
     "footer": {
         "description": "Nurturing curious minds and kind hearts since 2015. A modern, CBSE-affiliated day school for children from Nursery through Class X.",
         "socials": {

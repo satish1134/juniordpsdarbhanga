@@ -215,6 +215,7 @@ const SECTIONS = [
   { key: "display", label: "Sizes & Display" },
   { key: "hero_slides", label: "Hero Slides" },
   { key: "stats", label: "Statistics" },
+  { key: "marquee", label: "Scrolling Band" },
   { key: "about_highlights", label: "About" },
   { key: "principal", label: "Principal" },
   { key: "programs", label: "Academics" },
@@ -1041,6 +1042,44 @@ const ContentEditor = ({ onSaved }) => {
           >
             <Plus className="w-4 h-4 mr-2" /> Add Event
           </Button>
+        </SectionShell>
+      )}
+
+      {/* Marquee Band */}
+      {tab === "marquee" && (
+        <SectionShell
+          title="Scrolling Band (Marquee)"
+          subtitle="The dark green band right below the hero with continuously scrolling highlight text."
+          saving={saving}
+          onSave={() => save("marquee", content.marquee || {})}
+          onReset={() => reset("marquee")}
+        >
+          <div className="text-[13px] text-[#1c2a24]/70 mb-4 leading-relaxed">
+            Add one highlight per line — each item scrolls across the dark green band on the home page.
+            Tip: keep each item short (2–4 words) so the band stays elegant.
+          </div>
+          <Field label="Highlights (one per line)">
+            <Textarea
+              rows={10}
+              value={((content.marquee && content.marquee.items) || []).join("\n")}
+              onChange={(e) => setSection("marquee", (m) => ({ ...(m || {}), items: e.target.value.split("\n").map((s) => s.trim()).filter(Boolean) }))}
+              className="rounded-xl font-mono text-[14px]"
+              placeholder={"CBSE Affiliated\nNursery – Class X\nAir-Conditioned Campus\n24×7 CCTV Surveillance"}
+            />
+          </Field>
+          <div className="mt-6">
+            <div className="text-[11px] tracking-[0.25em] uppercase text-[#0a5f3d]/70 font-semibold mb-3">Live Preview</div>
+            <div className="bg-[#0a3d29] text-[#fff9e6] py-4 rounded-xl overflow-hidden">
+              <div className="flex flex-wrap items-center gap-x-10 gap-y-2 px-6">
+                {((content.marquee && content.marquee.items) || []).map((b, i) => (
+                  <span key={i} className="font-display text-lg italic flex items-center gap-4">
+                    {b}
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#c99f3b]" />
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
         </SectionShell>
       )}
 
