@@ -226,6 +226,7 @@ const SECTIONS = [
   { key: "fee_structure", label: "Fees" },
   { key: "calendar_events", label: "Calendar" },
   { key: "mobile_app", label: "Mobile App" },
+  { key: "careers", label: "Careers" },
   { key: "footer", label: "Footer & Socials" },
   { key: "privacy_policy", label: "Privacy Policy" },
   { key: "terms_of_use", label: "Terms of Use" },
@@ -564,6 +565,8 @@ const ContentEditor = ({ onSaved }) => {
               ["altPhone", "Alt Phone"],
               ["email", "Email"],
               ["timings", "School Timings"],
+              ["cbse_number", "CBSE Affiliation No."],
+              ["udise_number", "UDISE Number"],
             ].map(([k, l]) => (
               <Field key={k} label={l}>
                 <Input
@@ -1671,6 +1674,69 @@ const ContentEditor = ({ onSaved }) => {
           </div>
         </SectionShell>
       )}
+      {/* Careers */}
+      {tab === "careers" && (
+        <SectionShell
+          title="Careers Page"
+          subtitle="Editable /careers page — intro text plus job listings. Linked from the footer quick links."
+          saving={saving}
+          onSave={() => save("careers", content.careers || {})}
+          onReset={() => reset("careers")}
+        >
+          <div className="grid md:grid-cols-2 gap-3 mb-6">
+            <Field label="Eyebrow"><Input value={content.careers?.eyebrow || ""} onChange={(e) => setSection("careers", (x) => ({ ...(x || {}), eyebrow: e.target.value }))} className="h-10 rounded-xl" /></Field>
+            <Field label="Careers Email"><Input value={content.careers?.contact_email || ""} onChange={(e) => setSection("careers", (x) => ({ ...(x || {}), contact_email: e.target.value }))} className="h-10 rounded-xl" placeholder="careers@school.com" /></Field>
+            <Field label="Headline — main"><Input value={content.careers?.title_main || ""} onChange={(e) => setSection("careers", (x) => ({ ...(x || {}), title_main: e.target.value }))} className="h-10 rounded-xl" /></Field>
+            <Field label="Headline — accent (italic gold)"><Input value={content.careers?.title_accent || ""} onChange={(e) => setSection("careers", (x) => ({ ...(x || {}), title_accent: e.target.value }))} className="h-10 rounded-xl" /></Field>
+            <div className="md:col-span-2">
+              <Field label="Intro description"><Textarea rows={3} value={content.careers?.description || ""} onChange={(e) => setSection("careers", (x) => ({ ...(x || {}), description: e.target.value }))} className="rounded-xl" /></Field>
+            </div>
+          </div>
+
+          <div className="text-[11px] tracking-[0.25em] uppercase text-[#0a5f3d]/70 font-semibold mb-3">Job Openings</div>
+          <div className="space-y-3">
+            {(content.careers?.jobs || []).map((j, i, arr) => (
+              <ArrayCard
+                key={j._id || i}
+                index={i}
+                total={arr.length}
+                onRemove={() => setSection("careers", (x) => ({ ...(x || {}), jobs: (x?.jobs || []).filter((_, k) => k !== i) }))}
+                onMoveUp={() => setSection("careers", (x) => ({ ...(x || {}), jobs: move(x?.jobs || [], i, i - 1) }))}
+                onMoveDown={() => setSection("careers", (x) => ({ ...(x || {}), jobs: move(x?.jobs || [], i, i + 1) }))}
+              >
+                <div className="grid md:grid-cols-2 gap-3">
+                  <Field label="Job Title">
+                    <Input value={j.title || ""} onChange={(e) => setSection("careers", (x) => ({ ...(x || {}), jobs: (x?.jobs || []).map((it, k) => k === i ? { ...it, title: e.target.value } : it) }))} className="h-10 rounded-xl" />
+                  </Field>
+                  <Field label="Department">
+                    <Input value={j.department || ""} onChange={(e) => setSection("careers", (x) => ({ ...(x || {}), jobs: (x?.jobs || []).map((it, k) => k === i ? { ...it, department: e.target.value } : it) }))} className="h-10 rounded-xl" placeholder="Academics" />
+                  </Field>
+                  <Field label="Type">
+                    <Input value={j.type || ""} onChange={(e) => setSection("careers", (x) => ({ ...(x || {}), jobs: (x?.jobs || []).map((it, k) => k === i ? { ...it, type: e.target.value } : it) }))} className="h-10 rounded-xl" placeholder="Full-time" />
+                  </Field>
+                  <Field label="Location">
+                    <Input value={j.location || ""} onChange={(e) => setSection("careers", (x) => ({ ...(x || {}), jobs: (x?.jobs || []).map((it, k) => k === i ? { ...it, location: e.target.value } : it) }))} className="h-10 rounded-xl" placeholder="Darbhanga" />
+                  </Field>
+                </div>
+                <Field label="Description">
+                  <Textarea rows={3} value={j.description || ""} onChange={(e) => setSection("careers", (x) => ({ ...(x || {}), jobs: (x?.jobs || []).map((it, k) => k === i ? { ...it, description: e.target.value } : it) }))} className="rounded-xl" />
+                </Field>
+                <Field label="Apply URL (optional — leave blank to email CV)">
+                  <Input value={j.apply_url || ""} onChange={(e) => setSection("careers", (x) => ({ ...(x || {}), jobs: (x?.jobs || []).map((it, k) => k === i ? { ...it, apply_url: e.target.value } : it) }))} className="h-10 rounded-xl" placeholder="https://forms.gle/..." />
+                </Field>
+              </ArrayCard>
+            ))}
+          </div>
+          <Button
+            variant="outline"
+            onClick={() => setSection("careers", (x) => ({ ...(x || {}), jobs: [...((x?.jobs) || []), { _id: uid(), title: "New Position", department: "Academics", type: "Full-time", location: "Darbhanga", description: "", apply_url: "" }] }))}
+            className="mt-5 rounded-full h-11 border-dashed border-[#0a5f3d]/30 text-[#0a5f3d] hover:bg-[#0a5f3d]/8"
+          >
+            <Plus className="w-4 h-4 mr-2" /> Add Job Opening
+          </Button>
+        </SectionShell>
+      )}
+
       {/* Footer & Socials */}
       {tab === "footer" && (
         <SectionShell

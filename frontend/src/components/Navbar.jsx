@@ -153,7 +153,21 @@ const Navbar = ({ onEnquiry }) => {
             )}
           </nav>
 
-          <div className="hidden md:block">
+          <div className="hidden md:flex flex-col items-end gap-1.5">
+            {(schoolInfo.cbse_number || schoolInfo.udise_number) && (
+              <div className="flex flex-wrap justify-end gap-1.5">
+                {schoolInfo.cbse_number && (
+                  <span className="px-2.5 py-1 rounded-full bg-[#c99f3b]/15 border border-[#c99f3b]/30 text-[#8a6b1e] text-[10.5px] font-bold tracking-widest uppercase">
+                    CBSE No. {schoolInfo.cbse_number}
+                  </span>
+                )}
+                {schoolInfo.udise_number && (
+                  <span className="px-2.5 py-1 rounded-full bg-[#0a5f3d]/10 border border-[#0a5f3d]/25 text-[#0a5f3d] text-[10.5px] font-bold tracking-widest uppercase">
+                    UDISE {schoolInfo.udise_number}
+                  </span>
+                )}
+              </div>
+            )}
             <Button
               onClick={onEnquiry}
               className="bg-[#0a5f3d] hover:bg-[#084a30] text-[#fff9e6] rounded-full px-6 h-11 font-semibold shadow-lg shadow-[#0a5f3d]/20"

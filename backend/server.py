@@ -237,6 +237,8 @@ DEFAULT_CONTENT = {
         "fullName": "Junior Delhi Public School, Darbhanga",
         "established": 2015,
         "affiliation": "CBSE Affiliated",
+        "cbse_number": "",
+        "udise_number": "",
         "hero_eyebrow": "CBSE Affiliation \u2022 Est. 2015",
         "address": "Mufti Mohallah Rd, Mirzapur, Darbhanga, Bihar 846004",
         "phone": "+91 9470410815",
@@ -409,6 +411,19 @@ DEFAULT_CONTENT = {
         {"step": 3, "title": "Documentation", "desc": "Submit birth certificate, previous report card, address proof and passport photos."},
         {"step": 4, "title": "Fee Payment & Welcome", "desc": "Complete admission fee payment and receive your welcome kit — you're home!"},
     ],
+    "careers": {
+        "eyebrow": "Careers",
+        "title_main": "Grow with a school that",
+        "title_accent": "grows children.",
+        "description": "We are always looking for warm, curious educators and support staff who share our belief that every child deserves an inspiring school day. Explore current openings below, or send us your CV even if nothing matches — we keep every profile on file.",
+        "contact_email": "careers@juniordpsdarbhanga.com",
+        "jobs": [
+            {"title": "Primary Class Teacher", "department": "Academics", "type": "Full-time", "location": "Darbhanga", "description": "Teach a primary class (I – V) across core subjects following the CBSE curriculum. Bachelor of Education preferred, minimum 2 years of classroom experience.", "apply_url": ""},
+            {"title": "Mathematics Teacher (Middle & Senior)", "department": "Academics", "type": "Full-time", "location": "Darbhanga", "description": "Teach Mathematics for Classes VI – X. Strong subject knowledge, ability to make problem-solving fun, prior CBSE experience welcomed.", "apply_url": ""},
+            {"title": "Sports Coach", "department": "Co-curricular", "type": "Full-time", "location": "Darbhanga", "description": "Coach cricket, football and athletics across primary and senior sections. Certification in sports coaching preferred.", "apply_url": ""},
+        ],
+    },
+
     "marquee": {
         "items": [
             "CBSE Affiliated",
@@ -438,7 +453,7 @@ DEFAULT_CONTENT = {
             {"label": "Uniform Guidelines", "href": "#"},
             {"label": "Transport Routes", "href": "#"},
             {"label": "Parent Login", "href": "#"},
-            {"label": "Career with us", "href": "#"},
+            {"label": "Career with us", "href": "/careers"},
         ],
     },
 
