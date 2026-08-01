@@ -184,6 +184,32 @@ const ArrayCard = ({ index, total, onRemove, onMoveUp, onMoveDown, children }) =
   </div>
 );
 
+// Reusable intro editor for sections that share eyebrow / headline / accent / description
+const IntroEditor = ({ label, sectionKey, value, onChange, onSave, hasDescription = true }) => (
+  <div className="mb-6 bg-[#f5f2ea] rounded-2xl border border-[#0a5f3d]/10 p-5">
+    <div className="flex items-center justify-between mb-4">
+      <div>
+        <div className="font-display text-[17px] font-semibold text-[#0a3d29]">{label}</div>
+        <div className="text-[12px] text-[#1c2a24]/60 mt-1">Eyebrow, headline and description shown at the top of the section.</div>
+      </div>
+      <Button onClick={onSave} className="bg-[#0a5f3d] hover:bg-[#084a30] text-[#fff9e6] rounded-full h-9 px-4 text-[13px] font-semibold">
+        <Save className="w-3.5 h-3.5 mr-2" /> Save intro
+      </Button>
+    </div>
+    <div className="grid md:grid-cols-2 gap-3">
+      <Field label="Eyebrow"><Input value={value.eyebrow || ""} onChange={(e) => onChange({ ...value, eyebrow: e.target.value })} className="h-10 rounded-xl" /></Field>
+      <div className="hidden md:block" />
+      <Field label="Headline — main"><Input value={value.title_main || ""} onChange={(e) => onChange({ ...value, title_main: e.target.value })} className="h-10 rounded-xl" /></Field>
+      <Field label="Headline — accent (italic gold)"><Input value={value.title_accent || ""} onChange={(e) => onChange({ ...value, title_accent: e.target.value })} className="h-10 rounded-xl" /></Field>
+      {hasDescription && (
+        <div className="md:col-span-2">
+          <Field label="Description"><Textarea rows={3} value={value.description || ""} onChange={(e) => onChange({ ...value, description: e.target.value })} className="rounded-xl" /></Field>
+        </div>
+      )}
+    </div>
+  </div>
+);
+
 const SECTIONS = [
   { key: "school_info", label: "School Info" },
   { key: "display", label: "Sizes & Display" },
@@ -726,11 +752,23 @@ const ContentEditor = ({ onSaved }) => {
       {tab === "gallery" && (
         <SectionShell
           title="Photo Gallery"
-          subtitle="Photos shown in the 'Life at School' gallery on the home page."
+          subtitle="Section intro plus the photos shown in the 'Life at School' grid."
           saving={saving}
           onSave={() => save("gallery", content.gallery)}
           onReset={() => reset("gallery")}
         >
+          <IntroEditor
+            label="Section Intro"
+            sectionKey="gallery_intro"
+            value={content.gallery_intro || {}}
+            onChange={(v) => setSection("gallery_intro", () => v)}
+            onSave={() => save("gallery_intro", content.gallery_intro || {})}
+            hasDescription={false}
+          />
+          <div className="text-[12.5px] text-[#1c2a24]/60 mb-3">
+            Tip: The filter chips (All, Events, Academics, Library, Sports…) come from the <strong>Tag</strong> field of each photo below. Change or add a tag to instantly get a new filter chip on the site.
+          </div>
+          <div className="text-[11px] tracking-[0.25em] uppercase text-[#0a5f3d]/70 font-semibold mb-3">Photos</div>
           <div className="grid md:grid-cols-2 gap-4">
             {(content.gallery || []).map((g, i, arr) => (
               <ArrayCard
@@ -1221,11 +1259,19 @@ const ContentEditor = ({ onSaved }) => {
       {tab === "programs" && (
         <SectionShell
           title="Academic Programs"
-          subtitle="Class-level programs shown as tabs on the home page (Pre-Primary, Primary, Middle & Senior…)."
+          subtitle="Section intro plus class-level programs shown as tabs on the home page."
           saving={saving}
           onSave={() => save("programs", content.programs)}
           onReset={() => reset("programs")}
         >
+          <IntroEditor
+            label="Section Intro"
+            sectionKey="academics_intro"
+            value={content.academics_intro || {}}
+            onChange={(v) => setSection("academics_intro", () => v)}
+            onSave={() => save("academics_intro", content.academics_intro || {})}
+          />
+          <div className="text-[11px] tracking-[0.25em] uppercase text-[#0a5f3d]/70 font-semibold mb-3">Program Cards</div>
           <div className="space-y-4">
             {(content.programs || []).map((p, i, arr) => (
               <ArrayCard
@@ -1303,11 +1349,19 @@ const ContentEditor = ({ onSaved }) => {
       {tab === "facilities_list" && (
         <SectionShell
           title="Campus Facilities"
-          subtitle="The 9 facility cards on the home page. Each has an icon, name and short description."
+          subtitle="Section intro plus the facility cards on the home page."
           saving={saving}
           onSave={() => save("facilities_list", content.facilities_list)}
           onReset={() => reset("facilities_list")}
         >
+          <IntroEditor
+            label="Section Intro"
+            sectionKey="facilities_intro"
+            value={content.facilities_intro || {}}
+            onChange={(v) => setSection("facilities_intro", () => v)}
+            onSave={() => save("facilities_intro", content.facilities_intro || {})}
+          />
+          <div className="text-[11px] tracking-[0.25em] uppercase text-[#0a5f3d]/70 font-semibold mb-3">Facility Cards</div>
           <div className="grid md:grid-cols-2 gap-4">
             {(content.facilities_list || []).map((f, i, arr) => (
               <ArrayCard

@@ -10,18 +10,18 @@ const iconMap = { MonitorPlay, FlaskConical, Laptop, BookOpen, Trophy, Music, Bu
 const Facilities = () => {
   const { content } = useContent();
   const facilities = (content.facilities_list && content.facilities_list.length ? content.facilities_list : fallbackFacilities);
+  const intro = content.facilities_intro || {};
   return (
     <section id="facilities" className="relative py-24">
       <div className="max-w-7xl mx-auto px-6">
         <div className="text-center max-w-3xl mx-auto">
-          <div className="text-[12px] tracking-[0.3em] uppercase text-[#0a5f3d] font-semibold">Campus Facilities</div>
+          <div className="text-[12px] tracking-[0.3em] uppercase text-[#0a5f3d] font-semibold">{intro.eyebrow || "Campus Facilities"}</div>
           <h2 className="font-display mt-3 text-[38px] md:text-[52px] leading-[1.05] font-bold text-[#0a3d29]">
-            Thoughtfully designed spaces
-            <span className="italic text-[#c99f3b] font-medium"> that inspire.</span>
+            {intro.title_main || "Thoughtfully designed spaces"}
+            <span className="italic text-[#c99f3b] font-medium"> {intro.title_accent || "that inspire."}</span>
           </h2>
           <p className="mt-6 text-[16px] text-[#1c2a24]/70">
-            Every corner of our campus is built with the child in mind — bright, safe, engaging and
-            fully equipped for exploration.
+            {intro.description || "Every corner of our campus is built with the child in mind — bright, safe, engaging and fully equipped for exploration."}
           </p>
         </div>
 

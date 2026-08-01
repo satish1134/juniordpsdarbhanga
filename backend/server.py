@@ -256,6 +256,24 @@ DEFAULT_CONTENT = {
         "photo": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?crop=entropy&cs=srgb&fm=jpg&w=800&q=80",
         "message": "At Junior DPS Darbhanga, we believe every child carries a spark of brilliance waiting to be nurtured. Our promise to parents is simple \u2014 a safe, joyful and rigorous environment where children learn to think, care and contribute. As we step into a new academic year, we invite you to walk this beautiful journey of growth with us.",
     },
+    "gallery_intro": {
+        "eyebrow": "Life at School",
+        "title_main": "Moments that make",
+        "title_accent": "our story.",
+    },
+    "academics_intro": {
+        "eyebrow": "Academic Programs",
+        "title_main": "A learning path designed",
+        "title_accent": "for every age.",
+        "description": "From playful Nursery mornings to focused Board year preparation, our curriculum grows with your child — thoughtfully, joyfully and rigorously.",
+    },
+    "facilities_intro": {
+        "eyebrow": "Campus Facilities",
+        "title_main": "Thoughtfully designed spaces",
+        "title_accent": "that inspire.",
+        "description": "Every corner of our campus is built with the child in mind — bright, safe, engaging and fully equipped for exploration.",
+    },
+
     "gallery": [
         {"src": "https://images.unsplash.com/photo-1729284440498-19b2295ac7bb?crop=entropy&cs=srgb&fm=jpg&w=1000&q=85", "caption": "Morning Assembly", "tag": "Events"},
         {"src": "https://images.pexels.com/photos/18471527/pexels-photo-18471527.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940", "caption": "Young Scientists in Action", "tag": "Academics"},

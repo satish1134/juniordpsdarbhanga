@@ -10,6 +10,7 @@ const Gallery = () => {
   const display = content.display || {};
   const rowHeight = pick(GALLERY_ROW_PX, display.gallery_size);
   const tags = useMemo(() => ["All", ...Array.from(new Set(galleryImages.map((g) => g.tag)))], [galleryImages]);
+  const intro = content.gallery_intro || {};
   const [filter, setFilter] = useState("All");
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState(null);
@@ -23,10 +24,10 @@ const Gallery = () => {
       <div className="max-w-7xl mx-auto px-6">
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
           <div>
-            <div className="text-[12px] tracking-[0.3em] uppercase text-[#0a5f3d] font-semibold">Life at School</div>
+            <div className="text-[12px] tracking-[0.3em] uppercase text-[#0a5f3d] font-semibold">{intro.eyebrow || "Life at School"}</div>
             <h2 className="font-display mt-3 text-[38px] md:text-[52px] leading-[1.05] font-bold text-[#0a3d29]">
-              Moments that make
-              <span className="italic text-[#c99f3b] font-medium"> our story.</span>
+              {intro.title_main || "Moments that make"}
+              <span className="italic text-[#c99f3b] font-medium"> {intro.title_accent || "our story."}</span>
             </h2>
           </div>
           <div className="flex flex-wrap gap-2">

@@ -6,6 +6,7 @@ import { ArrowUpRight, Sparkles } from "lucide-react";
 const Academics = () => {
   const { content } = useContent();
   const programs = (content.programs && content.programs.length ? content.programs : fallbackPrograms);
+  const intro = content.academics_intro || {};
   const [active, setActive] = useState(0);
 
   return (
@@ -13,15 +14,14 @@ const Academics = () => {
       <div className="max-w-7xl mx-auto px-6">
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
           <div className="max-w-2xl">
-            <div className="text-[12px] tracking-[0.3em] uppercase text-[#0a5f3d] font-semibold">Academic Programs</div>
+            <div className="text-[12px] tracking-[0.3em] uppercase text-[#0a5f3d] font-semibold">{intro.eyebrow || "Academic Programs"}</div>
             <h2 className="font-display mt-3 text-[38px] md:text-[52px] leading-[1.05] font-bold text-[#0a3d29]">
-              A learning path designed
-              <span className="italic text-[#c99f3b] font-medium"> for every age.</span>
+              {intro.title_main || "A learning path designed"}
+              <span className="italic text-[#c99f3b] font-medium"> {intro.title_accent || "for every age."}</span>
             </h2>
           </div>
           <p className="text-[15px] text-[#1c2a24]/70 max-w-md">
-            From playful Nursery mornings to focused Board year preparation, our curriculum grows
-            with your child — thoughtfully, joyfully and rigorously.
+            {intro.description || "From playful Nursery mornings to focused Board year preparation, our curriculum grows with your child — thoughtfully, joyfully and rigorously."}
           </p>
         </div>
 
