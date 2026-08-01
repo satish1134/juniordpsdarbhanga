@@ -29,6 +29,7 @@ export const navLinks = [
   { label: "Gallery", href: "/#gallery", route: "/", hash: "#gallery" },
   { label: "Fees", href: "/fees", route: "/fees" },
   { label: "Calendar", href: "/calendar", route: "/calendar" },
+  { label: "Careers", href: "/careers", route: "/careers" },
   { label: "Contact", href: "/#contact", route: "/", hash: "#contact" },
 ];
 
