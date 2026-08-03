@@ -4,52 +4,41 @@
 Build a revised and advanced website for https://www.juniordpsdarbhanga.com. Pixel-perfect, modern, multi-page setup with a comprehensive Admin CMS.
 
 ## Architecture
-- **Frontend**: React (React Router DOM), TailwindCSS, shadcn/ui, `ContentContext` for global CMS state
-- **Backend**: FastAPI + MongoDB (Motor), HTTPOnly cookie auth, **Resend for transactional email**
-- **CMS**: `content` collection stores `{section, data}` docs, falls back to `DEFAULT_CONTENT` seed in `server.py`
+- **Frontend**: React + TailwindCSS + shadcn/ui + `ContentContext`. Runtime **ThemeVars** injector re-skins the site by overriding Tailwind arbitrary hex utilities.
+- **Backend**: FastAPI + MongoDB (Motor), HTTPOnly cookie auth, Resend for transactional email
+- **CMS**: `content` collection stores `{section, data}` docs, falls back to `DEFAULT_CONTENT` seed
 
 ## Completed
 - Multi-page site: Home, About, Academics, Facilities, Gallery, Admissions, Fees, Calendar, Careers, Transport, Privacy, Terms
-- Full Admin CMS (`ContentEditor.jsx`) editing every section
-- HTTPOnly cookie auth (`/api/auth/login`, `/logout`, `/me`)
-- Navbar shows Careers + Transport + UDISE badge (CBSE slot ready) — logo shifted left, single-line school name
-- **Feb 2026** Added editable sections: Mission/Vision/Purpose, Awards, Transport Policies page, Download Brochure
-- **Feb 2026 (this iteration)** Wired Resend email alerts for admission enquiries with full CMS editor
+- Full Admin CMS editing every section + logo + fonts + font sizes + display sizes
+- HTTPOnly cookie auth
+- Navbar shows Careers + Transport + UDISE badge, logo shifted left with single-line school name
+- **Feb 2026** Editable sections: Mission/Vision/Purpose, Awards, Transport Policies, Download Brochure
+- **Feb 2026** Admission enquiry email alerts via Resend with full editor
+- **Feb 2026 (this iteration)** Theme Colors editor — 6 presets + 8 custom color slots, live site-wide swap
 
-## Email Alerts Feature (Resend)
-- **When**: Every POST /api/enquiries fires a background email to configured recipients
-- **Config**: Admin → Site Content → **Email Alerts** tab
-  - Enable/disable toggle
-  - Comma-separated recipient list
-  - From address (must be a Resend-verified sender)
-  - Reply-to (blank = replies go back to the parent)
-  - Subject template with `{name}` and `{grade}` placeholders
-  - Intro line shown at top of email
-  - Optional parent thank-you email (disabled by default while Resend is in test mode)
-  - "Send test email" button for one-click verification
-- **Test endpoint**: `POST /api/enquiries/test-email` (admin only)
-- **Test mode caveat**: Resend restricts test-mode delivery to the account owner's email. Verify a domain at resend.com/domains + update "From address" to your school domain to send to any recipient.
-- **Env vars added**: `RESEND_API_KEY`, `SENDER_EMAIL` in `backend/.env`
-- **Package added**: `resend>=2.0.0`
+## Theme Colors Feature
+- Admin → Site Content → **Theme Colors** tab
+- 6 presets: Emerald & Gold (default), Royal Sapphire, Regal Maroon, Modern Teal, Midnight Purple, Ocean Navy, Forest & Terracotta
+- 8 custom color pickers: primary, primary_dark, primary_darker, accent, accent_dark, cream_light, cream_bg, cream_neutral
+- Live palette bar preview at the bottom of the tab
+- Implementation: `/app/frontend/src/components/ThemeVars.jsx` reads `content.theme`, injects a `<style>` with high-specificity Tailwind arbitrary utility overrides for all bg/text/border/ring/fill/stroke/from/via/to utilities, including hover variants and opacity variants /5–/95 via `color-mix()`
 
 ## Test Credentials
 See `/app/memory/test_credentials.md`
 
 ## Backlog (P1 → P2)
 - **P1** Populate CBSE Affiliation No. via Admin so the navbar badge renders
-- **P1** Verify school domain at resend.com/domains to allow sending to any recipient (currently test mode only)
-- **P2** Refactor monolithic `ContentEditor.jsx` (~2100 lines) into per-section sub-editors
-- **P2** Allow direct PDF upload for brochure (currently URL-based)
+- **P1** Verify school domain at resend.com/domains to allow sending to any recipient
+- **P2** Refactor monolithic `ContentEditor.jsx` (~2400 lines) into per-section sub-editors
+- **P2** Allow direct PDF upload for brochure
 
 ## Key Files
-- `/app/backend/server.py` — routes, `DEFAULT_CONTENT` seed, `_send_enquiry_notifications` helper
-- `/app/backend/.env` — Resend key
-- `/app/frontend/src/components/ContentEditor.jsx` — CMS panel + Email Alerts tab
-- `/app/frontend/src/lib/api.js` — `sendTestEnquiryEmail`
-- `/app/frontend/src/mock.js` — `navLinks`
+- `/app/backend/server.py` — routes, `DEFAULT_CONTENT` seed (includes `theme`)
+- `/app/frontend/src/components/ThemeVars.jsx` — theme override injector + `THEME_PRESETS` + `DEFAULT_THEME`
+- `/app/frontend/src/App.js` — mounts `<ThemeVars />`
+- `/app/frontend/src/components/ContentEditor.jsx` — CMS panel with Theme Colors tab
 
 ## Notes for Next Agent
-- Email flow uses `asyncio.create_task` (fire-and-forget) — parent form response is instant even if email is slow
-- Fetching settings from `db.content.find_one({"section": "email_settings"})` — NOT `{"type": "site_content"}`
-- Resend SDK is synchronous; always wrap with `asyncio.to_thread`
-- Default recipient seeded to `juniordpsdarbhanga@gmail.com` (the Resend account owner) so it works out of the box
+- Theme override CSS uses attribute selectors like `.bg-\[\#0a5f3d\]` with `!important`. Rules are generated at runtime for 10 source hex values × 10 utilities × 18 opacity variants × 2 states = large but well within browser capacity.
+- Adding a new preset: append to `THEME_PRESETS` in `ThemeVars.jsx`. Adding a new theme slot: extend `DEFAULT_THEME`, add to the `map` array in `buildOverrides`, add the source hex the app currently uses.

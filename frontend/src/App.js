@@ -15,6 +15,7 @@ import PolicyPage from "./pages/PolicyPage";
 import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
 import { ContentProvider } from "./lib/ContentContext";
+import ThemeVars from "./components/ThemeVars";
 import { ShieldCheck, FileText } from "lucide-react";
 
 const PublicLayout = () => {
@@ -85,6 +86,7 @@ function App() {
   return (
     <div className="App">
       <ContentProvider>
+        <ThemeVars />
         <BrowserRouter>
           <Routes>
             <Route element={<PublicLayout />}>

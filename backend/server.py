@@ -618,6 +618,18 @@ DEFAULT_CONTENT = {
         "secondary_note": "Prefer to speak to us? Call +91 9470410815 or drop by the school office \u2014 we love in-person visits.",
     },
 
+    "theme": {
+        "preset": "emerald_gold",
+        "primary": "#0a5f3d",
+        "primary_dark": "#0a3d29",
+        "primary_darker": "#084a30",
+        "accent": "#c99f3b",
+        "accent_dark": "#8a6b1e",
+        "cream_light": "#fff9e6",
+        "cream_bg": "#fbfaf6",
+        "cream_neutral": "#f5f2ea",
+    },
+
     "email_settings": {
         "enabled": True,
         "recipients": "juniordpsdarbhanga@gmail.com",

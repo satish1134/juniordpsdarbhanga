@@ -4,6 +4,7 @@ import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import { Button } from "./ui/button";
 import { fetchContent, updateContent, resetContent, sendTestEnquiryEmail } from "../lib/api";
+import { THEME_PRESETS, DEFAULT_THEME } from "./ThemeVars";
 import { useToast } from "../hooks/use-toast";
 import { logError } from "../lib/logger";
 import {
@@ -212,6 +213,7 @@ const IntroEditor = ({ label, sectionKey, value, onChange, onSave, hasDescriptio
 
 const SECTIONS = [
   { key: "school_info", label: "School Info" },
+  { key: "theme", label: "Theme Colors" },
   { key: "display", label: "Sizes & Display" },
   { key: "hero_slides", label: "Hero Slides" },
   { key: "stats", label: "Statistics" },
@@ -534,6 +536,85 @@ const ContentEditor = ({ onSaved }) => {
                 )}
               </div>
             </div>
+          </div>
+        </SectionShell>
+      )}
+
+      {/* Theme Colors */}
+      {tab === "theme" && (
+        <SectionShell
+          title="Theme Colors"
+          subtitle="Pick a preset palette or fine-tune each slot. Changes apply across the entire site instantly after Save."
+          saving={saving}
+          onSave={() => save("theme", content.theme || DEFAULT_THEME)}
+          onReset={() => reset("theme")}
+        >
+          <div className="text-[11px] tracking-[0.25em] uppercase text-[#0a5f3d]/70 font-semibold mb-3">Presets</div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-8">
+            {THEME_PRESETS.map((p) => {
+              const active = (content.theme?.preset || "emerald_gold") === p.key;
+              return (
+                <button
+                  key={p.key}
+                  type="button"
+                  data-testid={`theme-preset-${p.key}`}
+                  onClick={() => setSection("theme", () => ({ preset: p.key, ...p.colors }))}
+                  className={`text-left rounded-2xl border p-4 transition ${active ? "border-[#0a5f3d] ring-2 ring-[#0a5f3d]/25" : "border-[#0a5f3d]/15 hover:border-[#0a5f3d]/40"} bg-white`}
+                >
+                  <div className="flex items-center gap-2 mb-3">
+                    {["primary", "primary_dark", "accent", "accent_dark", "cream_light", "cream_bg"].map((k) => (
+                      <span key={k} className="w-6 h-6 rounded-full border border-black/10" style={{ background: p.colors[k] }} />
+                    ))}
+                  </div>
+                  <div className="font-semibold text-[13.5px] text-[#0a3d29]">{p.label}</div>
+                  {active && <div className="mt-1 text-[11px] tracking-widest uppercase text-[#c99f3b] font-bold">Active</div>}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="text-[11px] tracking-[0.25em] uppercase text-[#0a5f3d]/70 font-semibold mb-3">Custom colors</div>
+          <div className="grid md:grid-cols-2 gap-4">
+            {[
+              { key: "primary", label: "Primary (main green)" },
+              { key: "primary_dark", label: "Primary dark (hero / headings background)" },
+              { key: "primary_darker", label: "Primary darker (button hover)" },
+              { key: "accent", label: "Accent (gold highlight)" },
+              { key: "accent_dark", label: "Accent dark (dark accent text)" },
+              { key: "cream_light", label: "Cream light (text on dark bg)" },
+              { key: "cream_bg", label: "Page background" },
+              { key: "cream_neutral", label: "Secondary background" },
+            ].map((slot) => (
+              <Field key={slot.key} label={slot.label}>
+                <div className="flex items-center gap-3">
+                  <input
+                    type="color"
+                    value={content.theme?.[slot.key] || DEFAULT_THEME[slot.key]}
+                    onChange={(e) => setSection("theme", (x) => ({ ...(x || {}), [slot.key]: e.target.value, preset: "custom" }))}
+                    className="w-12 h-11 rounded-xl border border-[#0a5f3d]/20 cursor-pointer"
+                    data-testid={`theme-picker-${slot.key}`}
+                  />
+                  <Input
+                    value={content.theme?.[slot.key] || DEFAULT_THEME[slot.key]}
+                    onChange={(e) => setSection("theme", (x) => ({ ...(x || {}), [slot.key]: e.target.value, preset: "custom" }))}
+                    className="h-11 rounded-xl font-mono uppercase text-[13px]"
+                    placeholder="#0a5f3d"
+                  />
+                </div>
+              </Field>
+            ))}
+          </div>
+
+          <div className="mt-6 p-4 rounded-2xl bg-[#c99f3b]/10 border border-[#c99f3b]/30 text-[12.5px] text-[#8a6b1e] leading-relaxed">
+            <b>Live preview:</b> the palette bar below reflects the currently-picked colors. Click <b>Save</b> to publish them across every page. Use <b>Reset</b> to restore the original Emerald &amp; Gold palette.
+          </div>
+          <div className="mt-3 flex items-center gap-2 p-4 rounded-2xl bg-white border border-[#0a5f3d]/15">
+            {["primary", "primary_dark", "primary_darker", "accent", "accent_dark", "cream_light", "cream_bg", "cream_neutral"].map((k) => (
+              <div key={k} className="flex flex-col items-center gap-1 flex-1">
+                <span className="w-10 h-10 rounded-full border border-black/10 shadow-sm" style={{ background: content.theme?.[k] || DEFAULT_THEME[k] }} />
+                <span className="text-[10.5px] text-[#1c2a24]/60 font-mono uppercase">{content.theme?.[k] || DEFAULT_THEME[k]}</span>
+              </div>
+            ))}
           </div>
         </SectionShell>
       )}
