@@ -5,12 +5,14 @@ from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
+import asyncio
 from pathlib import Path
 from pydantic import BaseModel, Field, EmailStr
 from typing import List, Optional, Any, Union
 import uuid
 from datetime import datetime, timedelta, timezone
 import jwt
+import resend
 
 
 ROOT_DIR = Path(__file__).parent
@@ -27,6 +29,11 @@ ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")
 COOKIE_NAME = "jdps_admin"
 COOKIE_MAX_AGE = 7 * 24 * 60 * 60  # 7 days
+
+RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "")
+SENDER_EMAIL = os.environ.get("SENDER_EMAIL", "onboarding@resend.dev")
+if RESEND_API_KEY:
+    resend.api_key = RESEND_API_KEY
 
 app = FastAPI()
 api_router = APIRouter(prefix="/api")
@@ -150,12 +157,145 @@ async def admin_me(payload: dict = Depends(require_admin)):
 
 
 # ---- Enquiries ----
+
+def _build_enquiry_html(enquiry: "Enquiry", intro: str = "") -> str:
+    safe = lambda v: (v or "").replace("<", "&lt;").replace(">", "&gt;")
+    fields = [
+        ("Parent name", safe(enquiry.name)),
+        ("Email", safe(enquiry.email)),
+        ("Phone", safe(enquiry.phone)),
+        ("Grade of interest", safe(enquiry.grade)),
+        ("Received", enquiry.created_at.strftime("%d %b %Y, %I:%M %p UTC")),
+    ]
+    rows = "".join([
+        f"<tr><td style='padding:8px 14px;font:600 13px system-ui,sans-serif;color:#0a3d29;background:#f5f2ea;border-bottom:1px solid #e6e0cf;width:180px'>{k}</td>"
+        f"<td style='padding:8px 14px;font:400 14px system-ui,sans-serif;color:#1c2a24;border-bottom:1px solid #e6e0cf'>{v or '-'}</td></tr>"
+        for k, v in fields
+    ])
+    message_html = ""
+    if enquiry.message:
+        message_html = (
+            f"<div style='margin-top:22px'><div style='font:600 12px system-ui,sans-serif;color:#0a3d29;text-transform:uppercase;letter-spacing:0.18em;margin-bottom:8px'>Message</div>"
+            f"<div style='font:400 14px system-ui,sans-serif;color:#1c2a24;line-height:1.7;background:#fff9e6;padding:14px 16px;border-radius:12px;border:1px solid #ecd88b'>{safe(enquiry.message)}</div></div>"
+        )
+    intro_html = f"<p style='font:400 15px system-ui,sans-serif;color:#1c2a24;line-height:1.6;margin:0 0 20px 0'>{safe(intro)}</p>" if intro else ""
+    return f"""
+<!doctype html><html><body style='margin:0;background:#fbfaf6;padding:24px 0'>
+  <table role='presentation' width='100%' cellpadding='0' cellspacing='0'><tr><td align='center'>
+    <table role='presentation' width='620' cellpadding='0' cellspacing='0' style='background:#ffffff;border-radius:20px;overflow:hidden;box-shadow:0 12px 32px rgba(10,61,41,0.10)'>
+      <tr><td style='background:#0a3d29;padding:22px 28px;color:#fff9e6'>
+        <div style='font:700 11px system-ui,sans-serif;letter-spacing:0.28em;text-transform:uppercase;color:#c99f3b'>Junior DPS Darbhanga</div>
+        <div style='font:700 22px system-ui,sans-serif;margin-top:4px'>New Admission Enquiry</div>
+      </td></tr>
+      <tr><td style='padding:26px 28px'>
+        {intro_html}
+        <table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='border:1px solid #e6e0cf;border-radius:12px;overflow:hidden'>{rows}</table>
+        {message_html}
+        <div style='margin-top:26px;text-align:center'>
+          <a href='mailto:{safe(enquiry.email)}' style='display:inline-block;background:#0a5f3d;color:#fff9e6;padding:12px 22px;border-radius:999px;text-decoration:none;font:600 13px system-ui,sans-serif'>Reply to parent</a>
+        </div>
+      </td></tr>
+      <tr><td style='background:#f5f2ea;padding:16px 28px;font:400 12px system-ui,sans-serif;color:#7a6b3f;text-align:center'>Sent automatically by the school website when a parent submits the admission enquiry form.</td></tr>
+    </table>
+  </td></tr></table>
+</body></html>
+"""
+
+
+def _build_parent_ack_html(enquiry: "Enquiry", school_name: str) -> str:
+    safe = lambda v: (v or "").replace("<", "&lt;").replace(">", "&gt;")
+    return f"""
+<!doctype html><html><body style='margin:0;background:#fbfaf6;padding:24px 0'>
+  <table role='presentation' width='100%' cellpadding='0' cellspacing='0'><tr><td align='center'>
+    <table role='presentation' width='620' cellpadding='0' cellspacing='0' style='background:#ffffff;border-radius:20px;overflow:hidden;box-shadow:0 12px 32px rgba(10,61,41,0.10)'>
+      <tr><td style='background:#0a3d29;padding:22px 28px;color:#fff9e6'>
+        <div style='font:700 11px system-ui,sans-serif;letter-spacing:0.28em;text-transform:uppercase;color:#c99f3b'>{safe(school_name)}</div>
+        <div style='font:700 22px system-ui,sans-serif;margin-top:4px'>Thank you for reaching out!</div>
+      </td></tr>
+      <tr><td style='padding:26px 28px;font:400 15px system-ui,sans-serif;color:#1c2a24;line-height:1.7'>
+        <p style='margin:0 0 14px 0'>Dear {safe(enquiry.name) or 'Parent'},</p>
+        <p style='margin:0 0 14px 0'>We've received your admission enquiry for {safe(enquiry.grade) or 'your child'} and our admissions team will get in touch with you shortly. If it's urgent, please call us on the school number listed on our website.</p>
+        <p style='margin:0 0 14px 0'>Meanwhile, feel free to schedule a campus visit — we'd love to walk you and your child through our classrooms, playfields and labs.</p>
+        <p style='margin:22px 0 0 0'>Warm regards,<br/><b>Admissions Office</b><br/>{safe(school_name)}</p>
+      </td></tr>
+    </table>
+  </td></tr></table>
+</body></html>
+"""
+
+
+async def _send_enquiry_notifications(enquiry: "Enquiry") -> dict:
+    if not RESEND_API_KEY:
+        return {"skipped": "no_api_key"}
+    settings_doc = await db.content.find_one({"section": "email_settings"})
+    settings = (settings_doc or {}).get("data") or DEFAULT_CONTENT.get("email_settings", {})
+    school_doc = await db.content.find_one({"section": "school_info"})
+    school_info = (school_doc or {}).get("data") or DEFAULT_CONTENT.get("school_info", {})
+    if settings.get("enabled") is False:
+        return {"skipped": "disabled"}
+    recipients_raw = settings.get("recipients") or ""
+    recipients = [r.strip() for r in str(recipients_raw).replace(";", ",").split(",") if r.strip()]
+    if not recipients:
+        return {"skipped": "no_recipients"}
+    school_name = school_info.get("name") or "Junior DPS Darbhanga"
+    subject_tpl = settings.get("subject") or "New Admission Enquiry — {name}"
+    subject = subject_tpl.replace("{name}", enquiry.name or "Parent").replace("{grade}", enquiry.grade or "")
+    from_addr = settings.get("from_email") or SENDER_EMAIL or "onboarding@resend.dev"
+    reply_to = settings.get("reply_to") or enquiry.email
+    intro = settings.get("intro") or ""
+
+    result = {"sent_to_admin": False, "sent_to_parent": False, "errors": []}
+
+    # Admin notification
+    try:
+        params = {
+            "from": from_addr,
+            "to": recipients,
+            "subject": subject,
+            "html": _build_enquiry_html(enquiry, intro=intro),
+            "reply_to": [reply_to] if reply_to else None,
+        }
+        params = {k: v for k, v in params.items() if v is not None}
+        await asyncio.to_thread(resend.Emails.send, params)
+        result["sent_to_admin"] = True
+    except Exception as e:
+        logger.exception("Enquiry admin email failed")
+        result["errors"].append(f"admin: {e}")
+
+    # Parent acknowledgement (optional)
+    if settings.get("send_parent_ack") and enquiry.email:
+        try:
+            ack_params = {
+                "from": from_addr,
+                "to": [enquiry.email],
+                "subject": settings.get("parent_ack_subject") or f"Thank you for your enquiry — {school_name}",
+                "html": _build_parent_ack_html(enquiry, school_name),
+            }
+            await asyncio.to_thread(resend.Emails.send, ack_params)
+            result["sent_to_parent"] = True
+        except Exception as e:
+            logger.exception("Enquiry parent ack failed")
+            result["errors"].append(f"parent: {e}")
+    return result
+
+
 @api_router.post("/enquiries", response_model=Enquiry)
 async def create_enquiry(payload: EnquiryCreate):
     enquiry = Enquiry(**payload.dict())
     doc = enquiry.dict()
     await db.enquiries.insert_one(doc)
+    # Fire notifications in background — do not block user response.
+    asyncio.create_task(_send_enquiry_notifications(enquiry))
     return enquiry
+
+
+@api_router.post("/enquiries/test-email")
+async def test_enquiry_email(_: dict = Depends(require_admin)):
+    if not RESEND_API_KEY:
+        raise HTTPException(status_code=400, detail="RESEND_API_KEY is not configured on the server.")
+    sample = Enquiry(name="Test Parent", email="parent@example.com", phone="+91 90000 00000", grade="Grade 3", message="This is a sample message to verify email delivery.")
+    outcome = await _send_enquiry_notifications(sample)
+    return {"ok": True, "outcome": outcome}
 
 
 @api_router.get("/enquiries", response_model=List[Enquiry])
@@ -478,7 +618,19 @@ DEFAULT_CONTENT = {
         "secondary_note": "Prefer to speak to us? Call +91 9470410815 or drop by the school office \u2014 we love in-person visits.",
     },
 
+    "email_settings": {
+        "enabled": True,
+        "recipients": "juniordpsdarbhanga@gmail.com",
+        "from_email": "onboarding@resend.dev",
+        "reply_to": "",
+        "subject": "New Admission Enquiry \u2014 {name}",
+        "intro": "A parent has submitted a new admission enquiry from the school website. Details are below \u2014 please reach out within 24 hours.",
+        "send_parent_ack": False,
+        "parent_ack_subject": "Thank you for your enquiry \u2014 Junior DPS Darbhanga",
+    },
+
     "marquee": {
+        "enabled": True,
         "items": [
             "CBSE Affiliated",
             "Nursery \u2013 Class X",

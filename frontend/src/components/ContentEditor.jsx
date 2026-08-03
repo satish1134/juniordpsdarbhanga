@@ -3,7 +3,7 @@ import { Loader2, Save, RotateCcw, Plus, Trash2, GripVertical, Upload, X, Image 
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import { Button } from "./ui/button";
-import { fetchContent, updateContent, resetContent } from "../lib/api";
+import { fetchContent, updateContent, resetContent, sendTestEnquiryEmail } from "../lib/api";
 import { useToast } from "../hooks/use-toast";
 import { logError } from "../lib/logger";
 import {
@@ -231,6 +231,7 @@ const SECTIONS = [
   { key: "awards", label: "Awards" },
   { key: "transport_policies", label: "Transport" },
   { key: "brochure", label: "Brochure" },
+  { key: "email_settings", label: "Email Alerts" },
   { key: "footer", label: "Footer & Socials" },
   { key: "privacy_policy", label: "Privacy Policy" },
   { key: "terms_of_use", label: "Terms of Use" },
@@ -1995,6 +1996,132 @@ const ContentEditor = ({ onSaved }) => {
               </div>
             </div>
             <Field label="File size caption (optional)"><Input value={content.brochure?.brochure_size || ""} onChange={(e) => setSection("brochure", (x) => ({ ...(x || {}), brochure_size: e.target.value }))} className="h-10 rounded-xl" placeholder="PDF • 3.4 MB" /></Field>
+          </div>
+        </SectionShell>
+      )}
+
+      {/* Email Alerts */}
+      {tab === "email_settings" && (
+        <SectionShell
+          title="Admission Enquiry Email Alerts"
+          subtitle="When a parent submits the admission enquiry form, an email is sent to the addresses below via Resend."
+          saving={saving}
+          onSave={() => save("email_settings", content.email_settings || {})}
+          onReset={() => reset("email_settings")}
+        >
+          <div className="mb-5 flex items-center gap-3 p-4 rounded-2xl bg-[#c99f3b]/10 border border-[#c99f3b]/30 text-[13px] text-[#8a6b1e]">
+            <input
+              type="checkbox"
+              checked={content.email_settings?.enabled !== false}
+              onChange={(e) => setSection("email_settings", (x) => ({ ...(x || {}), enabled: e.target.checked }))}
+              className="w-4 h-4"
+              data-testid="email-enabled-toggle"
+            />
+            <span>Send an email alert to the admin every time a parent submits the form</span>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-3 mb-6">
+            <div className="md:col-span-2">
+              <Field label="Recipient email(s) — comma separated">
+                <Input
+                  value={content.email_settings?.recipients || ""}
+                  onChange={(e) => setSection("email_settings", (x) => ({ ...(x || {}), recipients: e.target.value }))}
+                  className="h-10 rounded-xl"
+                  placeholder="admissions@school.com, principal@school.com"
+                  data-testid="email-recipients-input"
+                />
+              </Field>
+            </div>
+            <Field label="From address (must be a Resend-verified sender)">
+              <Input
+                value={content.email_settings?.from_email || ""}
+                onChange={(e) => setSection("email_settings", (x) => ({ ...(x || {}), from_email: e.target.value }))}
+                className="h-10 rounded-xl"
+                placeholder="onboarding@resend.dev"
+              />
+            </Field>
+            <Field label="Reply-to (leave blank to use parent's email)">
+              <Input
+                value={content.email_settings?.reply_to || ""}
+                onChange={(e) => setSection("email_settings", (x) => ({ ...(x || {}), reply_to: e.target.value }))}
+                className="h-10 rounded-xl"
+                placeholder="Leave blank to reply directly to the parent"
+              />
+            </Field>
+            <div className="md:col-span-2">
+              <Field label="Subject line (supports {name} and {grade} placeholders)">
+                <Input
+                  value={content.email_settings?.subject || ""}
+                  onChange={(e) => setSection("email_settings", (x) => ({ ...(x || {}), subject: e.target.value }))}
+                  className="h-10 rounded-xl"
+                  placeholder="New Admission Enquiry — {name}"
+                />
+              </Field>
+            </div>
+            <div className="md:col-span-2">
+              <Field label="Intro line (shown at the top of the email)">
+                <Textarea
+                  rows={3}
+                  value={content.email_settings?.intro || ""}
+                  onChange={(e) => setSection("email_settings", (x) => ({ ...(x || {}), intro: e.target.value }))}
+                  className="rounded-xl"
+                />
+              </Field>
+            </div>
+          </div>
+
+          <div className="mt-2 p-5 rounded-2xl bg-white border border-[#0a5f3d]/10">
+            <div className="flex items-start gap-3">
+              <input
+                type="checkbox"
+                checked={!!content.email_settings?.send_parent_ack}
+                onChange={(e) => setSection("email_settings", (x) => ({ ...(x || {}), send_parent_ack: e.target.checked }))}
+                className="w-4 h-4 mt-1"
+                data-testid="parent-ack-toggle"
+              />
+              <div className="flex-1">
+                <div className="font-semibold text-[#0a3d29] text-[14px]">Also send a thank-you email to the parent</div>
+                <div className="text-[12.5px] text-[#1c2a24]/60 mt-1">A short branded acknowledgement is sent to the parent's email confirming that we received their enquiry.</div>
+                {content.email_settings?.send_parent_ack && (
+                  <div className="mt-3">
+                    <Field label="Thank-you subject">
+                      <Input
+                        value={content.email_settings?.parent_ack_subject || ""}
+                        onChange={(e) => setSection("email_settings", (x) => ({ ...(x || {}), parent_ack_subject: e.target.value }))}
+                        className="h-10 rounded-xl"
+                        placeholder="Thank you for your enquiry — Junior DPS Darbhanga"
+                      />
+                    </Field>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-6 p-5 rounded-2xl bg-[#0a3d29] text-[#fff9e6] flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+              <div className="font-semibold text-[15px]">Send a test email</div>
+              <div className="text-[12.5px] text-[#fff9e6]/70 mt-1">Save your settings first, then click below. A sample enquiry email is sent to your recipient list.</div>
+            </div>
+            <Button
+              onClick={async () => {
+                try {
+                  const r = await sendTestEnquiryEmail();
+                  const oc = r.data?.outcome || {};
+                  toast({ title: "Test email dispatched", description: `Admin: ${oc.sent_to_admin ? "sent" : "not sent"} | Parent: ${oc.sent_to_parent ? "sent" : "skipped"}` });
+                } catch (err) {
+                  toast({ title: "Test failed", description: err?.response?.data?.detail || "Check backend logs.", variant: "destructive" });
+                }
+              }}
+              className="rounded-full bg-[#c99f3b] hover:bg-[#b48c2b] text-[#0a3d29] font-semibold px-6 h-11"
+              data-testid="send-test-email-btn"
+            >
+              Send test email
+            </Button>
+          </div>
+
+          <div className="mt-4 text-[12.5px] text-[#1c2a24]/60 leading-relaxed">
+            <b>Note:</b> While Resend is in test mode (before you verify your own domain at resend.com), emails can only be delivered to the email address that owns the Resend account. To send to any recipient, verify your school's domain in Resend → Domains and then update the "From address" above to <code>admissions@yourschool.com</code>.
           </div>
         </SectionShell>
       )}

@@ -26,3 +26,4 @@ export const updateNews = (id, payload) => api.put(`/news/${id}`, payload);
 export const deleteNews = (id) => api.delete(`/news/${id}`);
 export const updateContent = (section, data) => api.put(`/content/${section}`, { data });
 export const resetContent = (section) => api.post(`/content/${section}/reset`);
+export const sendTestEnquiryEmail = () => api.post("/enquiries/test-email");
