@@ -88,8 +88,8 @@ const Navbar = ({ onEnquiry }) => {
             : "bg-[#fbfaf6]/60 backdrop-blur"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-3">
+        <div className="max-w-7xl mx-auto pl-3 pr-6 py-4 flex items-center justify-between gap-4">
+          <Link to="/" className="flex items-center gap-3 shrink-0">
             <div className="relative shrink-0">
               {schoolInfo.logo ? (
                 <div
@@ -108,16 +108,16 @@ const Navbar = ({ onEnquiry }) => {
               )}
               <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-[#c99f3b] border-2 border-[#fbfaf6]"></span>
             </div>
-            <div className="leading-tight">
+            <div className="leading-tight whitespace-nowrap">
               <div
-                className="font-bold tracking-tight"
+                className="font-bold tracking-tight whitespace-nowrap"
                 style={{ fontSize: nameSize, lineHeight: 1.05, color: nameColor, fontFamily: nameFont }}
               >
                 {schoolInfo.name || "Junior DPS Darbhanga"}
               </div>
               {schoolInfo.tagline && (
                 <div
-                  className="tracking-[0.22em] text-[#0a5f3d]/70 font-semibold mt-0.5"
+                  className="tracking-[0.22em] text-[#0a5f3d]/70 font-semibold mt-0.5 whitespace-nowrap"
                   style={{ fontSize: tagSize, textTransform: tagCase }}
                 >
                   {schoolInfo.tagline}
@@ -126,7 +126,7 @@ const Navbar = ({ onEnquiry }) => {
             </div>
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-7">
+          <nav className="hidden lg:flex items-center gap-5">
             {navLinks.map((l) =>
               l.hash ? (
                 <a
