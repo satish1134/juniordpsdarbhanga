@@ -424,6 +424,60 @@ DEFAULT_CONTENT = {
         ],
     },
 
+    "mission_vision_purpose": {
+        "enabled": True,
+        "eyebrow": "Who we are",
+        "title_main": "Mission, vision and",
+        "title_accent": "our purpose.",
+        "description": "The compass that guides every decision we make \u2014 from classroom design to the way we welcome each child at the gate.",
+        "cards": [
+            {"kind": "mission", "title": "Our Mission", "body": "To nurture confident, compassionate learners who think for themselves, care for others and act with integrity \u2014 through a curriculum that balances rigour with joy."},
+            {"kind": "vision", "title": "Our Vision", "body": "To be the most trusted CBSE school in Mithila, known for shaping children who are academically excellent, culturally rooted and globally aware."},
+            {"kind": "purpose", "title": "Our Purpose", "body": "Every child deserves a school day that feels like a warm, curious adventure. Our purpose is to protect that promise \u2014 every classroom, every teacher, every day."},
+        ],
+    },
+    "awards": {
+        "enabled": True,
+        "eyebrow": "Awards & Achievements",
+        "title_main": "Honours we wear",
+        "title_accent": "with pride.",
+        "description": "A few recognitions our students, teachers and school have earned along the way. We celebrate every one \u2014 big or small.",
+        "items": [
+            {"title": "Best CBSE School \u2014 Darbhanga", "year": "2024", "awarded_by": "Bihar Education Excellence Awards", "description": "Recognised for consistent academic results and holistic student development.", "image": "https://images.unsplash.com/photo-1518063319789-7217e6706b04?crop=entropy&cs=srgb&fm=jpg&w=1000&q=80"},
+            {"title": "Regional Science Fair \u2014 Gold", "year": "2024", "awarded_by": "CBSE Patna Region", "description": "Class IX students bagged gold for a working model on solar-powered rural irrigation.", "image": "https://images.pexels.com/photos/18471527/pexels-photo-18471527.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
+            {"title": "Green School Certification", "year": "2023", "awarded_by": "Centre for Science and Environment", "description": "Awarded for water-conservation, waste-segregation and campus greening practices.", "image": "https://images.unsplash.com/photo-1509062522246-3755977927d7?crop=entropy&cs=srgb&fm=jpg&w=1000&q=80"},
+            {"title": "Inter-school Cricket Champions", "year": "2023", "awarded_by": "Darbhanga Zonal Cricket Meet", "description": "Under-14 boys team lifted the winners' trophy for the second year running.", "image": "https://images.unsplash.com/photo-1595210382266-2d0077c1f541?crop=entropy&cs=srgb&fm=jpg&w=1000&q=80"},
+        ],
+    },
+    "transport_policies": {
+        "eyebrow": "Transport",
+        "title_main": "Safe, punctual and",
+        "title_accent": "parent-friendly transport.",
+        "description": "GPS-tracked buses, trained attendants and a clear rulebook so every parent has real peace of mind. Please read the policies below carefully before opting for school transport.",
+        "policies": [
+            {"icon": "MapPin", "title": "GPS-Tracked Routes", "body": "Every bus is fitted with real-time GPS. Parents can request live tracking access via the school office once transport is opted in."},
+            {"icon": "ShieldCheck", "title": "Trained Attendants", "body": "A female attendant travels on every bus. Attendants are background-verified and trained in first-aid and child-safety protocols."},
+            {"icon": "Clock", "title": "Punctuality", "body": "Buses depart from stops within a \u00b12 minute window. Parents are requested to have children ready 5 minutes before pickup; buses cannot wait beyond a minute for safety and fairness."},
+            {"icon": "Phone", "title": "Communication", "body": "Route WhatsApp groups are set up for parents. Delays due to weather, traffic or emergencies are informed immediately by the transport in-charge."},
+            {"icon": "AlertTriangle", "title": "Discipline & Behaviour", "body": "Students must remain seated at all times, use seat belts where provided, and behave respectfully with attendants. Repeated violations may lead to withdrawal of transport privileges."},
+            {"icon": "Wallet", "title": "Fee & Zone Policy", "body": "Transport fee is billed monthly based on your pickup zone. Route allocation is done once a term; mid-term route changes are considered only in exceptional cases."},
+            {"icon": "Ban", "title": "What's Not Allowed", "body": "Sharp objects, valuables and any form of consumable outside the school lunchbox policy are strictly not allowed on the buses."},
+            {"icon": "CalendarX", "title": "Absence Notification", "body": "If your child will not use the bus on any day, please inform the class teacher and the bus attendant by 7:00 AM to keep the route on time."},
+        ],
+        "contact_note": "For zone-wise transport charges, the current route map or any transport query, please write to transport@juniordpsdarbhanga.com or call the school office during working hours.",
+    },
+    "brochure": {
+        "enabled": True,
+        "eyebrow": "Prospectus",
+        "title_main": "Download the school",
+        "title_accent": "brochure.",
+        "description": "A quick 12-page PDF with our programs, fees, campus tour and admission calendar for the coming session \u2014 everything a parent needs to know at a glance.",
+        "brochure_url": "",
+        "brochure_size": "PDF \u2022 3.4 MB",
+        "button_label": "Download Brochure",
+        "secondary_note": "Prefer to speak to us? Call +91 9470410815 or drop by the school office \u2014 we love in-person visits.",
+    },
+
     "marquee": {
         "items": [
             "CBSE Affiliated",
@@ -450,8 +504,8 @@ DEFAULT_CONTENT = {
         "quick_links": [
             {"label": "Fee Structure", "href": "/fees"},
             {"label": "School Calendar", "href": "/calendar"},
+            {"label": "Transport Policies", "href": "/transport"},
             {"label": "Uniform Guidelines", "href": "#"},
-            {"label": "Transport Routes", "href": "#"},
             {"label": "Parent Login", "href": "#"},
             {"label": "Career with us", "href": "/careers"},
         ],

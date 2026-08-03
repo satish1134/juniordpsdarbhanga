@@ -10,6 +10,7 @@ import HomePage from "./pages/HomePage";
 import FeesPage from "./pages/FeesPage";
 import CalendarPage from "./pages/CalendarPage";
 import CareersPage from "./pages/CareersPage";
+import TransportPage from "./pages/TransportPage";
 import PolicyPage from "./pages/PolicyPage";
 import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
@@ -91,6 +92,7 @@ function App() {
               <Route path="/fees" element={<FeesPage />} />
               <Route path="/calendar" element={<CalendarPage />} />
               <Route path="/careers" element={<CareersPage />} />
+              <Route path="/transport" element={<TransportPage />} />
               <Route path="/privacy" element={<PolicyPage sectionKey="privacy_policy" fallbackTitle="Privacy Policy" Icon={ShieldCheck} />} />
               <Route path="/terms" element={<PolicyPage sectionKey="terms_of_use" fallbackTitle="Terms of Use" Icon={FileText} />} />
             </Route>

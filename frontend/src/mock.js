@@ -30,6 +30,7 @@ export const navLinks = [
   { label: "Fees", href: "/fees", route: "/fees" },
   { label: "Calendar", href: "/calendar", route: "/calendar" },
   { label: "Careers", href: "/careers", route: "/careers" },
+  { label: "Transport", href: "/transport", route: "/transport" },
   { label: "Contact", href: "/#contact", route: "/", hash: "#contact" },
 ];
 

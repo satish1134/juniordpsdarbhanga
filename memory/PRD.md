@@ -1,38 +1,50 @@
 # Junior DPS Darbhanga — Product Requirements
 
 ## Original Problem Statement
-Build a revised and advanced website for https://www.juniordpsdarbhanga.com. Create a pixel-perfect, modern clone with a multi-page setup and comprehensive Admin CMS so staff can manage all site content.
+Build a revised and advanced website for https://www.juniordpsdarbhanga.com. Pixel-perfect, modern, multi-page setup with a comprehensive Admin CMS.
 
 ## Architecture
-- **Frontend**: React (React Router DOM), TailwindCSS, shadcn/ui, ContentContext for global CMS state
+- **Frontend**: React (React Router DOM), TailwindCSS, shadcn/ui, `ContentContext` for global CMS state
 - **Backend**: FastAPI + MongoDB (Motor), HTTPOnly cookie auth
-- **CMS**: Single `content` collection stores `site_content` doc consumed by every page via `ContentContext`
+- **CMS**: `content` collection stores per-section docs; falls back to `DEFAULT_CONTENT` seed in `server.py`
 
 ## Completed
-- Multi-page site: Home, About, Academics, Facilities, Gallery, Admissions, Fees, Calendar, Careers, Privacy, Terms
-- Full Admin CMS (`ContentEditor.jsx`) editing all sections, colors, sizes, logo
+- Multi-page site: Home, About, Academics, Facilities, Gallery, Admissions, Fees, Calendar, Careers, **Transport**, Privacy, Terms
+- Full Admin CMS (`ContentEditor.jsx`) editing every section
 - HTTPOnly cookie auth (`/api/auth/login`, `/logout`, `/me`)
-- Navbar badges: UDISE (visible), CBSE No. (slot ready, awaits value)
-- Careers page linked in **Navbar and Footer** (Feb 2026)
+- Navbar shows Careers + Transport + UDISE badge (CBSE slot ready)
+- **Feb 2026**: Added editable sections — Mission/Vision/Purpose, Awards, Transport Policies (page), Download Brochure
 
 ## Test Credentials
-Admin: `admin` / `admin123` — see `/app/memory/test_credentials.md`
+See `/app/memory/test_credentials.md` — admin / admin123
+
+## Home Page Section Order
+Hero → Marquee → About → **Mission/Vision/Purpose** → Academics → Facilities → Gallery → **Awards** → News+Testimonials → Mobile App → **Brochure** → Admissions → Contact
+
+## New CMS Sections (this iteration)
+| Section key | Where it renders | Editable via |
+|---|---|---|
+| `mission_vision_purpose` | Home (below About) | Admin CMS → "Mission / Vision / Purpose" tab |
+| `awards` | Home (below Gallery) | Admin CMS → "Awards" tab |
+| `transport_policies` | `/transport` page (linked from navbar + footer) | Admin CMS → "Transport" tab |
+| `brochure` | Home (below Mobile App) | Admin CMS → "Brochure" tab |
+
+Each section has enable/disable toggle (where applicable) + intro fields + array of items with reorder/remove.
 
 ## Backlog (P1 → P2)
-- **P1** Email alerts on `/api/enquiries` (blocked on user's email-provider choice — Resend / SendGrid / SMTP)
-- **P1** Populate CBSE Affiliation No. in CMS so the navbar badge renders
-- **P2** Refactor monolithic `ContentEditor.jsx` (800+ lines) into per-section sub-editors
-- **P2** Refactor `AdminDashboard.jsx` (400+ lines)
+- **P1** Email alerts on `/api/enquiries` (blocked on user's email-provider choice)
+- **P1** Populate CBSE Affiliation No. via Admin so the navbar badge renders
+- **P2** Refactor monolithic `ContentEditor.jsx` (~2000 lines) into per-section sub-editors
+- **P2** Allow direct PDF upload for brochure (currently URL-based)
 
 ## Key Files
-- `/app/backend/server.py` — routes + CMS seed data
+- `/app/backend/server.py` — routes + `DEFAULT_CONTENT` seed
 - `/app/frontend/src/components/ContentEditor.jsx` — CMS panel
 - `/app/frontend/src/lib/ContentContext.jsx` — global content fetch
-- `/app/frontend/src/mock.js` — `navLinks` (single source for navbar + footer explore)
-- `/app/frontend/src/components/Navbar.jsx`, `Footer.jsx`
-- `/app/frontend/src/pages/CareersPage.jsx`
+- `/app/frontend/src/mock.js` — `navLinks` (single source for Navbar + Footer Explore)
+- New: `MissionVisionPurpose.jsx`, `AwardsSection.jsx`, `BrochureBand.jsx`, `pages/TransportPage.jsx`
 
 ## Notes for Next Agent
-- To add a new nav item: edit `navLinks` in `/app/frontend/src/mock.js` (used by both Navbar and Footer's Explore).
-- Any new section requires updates to: `ContentContext.jsx`, seed in `server.py`, and a tab in `ContentEditor.jsx`.
-- Auth is cookie-based (`credentials: true`), no localStorage tokens.
+- To add a section: extend `DEFAULT_CONTENT` in `server.py`, render a component consuming `useContent()`, add a tab block in `ContentEditor.jsx`, add key to `SECTIONS` array
+- Reorderable arrays inside object sections must be added to the `withIds` block near `load()` in `ContentEditor.jsx`
+- Icons on Transport page come from Lucide (`lucide-react`); users can type any Lucide icon name in the editor
