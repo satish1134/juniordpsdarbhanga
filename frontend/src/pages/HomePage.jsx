@@ -11,6 +11,8 @@ import NewsTestimonials from "../components/NewsTestimonials";
 import MobileAppSection from "../components/MobileAppSection";
 import BrochureBand from "../components/BrochureBand";
 import Admissions from "../components/Admissions";
+import Curriculum from "../components/Curriculum";
+import CurrentNotices from "../components/CurrentNotices";
 import Contact from "../components/Contact";
 
 const HomePage = ({ onEnquiry }) => {
@@ -28,6 +30,8 @@ const HomePage = ({ onEnquiry }) => {
       <MobileAppSection />
       <BrochureBand />
       <Admissions onEnquiry={onEnquiry} />
+      <Curriculum />
+      <CurrentNotices />
       <Contact />
     </>
   );

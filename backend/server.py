@@ -897,6 +897,35 @@ DEFAULT_CONTENT = {
         "parent_ack_subject": "Thank you for your enquiry \u2014 Junior DPS Darbhanga",
     },
 
+    "current_notices": {
+        "enabled": True,
+        "eyebrow": "Notices",
+        "title_main": "Current",
+        "title_accent": "notices.",
+        "description": "Important announcements for parents \u2014 exam dates, holiday alerts, PTM schedules and circulars. Please check this section regularly.",
+        "notices": [
+            {"title": "Half-Yearly Examinations \u2014 Class VI to X", "date": "12 Sep 2026", "category": "Examinations", "body": "Half-yearly examinations for Class VI to X begin from 12 September. The detailed date-sheet has been shared on the parent app. Please ensure children carry only allowed stationery.", "link_url": "", "urgent": True},
+            {"title": "Winter Uniform Effective 15 October", "date": "05 Oct 2026", "category": "Uniform", "body": "The winter uniform becomes compulsory from 15 October. Uniforms are available at the school office between 08:00 AM and 02:00 PM on working days.", "link_url": "", "urgent": False},
+            {"title": "Parent-Teacher Meeting \u2014 Saturday, 21 September", "date": "10 Sep 2026", "category": "PTM", "body": "PTM for all classes will be held on Saturday, 21 September 2026 between 09:00 AM and 01:00 PM. Class teachers will share individual time slots via the parent app.", "link_url": "", "urgent": False},
+            {"title": "Diwali Break \u2014 School closed 30 Oct to 3 Nov", "date": "20 Oct 2026", "category": "Holidays", "body": "The school will remain closed from 30 October to 3 November on account of Diwali. Classes resume on Monday, 4 November.", "link_url": "", "urgent": False},
+        ],
+    },
+
+    "curriculum": {
+        "enabled": True,
+        "eyebrow": "Curriculum",
+        "title_main": "What each class",
+        "title_accent": "studies.",
+        "description": "A quick look at the CBSE curriculum followed at Junior DPS Darbhanga \u2014 subject blocks per class, plus co-curricular activities that shape well-rounded learners.",
+        "classes": [
+            {"grade": "Nursery \u2013 UKG", "level": "Pre-Primary", "subjects": ["English", "Hindi", "Numbers", "Environmental Awareness", "Storytelling & Rhymes", "Art & Craft"], "cocurricular": "Music, dance, free play, phonics circles", "note": "Play-based learning with structured phonics and number-sense routines."},
+            {"grade": "Class I \u2013 II", "level": "Foundation", "subjects": ["English", "Hindi", "Mathematics", "Environmental Studies (EVS)", "Computer Basics", "General Knowledge"], "cocurricular": "Yoga, music, art, storytelling club", "note": "Focus on reading fluency, writing habits and number sense."},
+            {"grade": "Class III \u2013 V", "level": "Primary", "subjects": ["English", "Hindi", "Sanskrit / Third Language", "Mathematics", "Science", "Social Studies", "Computer Science"], "cocurricular": "Sports, drama, art, robotics club", "note": "Introduction to inquiry-based learning; regular field trips."},
+            {"grade": "Class VI \u2013 VIII", "level": "Middle School", "subjects": ["English", "Hindi", "Sanskrit / Third Language", "Mathematics", "Science", "Social Science", "Computer Science", "General Knowledge"], "cocurricular": "Debate, music, athletics, coding club, Model UN", "note": "Concept-first Maths and Science with lab sessions every week."},
+            {"grade": "Class IX \u2013 X", "level": "Secondary (CBSE)", "subjects": ["English", "Hindi", "Mathematics", "Science (Physics, Chemistry, Biology)", "Social Science", "Computer Applications", "Physical Education"], "cocurricular": "Career counselling, Olympiad prep, sports meets, tech fair", "note": "CBSE board syllabus with regular mock exams and mentoring."},
+        ],
+    },
+
     "marquee": {
         "enabled": True,
         "items": [

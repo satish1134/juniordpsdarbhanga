@@ -233,6 +233,8 @@ const SECTIONS = [
   { key: "awards", label: "Awards" },
   { key: "transport_policies", label: "Transport" },
   { key: "brochure", label: "Brochure" },
+  { key: "curriculum", label: "Curriculum" },
+  { key: "current_notices", label: "Current Notices" },
   { key: "email_settings", label: "Email Alerts" },
   { key: "footer", label: "Footer & Socials" },
   { key: "privacy_policy", label: "Privacy Policy" },
@@ -267,6 +269,8 @@ const ContentEditor = ({ onSaved }) => {
       if (data.transport_policies?.policies) data.transport_policies = { ...data.transport_policies, policies: withIds(data.transport_policies.policies) };
       if (data.careers?.jobs) data.careers = { ...data.careers, jobs: withIds(data.careers.jobs) };
       if (data.theme?.seasonal_themes) data.theme = { ...data.theme, seasonal_themes: withIds(data.theme.seasonal_themes) };
+      if (data.current_notices?.notices) data.current_notices = { ...data.current_notices, notices: withIds(data.current_notices.notices) };
+      if (data.curriculum?.classes) data.curriculum = { ...data.curriculum, classes: withIds(data.curriculum.classes) };
       setContent(data);
     } catch (err) {
       logError("Failed to load content:", err);
@@ -2199,6 +2203,161 @@ const ContentEditor = ({ onSaved }) => {
             </div>
             <Field label="File size caption (optional)"><Input value={content.brochure?.brochure_size || ""} onChange={(e) => setSection("brochure", (x) => ({ ...(x || {}), brochure_size: e.target.value }))} className="h-10 rounded-xl" placeholder="PDF • 3.4 MB" /></Field>
           </div>
+        </SectionShell>
+      )}
+
+      {/* Curriculum */}
+      {tab === "curriculum" && (
+        <SectionShell
+          title="Curriculum"
+          subtitle="Class-wise subject blocks and co-curricular activities. Renders as an interactive tabbed panel near the footer."
+          saving={saving}
+          onSave={() => save("curriculum", content.curriculum || {})}
+          onReset={() => reset("curriculum")}
+        >
+          <div className="mb-5 flex items-center gap-3 p-4 rounded-2xl bg-[#c99f3b]/10 border border-[#c99f3b]/30 text-[13px] text-[#8a6b1e]">
+            <input
+              type="checkbox"
+              checked={content.curriculum?.enabled !== false}
+              onChange={(e) => setSection("curriculum", (x) => ({ ...(x || {}), enabled: e.target.checked }))}
+              className="w-4 h-4"
+              data-testid="curriculum-enabled-toggle"
+            />
+            <span>Show curriculum section on the home page</span>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-3 mb-6">
+            <Field label="Eyebrow"><Input value={content.curriculum?.eyebrow || ""} onChange={(e) => setSection("curriculum", (x) => ({ ...(x || {}), eyebrow: e.target.value }))} className="h-10 rounded-xl" /></Field>
+            <div className="hidden md:block" />
+            <Field label="Headline — main"><Input value={content.curriculum?.title_main || ""} onChange={(e) => setSection("curriculum", (x) => ({ ...(x || {}), title_main: e.target.value }))} className="h-10 rounded-xl" /></Field>
+            <Field label="Headline — accent (italic gold)"><Input value={content.curriculum?.title_accent || ""} onChange={(e) => setSection("curriculum", (x) => ({ ...(x || {}), title_accent: e.target.value }))} className="h-10 rounded-xl" /></Field>
+            <div className="md:col-span-2">
+              <Field label="Description"><Textarea rows={3} value={content.curriculum?.description || ""} onChange={(e) => setSection("curriculum", (x) => ({ ...(x || {}), description: e.target.value }))} className="rounded-xl" /></Field>
+            </div>
+          </div>
+
+          <div className="text-[11px] tracking-[0.25em] uppercase text-[#0a5f3d]/70 font-semibold mb-3">Class Cards</div>
+          <div className="space-y-3">
+            {(content.curriculum?.classes || []).map((c, i, arr) => (
+              <ArrayCard
+                key={c._id || i}
+                index={i}
+                total={arr.length}
+                onRemove={() => setSection("curriculum", (x) => ({ ...(x || {}), classes: (x?.classes || []).filter((_, k) => k !== i) }))}
+                onMoveUp={() => setSection("curriculum", (x) => ({ ...(x || {}), classes: move(x?.classes || [], i, i - 1) }))}
+                onMoveDown={() => setSection("curriculum", (x) => ({ ...(x || {}), classes: move(x?.classes || [], i, i + 1) }))}
+              >
+                <div className="grid md:grid-cols-2 gap-3">
+                  <Field label="Grade / class label (e.g. 'Class III – V')">
+                    <Input value={c.grade || ""} onChange={(e) => setSection("curriculum", (x) => ({ ...(x || {}), classes: (x?.classes || []).map((it, k) => k === i ? { ...it, grade: e.target.value } : it) }))} className="h-10 rounded-xl" />
+                  </Field>
+                  <Field label="Level (badge label, e.g. 'Primary')">
+                    <Input value={c.level || ""} onChange={(e) => setSection("curriculum", (x) => ({ ...(x || {}), classes: (x?.classes || []).map((it, k) => k === i ? { ...it, level: e.target.value } : it) }))} className="h-10 rounded-xl" />
+                  </Field>
+                </div>
+                <Field label="Subjects (comma-separated)">
+                  <Textarea rows={2} value={Array.isArray(c.subjects) ? c.subjects.join(", ") : (c.subjects || "")} onChange={(e) => setSection("curriculum", (x) => ({ ...(x || {}), classes: (x?.classes || []).map((it, k) => k === i ? { ...it, subjects: e.target.value.split(",").map((s) => s.trim()).filter(Boolean) } : it) }))} className="rounded-xl" placeholder="English, Hindi, Mathematics, ..." />
+                </Field>
+                <Field label="Co-curricular (short description)">
+                  <Input value={c.cocurricular || ""} onChange={(e) => setSection("curriculum", (x) => ({ ...(x || {}), classes: (x?.classes || []).map((it, k) => k === i ? { ...it, cocurricular: e.target.value } : it) }))} className="h-10 rounded-xl" placeholder="Yoga, music, art, storytelling club" />
+                </Field>
+                <Field label="Note (small callout, optional)">
+                  <Textarea rows={2} value={c.note || ""} onChange={(e) => setSection("curriculum", (x) => ({ ...(x || {}), classes: (x?.classes || []).map((it, k) => k === i ? { ...it, note: e.target.value } : it) }))} className="rounded-xl" />
+                </Field>
+              </ArrayCard>
+            ))}
+          </div>
+          <Button
+            variant="outline"
+            onClick={() => setSection("curriculum", (x) => ({ ...(x || {}), classes: [...((x?.classes) || []), { _id: uid(), grade: "New Class", level: "CBSE", subjects: [], cocurricular: "", note: "" }] }))}
+            className="mt-5 rounded-full h-11 border-dashed border-[#0a5f3d]/30 text-[#0a5f3d] hover:bg-[#0a5f3d]/8"
+          >
+            <Plus className="w-4 h-4 mr-2" /> Add Class
+          </Button>
+        </SectionShell>
+      )}
+
+      {/* Current Notices */}
+      {tab === "current_notices" && (
+        <SectionShell
+          title="Current Notices"
+          subtitle="Announcements shown near the footer. Mark urgent notices with the red flag. Add or remove notices anytime."
+          saving={saving}
+          onSave={() => save("current_notices", content.current_notices || {})}
+          onReset={() => reset("current_notices")}
+        >
+          <div className="mb-5 flex items-center gap-3 p-4 rounded-2xl bg-[#c99f3b]/10 border border-[#c99f3b]/30 text-[13px] text-[#8a6b1e]">
+            <input
+              type="checkbox"
+              checked={content.current_notices?.enabled !== false}
+              onChange={(e) => setSection("current_notices", (x) => ({ ...(x || {}), enabled: e.target.checked }))}
+              className="w-4 h-4"
+              data-testid="notices-enabled-toggle"
+            />
+            <span>Show current notices on the home page</span>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-3 mb-6">
+            <Field label="Eyebrow"><Input value={content.current_notices?.eyebrow || ""} onChange={(e) => setSection("current_notices", (x) => ({ ...(x || {}), eyebrow: e.target.value }))} className="h-10 rounded-xl" /></Field>
+            <div className="hidden md:block" />
+            <Field label="Headline — main"><Input value={content.current_notices?.title_main || ""} onChange={(e) => setSection("current_notices", (x) => ({ ...(x || {}), title_main: e.target.value }))} className="h-10 rounded-xl" /></Field>
+            <Field label="Headline — accent (italic gold)"><Input value={content.current_notices?.title_accent || ""} onChange={(e) => setSection("current_notices", (x) => ({ ...(x || {}), title_accent: e.target.value }))} className="h-10 rounded-xl" /></Field>
+            <div className="md:col-span-2">
+              <Field label="Description"><Textarea rows={3} value={content.current_notices?.description || ""} onChange={(e) => setSection("current_notices", (x) => ({ ...(x || {}), description: e.target.value }))} className="rounded-xl" /></Field>
+            </div>
+          </div>
+
+          <div className="text-[11px] tracking-[0.25em] uppercase text-[#0a5f3d]/70 font-semibold mb-3">Notices</div>
+          <div className="space-y-3">
+            {(content.current_notices?.notices || []).map((n, i, arr) => (
+              <ArrayCard
+                key={n._id || i}
+                index={i}
+                total={arr.length}
+                onRemove={() => setSection("current_notices", (x) => ({ ...(x || {}), notices: (x?.notices || []).filter((_, k) => k !== i) }))}
+                onMoveUp={() => setSection("current_notices", (x) => ({ ...(x || {}), notices: move(x?.notices || [], i, i - 1) }))}
+                onMoveDown={() => setSection("current_notices", (x) => ({ ...(x || {}), notices: move(x?.notices || [], i, i + 1) }))}
+              >
+                <div className="grid md:grid-cols-3 gap-3 items-end">
+                  <div className="md:col-span-2">
+                    <Field label="Notice title">
+                      <Input value={n.title || ""} onChange={(e) => setSection("current_notices", (x) => ({ ...(x || {}), notices: (x?.notices || []).map((it, k) => k === i ? { ...it, title: e.target.value } : it) }))} className="h-10 rounded-xl" />
+                    </Field>
+                  </div>
+                  <label className="flex items-center gap-2 pb-2 text-[13px] font-semibold text-[#0a3d29]">
+                    <input
+                      type="checkbox"
+                      checked={!!n.urgent}
+                      onChange={(e) => setSection("current_notices", (x) => ({ ...(x || {}), notices: (x?.notices || []).map((it, k) => k === i ? { ...it, urgent: e.target.checked } : it) }))}
+                      className="w-4 h-4 accent-red-600"
+                    />
+                    <span className={n.urgent ? "text-red-700" : ""}>Mark as urgent</span>
+                  </label>
+                </div>
+                <div className="grid md:grid-cols-2 gap-3">
+                  <Field label="Date (free text)">
+                    <Input value={n.date || ""} onChange={(e) => setSection("current_notices", (x) => ({ ...(x || {}), notices: (x?.notices || []).map((it, k) => k === i ? { ...it, date: e.target.value } : it) }))} className="h-10 rounded-xl" placeholder="12 Sep 2026" />
+                  </Field>
+                  <Field label="Category (short label)">
+                    <Input value={n.category || ""} onChange={(e) => setSection("current_notices", (x) => ({ ...(x || {}), notices: (x?.notices || []).map((it, k) => k === i ? { ...it, category: e.target.value } : it) }))} className="h-10 rounded-xl" placeholder="Examinations, PTM, Holidays..." />
+                  </Field>
+                </div>
+                <Field label="Body">
+                  <Textarea rows={3} value={n.body || ""} onChange={(e) => setSection("current_notices", (x) => ({ ...(x || {}), notices: (x?.notices || []).map((it, k) => k === i ? { ...it, body: e.target.value } : it) }))} className="rounded-xl" />
+                </Field>
+                <Field label="Read-more link (optional)">
+                  <Input value={n.link_url || ""} onChange={(e) => setSection("current_notices", (x) => ({ ...(x || {}), notices: (x?.notices || []).map((it, k) => k === i ? { ...it, link_url: e.target.value } : it) }))} className="h-10 rounded-xl" placeholder="https://..." />
+                </Field>
+              </ArrayCard>
+            ))}
+          </div>
+          <Button
+            variant="outline"
+            onClick={() => setSection("current_notices", (x) => ({ ...(x || {}), notices: [...((x?.notices) || []), { _id: uid(), title: "New Notice", date: "", category: "", body: "", link_url: "", urgent: false }] }))}
+            className="mt-5 rounded-full h-11 border-dashed border-[#0a5f3d]/30 text-[#0a5f3d] hover:bg-[#0a5f3d]/8"
+          >
+            <Plus className="w-4 h-4 mr-2" /> Add Notice
+          </Button>
         </SectionShell>
       )}
 
