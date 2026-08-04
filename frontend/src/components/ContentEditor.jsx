@@ -266,6 +266,7 @@ const ContentEditor = ({ onSaved }) => {
       if (data.awards?.items) data.awards = { ...data.awards, items: withIds(data.awards.items) };
       if (data.transport_policies?.policies) data.transport_policies = { ...data.transport_policies, policies: withIds(data.transport_policies.policies) };
       if (data.careers?.jobs) data.careers = { ...data.careers, jobs: withIds(data.careers.jobs) };
+      if (data.theme?.seasonal_themes) data.theme = { ...data.theme, seasonal_themes: withIds(data.theme.seasonal_themes) };
       setContent(data);
     } catch (err) {
       logError("Failed to load content:", err);
@@ -615,6 +616,126 @@ const ContentEditor = ({ onSaved }) => {
                 <span className="text-[10.5px] text-[#1c2a24]/60 font-mono uppercase">{content.theme?.[k] || DEFAULT_THEME[k]}</span>
               </div>
             ))}
+          </div>
+
+          {/* Seasonal Themes */}
+          <div className="mt-10 pt-8 border-t border-[#0a5f3d]/10">
+            <div className="flex items-start justify-between gap-4 mb-4">
+              <div>
+                <h3 className="font-display text-2xl font-bold text-[#0a3d29]">Seasonal Themes</h3>
+                <p className="text-[13.5px] text-[#1c2a24]/65 mt-1 max-w-2xl">Auto-swap the palette to a festive one on specific dates every year (Diwali, Independence Day, Founder's Day, etc.). Overrides the base palette while the window is active.</p>
+              </div>
+              <label className="flex items-center gap-2 shrink-0 mt-2 text-[13px] text-[#0a3d29] font-semibold">
+                <input
+                  type="checkbox"
+                  checked={content.theme?.seasonal_enabled !== false}
+                  onChange={(e) => setSection("theme", (x) => ({ ...(x || {}), seasonal_enabled: e.target.checked }))}
+                  className="w-4 h-4"
+                  data-testid="seasonal-enabled-toggle"
+                />
+                <span>{content.theme?.seasonal_enabled !== false ? "Enabled" : "Disabled"}</span>
+              </label>
+            </div>
+
+            <div className="space-y-3">
+              {(content.theme?.seasonal_themes || []).map((s, i, arr) => (
+                <ArrayCard
+                  key={s._id || i}
+                  index={i}
+                  total={arr.length}
+                  onRemove={() => setSection("theme", (x) => ({ ...(x || {}), seasonal_themes: (x?.seasonal_themes || []).filter((_, k) => k !== i) }))}
+                  onMoveUp={() => setSection("theme", (x) => ({ ...(x || {}), seasonal_themes: move(x?.seasonal_themes || [], i, i - 1) }))}
+                  onMoveDown={() => setSection("theme", (x) => ({ ...(x || {}), seasonal_themes: move(x?.seasonal_themes || [], i, i + 1) }))}
+                >
+                  <div className="grid md:grid-cols-4 gap-3 items-end">
+                    <div className="md:col-span-2">
+                      <Field label="Festival name">
+                        <Input
+                          value={s.name || ""}
+                          onChange={(e) => setSection("theme", (x) => ({ ...(x || {}), seasonal_themes: (x?.seasonal_themes || []).map((it, k) => k === i ? { ...it, name: e.target.value } : it) }))}
+                          className="h-10 rounded-xl"
+                          placeholder="Diwali"
+                        />
+                      </Field>
+                    </div>
+                    <Field label="Priority (higher wins)">
+                      <Input
+                        type="number"
+                        value={s.priority ?? 0}
+                        onChange={(e) => setSection("theme", (x) => ({ ...(x || {}), seasonal_themes: (x?.seasonal_themes || []).map((it, k) => k === i ? { ...it, priority: Number(e.target.value) } : it) }))}
+                        className="h-10 rounded-xl"
+                      />
+                    </Field>
+                    <label className="flex items-center gap-2 pb-2 text-[13px] font-semibold text-[#0a3d29]">
+                      <input
+                        type="checkbox"
+                        checked={s.enabled !== false}
+                        onChange={(e) => setSection("theme", (x) => ({ ...(x || {}), seasonal_themes: (x?.seasonal_themes || []).map((it, k) => k === i ? { ...it, enabled: e.target.checked } : it) }))}
+                        className="w-4 h-4"
+                      />
+                      Enabled
+                    </label>
+                  </div>
+
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <Field label="Start month">
+                      <Input type="number" min="1" max="12" value={s.start_month ?? ""} onChange={(e) => setSection("theme", (x) => ({ ...(x || {}), seasonal_themes: (x?.seasonal_themes || []).map((it, k) => k === i ? { ...it, start_month: Number(e.target.value) } : it) }))} className="h-10 rounded-xl" />
+                    </Field>
+                    <Field label="Start day">
+                      <Input type="number" min="1" max="31" value={s.start_day ?? ""} onChange={(e) => setSection("theme", (x) => ({ ...(x || {}), seasonal_themes: (x?.seasonal_themes || []).map((it, k) => k === i ? { ...it, start_day: Number(e.target.value) } : it) }))} className="h-10 rounded-xl" />
+                    </Field>
+                    <Field label="End month">
+                      <Input type="number" min="1" max="12" value={s.end_month ?? ""} onChange={(e) => setSection("theme", (x) => ({ ...(x || {}), seasonal_themes: (x?.seasonal_themes || []).map((it, k) => k === i ? { ...it, end_month: Number(e.target.value) } : it) }))} className="h-10 rounded-xl" />
+                    </Field>
+                    <Field label="End day">
+                      <Input type="number" min="1" max="31" value={s.end_day ?? ""} onChange={(e) => setSection("theme", (x) => ({ ...(x || {}), seasonal_themes: (x?.seasonal_themes || []).map((it, k) => k === i ? { ...it, end_day: Number(e.target.value) } : it) }))} className="h-10 rounded-xl" />
+                    </Field>
+                  </div>
+
+                  <div className="text-[11px] tracking-[0.25em] uppercase text-[#0a5f3d]/70 font-semibold mt-1">Festive palette</div>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    {[
+                      { k: "primary", label: "Primary" },
+                      { k: "primary_dark", label: "Primary dark" },
+                      { k: "primary_darker", label: "Primary darker" },
+                      { k: "accent", label: "Accent" },
+                      { k: "accent_dark", label: "Accent dark" },
+                      { k: "cream_light", label: "Cream light" },
+                      { k: "cream_bg", label: "Page bg" },
+                      { k: "cream_neutral", label: "Secondary bg" },
+                    ].map(({ k, label }) => (
+                      <Field key={k} label={label}>
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="color"
+                            value={s[k] || DEFAULT_THEME[k]}
+                            onChange={(e) => setSection("theme", (x) => ({ ...(x || {}), seasonal_themes: (x?.seasonal_themes || []).map((it, kk) => kk === i ? { ...it, [k]: e.target.value } : it) }))}
+                            className="w-10 h-10 rounded-lg border border-[#0a5f3d]/20 cursor-pointer shrink-0"
+                          />
+                          <Input
+                            value={s[k] || DEFAULT_THEME[k]}
+                            onChange={(e) => setSection("theme", (x) => ({ ...(x || {}), seasonal_themes: (x?.seasonal_themes || []).map((it, kk) => kk === i ? { ...it, [k]: e.target.value } : it) }))}
+                            className="h-10 rounded-xl font-mono text-[12px] uppercase"
+                          />
+                        </div>
+                      </Field>
+                    ))}
+                  </div>
+                </ArrayCard>
+              ))}
+            </div>
+
+            <Button
+              variant="outline"
+              onClick={() => setSection("theme", (x) => ({ ...(x || {}), seasonal_themes: [...((x?.seasonal_themes) || []), { _id: uid(), name: "New Festival", enabled: true, start_month: 1, start_day: 1, end_month: 1, end_day: 1, priority: 0, ...DEFAULT_THEME }] }))}
+              className="mt-5 rounded-full h-11 border-dashed border-[#0a5f3d]/30 text-[#0a5f3d] hover:bg-[#0a5f3d]/8"
+            >
+              <Plus className="w-4 h-4 mr-2" /> Add Festival
+            </Button>
+
+            <div className="mt-4 text-[12px] text-[#1c2a24]/60 leading-relaxed">
+              Dates use MM/DD and recur yearly. For festivals like Diwali whose dates shift each year, update the range before the festival window each year. Priority breaks ties when two windows overlap — higher number wins.
+            </div>
           </div>
         </SectionShell>
       )}

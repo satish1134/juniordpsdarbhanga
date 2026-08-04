@@ -137,9 +137,45 @@ const buildOverrides = (theme) => {
   return rules.join("\n");
 };
 
+// Returns the currently-active theme colors given the base theme + seasonal list.
+// Seasonal windows are recurring yearly (MM-DD → MM-DD). Handles year-wraps.
+export const resolveActiveTheme = (theme, now = new Date()) => {
+  const base = { ...DEFAULT_THEME, ...(theme || {}) };
+  if (!theme || theme.seasonal_enabled === false) return { colors: base, active: null };
+  const list = Array.isArray(theme.seasonal_themes) ? theme.seasonal_themes : [];
+  const m = now.getMonth() + 1; // 1-12
+  const d = now.getDate();
+  const todayNum = m * 100 + d; // e.g. Aug 15 → 815
+  const matches = list.filter((s) => {
+    if (!s || s.enabled === false) return false;
+    const sm = Number(s.start_month) || 1, sd = Number(s.start_day) || 1;
+    const em = Number(s.end_month) || sm, ed = Number(s.end_day) || sd;
+    const startNum = sm * 100 + sd;
+    const endNum = em * 100 + ed;
+    if (startNum <= endNum) return todayNum >= startNum && todayNum <= endNum;
+    // wrap around (e.g., Dec 28 → Jan 3)
+    return todayNum >= startNum || todayNum <= endNum;
+  });
+  if (!matches.length) return { colors: base, active: null };
+  // Higher priority number wins
+  matches.sort((a, b) => (Number(b.priority) || 0) - (Number(a.priority) || 0));
+  const chosen = matches[0];
+  const seasonalColors = {
+    primary: chosen.primary || base.primary,
+    primary_dark: chosen.primary_dark || base.primary_dark,
+    primary_darker: chosen.primary_darker || base.primary_darker,
+    accent: chosen.accent || base.accent,
+    accent_dark: chosen.accent_dark || base.accent_dark,
+    cream_light: chosen.cream_light || base.cream_light,
+    cream_bg: chosen.cream_bg || base.cream_bg,
+    cream_neutral: chosen.cream_neutral || base.cream_neutral,
+  };
+  return { colors: seasonalColors, active: chosen };
+};
+
 const ThemeVars = () => {
   const { content } = useContent();
-  const theme = { ...DEFAULT_THEME, ...(content.theme || {}) };
+  const { colors, active } = resolveActiveTheme(content.theme);
 
   useEffect(() => {
     const id = "jdps-theme-override";
@@ -149,8 +185,29 @@ const ThemeVars = () => {
       el.id = id;
       document.head.appendChild(el);
     }
-    el.textContent = buildOverrides(theme);
-  }, [theme.primary, theme.primary_dark, theme.primary_darker, theme.accent, theme.accent_dark, theme.cream_light, theme.cream_bg, theme.cream_neutral]);
+    el.textContent = buildOverrides(colors);
+  }, [colors.primary, colors.primary_dark, colors.primary_darker, colors.accent, colors.accent_dark, colors.cream_light, colors.cream_bg, colors.cream_neutral]);
+
+  // Re-evaluate the seasonal window every hour so the palette flips at midnight without a reload
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const el = document.getElementById("jdps-theme-override");
+      if (el) {
+        const next = resolveActiveTheme(content.theme);
+        el.textContent = buildOverrides(next.colors);
+      }
+    }, 60 * 60 * 1000);
+    return () => clearInterval(interval);
+  }, [content.theme]);
+
+  // Signal to any UI that wants to display "🎉 Diwali theme active"
+  useEffect(() => {
+    if (active) {
+      window.__jdpsActiveSeasonalTheme = active.name;
+    } else {
+      delete window.__jdpsActiveSeasonalTheme;
+    }
+  }, [active?.name]);
 
   return null;
 };

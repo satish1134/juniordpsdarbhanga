@@ -4,41 +4,45 @@
 Build a revised and advanced website for https://www.juniordpsdarbhanga.com. Pixel-perfect, modern, multi-page setup with a comprehensive Admin CMS.
 
 ## Architecture
-- **Frontend**: React + TailwindCSS + shadcn/ui + `ContentContext`. Runtime **ThemeVars** injector re-skins the site by overriding Tailwind arbitrary hex utilities.
-- **Backend**: FastAPI + MongoDB (Motor), HTTPOnly cookie auth, Resend for transactional email
+- **Frontend**: React + TailwindCSS + shadcn/ui + `ContentContext`. Runtime **ThemeVars** re-skins the site by overriding Tailwind arbitrary hex utilities and can auto-switch based on today's date.
+- **Backend**: FastAPI + MongoDB (Motor), HTTPOnly cookie auth, Resend for email
 - **CMS**: `content` collection stores `{section, data}` docs, falls back to `DEFAULT_CONTENT` seed
 
 ## Completed
 - Multi-page site: Home, About, Academics, Facilities, Gallery, Admissions, Fees, Calendar, Careers, Transport, Privacy, Terms
-- Full Admin CMS editing every section + logo + fonts + font sizes + display sizes
+- Full Admin CMS covering every section
 - HTTPOnly cookie auth
-- Navbar shows Careers + Transport + UDISE badge, logo shifted left with single-line school name
-- **Feb 2026** Editable sections: Mission/Vision/Purpose, Awards, Transport Policies, Download Brochure
-- **Feb 2026** Admission enquiry email alerts via Resend with full editor
-- **Feb 2026 (this iteration)** Theme Colors editor — 6 presets + 8 custom color slots, live site-wide swap
+- Editable Mission/Vision/Purpose, Awards, Transport, Brochure
+- Admission enquiry email alerts via Resend with full editor
+- Theme Colors editor — 7 presets + 8 custom slots
+- **Feb 2026 (this iteration)** Seasonal Themes scheduler — auto palette swap on Diwali, Independence Day, Founder's Day (and any custom festival)
 
-## Theme Colors Feature
-- Admin → Site Content → **Theme Colors** tab
-- 6 presets: Emerald & Gold (default), Royal Sapphire, Regal Maroon, Modern Teal, Midnight Purple, Ocean Navy, Forest & Terracotta
-- 8 custom color pickers: primary, primary_dark, primary_darker, accent, accent_dark, cream_light, cream_bg, cream_neutral
-- Live palette bar preview at the bottom of the tab
-- Implementation: `/app/frontend/src/components/ThemeVars.jsx` reads `content.theme`, injects a `<style>` with high-specificity Tailwind arbitrary utility overrides for all bg/text/border/ring/fill/stroke/from/via/to utilities, including hover variants and opacity variants /5–/95 via `color-mix()`
+## Seasonal Themes Feature
+- Admin → Site Content → Theme Colors → **Seasonal Themes** section
+- Enable/disable master toggle
+- Each festival card: name, enable toggle, priority, start month/day, end month/day, 8 color pickers
+- Recurring yearly windows (MM/DD → MM/DD), supports year-wrap ranges like Dec 28 → Jan 3
+- Higher priority wins on overlap
+- Palette re-evaluates every hour so the site flips at midnight without a reload
+- Base palette is used outside all seasonal windows
+- Default festivals seeded: Independence Day (Aug 13-16), Diwali (Oct 25 – Nov 5), Founder's Day (Nov 14)
+- Verified with unit-style tests: Feb 4 → base, Aug 15 → Independence Day, Oct 30/Nov 1/5 → Diwali, Nov 14 → Founder's Day (priority wins)
 
 ## Test Credentials
 See `/app/memory/test_credentials.md`
 
 ## Backlog (P1 → P2)
-- **P1** Populate CBSE Affiliation No. via Admin so the navbar badge renders
-- **P1** Verify school domain at resend.com/domains to allow sending to any recipient
-- **P2** Refactor monolithic `ContentEditor.jsx` (~2400 lines) into per-section sub-editors
-- **P2** Allow direct PDF upload for brochure
+- **P1** Populate CBSE Affiliation No. via Admin
+- **P1** Verify domain at resend.com/domains
+- **P2** Refactor ContentEditor.jsx (~2500 lines) into per-section sub-editors
+- **P2** Direct PDF upload for brochure (currently URL-based)
 
 ## Key Files
-- `/app/backend/server.py` — routes, `DEFAULT_CONTENT` seed (includes `theme`)
-- `/app/frontend/src/components/ThemeVars.jsx` — theme override injector + `THEME_PRESETS` + `DEFAULT_THEME`
+- `/app/backend/server.py` — `DEFAULT_CONTENT` seeds (theme + seasonal_themes)
+- `/app/frontend/src/components/ThemeVars.jsx` — theme injector + presets + `resolveActiveTheme`
+- `/app/frontend/src/components/ContentEditor.jsx` — CMS panel including Seasonal Themes UI
 - `/app/frontend/src/App.js` — mounts `<ThemeVars />`
-- `/app/frontend/src/components/ContentEditor.jsx` — CMS panel with Theme Colors tab
 
 ## Notes for Next Agent
-- Theme override CSS uses attribute selectors like `.bg-\[\#0a5f3d\]` with `!important`. Rules are generated at runtime for 10 source hex values × 10 utilities × 18 opacity variants × 2 states = large but well within browser capacity.
-- Adding a new preset: append to `THEME_PRESETS` in `ThemeVars.jsx`. Adding a new theme slot: extend `DEFAULT_THEME`, add to the `map` array in `buildOverrides`, add the source hex the app currently uses.
+- Seasonal windows recur yearly. For lunar/moving festivals like Diwali, admin must update the range each year before the festival week.
+- `window.__jdpsActiveSeasonalTheme` holds the active festival name (or is deleted) — future features (e.g., a festive banner) can read it.
