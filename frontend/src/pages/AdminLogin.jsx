@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { GraduationCap, Lock, User, Loader2, ArrowRight } from "lucide-react";
+import { GraduationCap, Lock, User, Loader2, ArrowRight, ShieldCheck } from "lucide-react";
 import { Input } from "../components/ui/input";
 import { Button } from "../components/ui/button";
 import { adminLogin } from "../lib/api";
@@ -9,8 +9,9 @@ import { useContent } from "../lib/ContentContext";
 import { LOGO_RADIUS_CLASS, fontFamilyFor } from "../lib/displaySizes";
 
 const AdminLogin = () => {
-  const [form, setForm] = useState({ username: "", password: "" });
+  const [form, setForm] = useState({ username: "", password: "", otp: "" });
   const [loading, setLoading] = useState(false);
+  const [needsOtp, setNeedsOtp] = useState(false);
   const { toast } = useToast();
   const navigate = useNavigate();
   const { content } = useContent();
@@ -23,13 +24,18 @@ const AdminLogin = () => {
     if (!form.username || !form.password) return;
     setLoading(true);
     try {
-      const res = await adminLogin(form.username, form.password);
-      // Auth is now via httpOnly cookie set by the server; nothing to store client-side.
+      const res = await adminLogin(form.username, form.password, needsOtp ? form.otp : undefined);
       toast({ title: "Welcome back", description: `Signed in as ${res.data.username}` });
       navigate("/admin");
     } catch (err) {
       const msg = err?.response?.data?.detail || "Invalid credentials";
-      toast({ title: "Sign in failed", description: String(msg) });
+      const s = String(msg).toLowerCase();
+      if (s.includes("otp")) {
+        setNeedsOtp(true);
+        toast({ title: "Two-factor code required", description: "Enter the 6-digit code from your authenticator app." });
+      } else {
+        toast({ title: "Sign in failed", description: String(msg) });
+      }
     } finally {
       setLoading(false);
     }
@@ -91,10 +97,33 @@ const AdminLogin = () => {
               </div>
             </div>
 
+            {needsOtp && (
+              <div className="rounded-2xl bg-[#0a5f3d]/8 border border-[#0a5f3d]/20 p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <ShieldCheck className="w-4 h-4 text-[#0a5f3d]" />
+                  <label className="text-[11px] tracking-[0.25em] uppercase text-[#0a5f3d] font-semibold">Authenticator code</label>
+                </div>
+                <Input
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  value={form.otp}
+                  onChange={(e) => setForm({ ...form, otp: e.target.value.replace(/\D/g, "").slice(0, 6) })}
+                  className="h-12 bg-white border-[#0a5f3d]/15 rounded-xl font-mono tracking-[0.4em] text-center text-lg focus-visible:ring-[#0a5f3d]"
+                  placeholder="123 456"
+                  autoFocus
+                  data-testid="admin-login-otp-input"
+                />
+                <p className="mt-2 text-[11.5px] text-[#1c2a24]/60">Enter the 6-digit code from Google Authenticator, Authy or 1Password.</p>
+              </div>
+            )}
+
             <Button
               type="submit"
-              disabled={loading}
+              disabled={loading || (needsOtp && form.otp.length !== 6)}
               className="w-full bg-[#0a5f3d] hover:bg-[#084a30] text-[#fff9e6] rounded-full h-12 font-semibold text-[15px] shadow-lg disabled:opacity-70"
+              data-testid="admin-login-submit"
             >
               {loading ? (<><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Signing in…</>) : (<>Sign In <ArrowRight className="w-4 h-4 ml-2" /></>)}
             </Button>

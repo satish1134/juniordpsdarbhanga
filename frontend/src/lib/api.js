@@ -14,9 +14,14 @@ export const fetchNews = () => api.get("/news");
 export const fetchContent = () => api.get("/content");
 
 // admin
-export const adminLogin = (username, password) => api.post("/admin/login", { username, password });
+export const adminLogin = (username, password, otp) => api.post("/admin/login", { username, password, otp });
 export const adminLogout = () => api.post("/admin/logout");
 export const adminMe = () => api.get("/admin/me");
+export const twofaStatus = () => api.get("/admin/2fa/status");
+export const twofaSetup = () => api.post("/admin/2fa/setup");
+export const twofaEnable = (code) => api.post("/admin/2fa/enable", { code });
+export const twofaDisable = (code) => api.post("/admin/2fa/disable", { code });
+export const fetchAuditLog = ({ limit = 100, skip = 0, action } = {}) => api.get("/audit-log", { params: { limit, skip, ...(action ? { action } : {}) } });
 export const listEnquiries = () => api.get("/enquiries");
 export const updateEnquiryStatus = (id, status) => api.patch(`/enquiries/${id}`, { status });
 export const deleteEnquiry = (id) => api.delete(`/enquiries/${id}`);

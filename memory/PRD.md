@@ -5,49 +5,54 @@ Build a revised and advanced website for https://www.juniordpsdarbhanga.com. Pix
 
 ## Architecture
 - **Frontend**: React + TailwindCSS + shadcn/ui + `ContentContext`. Runtime **ThemeVars** re-skins the site and auto-switches on festivals.
-- **Backend**: FastAPI + MongoDB (Motor). HTTPOnly cookie auth. Resend for email. Security-hardened middleware.
+- **Backend**: FastAPI + MongoDB (Motor). HTTPOnly cookie auth + TOTP 2FA. Resend for email. Security-hardened.
 - **CMS**: `content` collection stores `{section, data}` docs, falls back to `DEFAULT_CONTENT` seed.
 
 ## Completed
 - Multi-page site with full Admin CMS
-- Editable Mission/Vision/Purpose, Awards, Transport, Brochure sections
-- Admission enquiry email alerts via Resend
-- Theme Colors editor with 7 presets + 8 custom slots + seasonal auto-swap
-- **Feb 2026 (this iteration)** Full security hardening pass — headers, CORS, brute-force, robots.txt
+- Editable sections: Mission/Vision/Purpose, Awards, Transport, Brochure, Careers
+- Admission enquiry email alerts via Resend with editor
+- Theme Colors editor — 7 presets + 8 custom slots + seasonal auto-swap
+- Security hardening — HSTS, CSP, XFO, nosniff, strict CORS, brute-force lockout, robots.txt
+- **Feb 2026 (this iteration)** TOTP 2FA + Admin Audit Log
 
-## Security Hardening (this iteration)
-- **HSTS** — `Strict-Transport-Security: max-age=31536000; includeSubDomains; preload`
-- **CSP** — strict `default-src 'self'`, `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`
-- **X-Frame-Options: DENY** — clickjacking protection
-- **X-Content-Type-Options: nosniff** — MIME sniffing off
-- **Referrer-Policy: strict-origin-when-cross-origin**
-- **Cross-Origin-Opener-Policy: same-origin**
-- **Permissions-Policy** — blocks camera, mic, geolocation, payment, USB, sensors, cohort tracking
-- **Server header** replaced (`jdps-web`), OpenAPI/`/docs`/`/redoc` disabled
-- **CORS** — no more wildcard. Restricted to explicit allow-list (env `ALLOWED_ORIGINS` + preview + `juniordpsdarbhanga.com` + localhost). Methods/headers whitelisted.
-- **Brute-force login protection** — 5 failed attempts (per username + IP) within 15 minutes returns `429 Too Many Requests` with `Retry-After`. Verified via test.
-- **`robots.txt`** — disallows `/admin`, `/admin/*`, `/api/`
-- **HTML meta** — added `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` as `<meta http-equiv>`, updated `<title>` and description
+## TOTP 2FA (this iteration)
+- `pyotp` + `qrcode[pil]` backend, `qrcode.react` frontend
+- MongoDB `admin_security` collection stores `{username, secret, enabled}`
+- Endpoints: `GET /api/admin/2fa/status`, `POST /api/admin/2fa/setup`, `POST /api/admin/2fa/enable`, `POST /api/admin/2fa/disable`
+- Login (`POST /api/admin/login`) accepts optional `otp`; if 2FA enabled, returns 401 "OTP required" without one, 401 "Invalid OTP" for wrong codes
+- Login UI on `AdminLogin.jsx` shows a 6-digit input when the backend requests OTP
+- Setup UI in Admin → Security tab: QR code + manual secret + verify input
+- Disable requires the current authenticator code
+- End-to-end verified: enable → login-without-OTP 401 → login-with-OTP 200 → disable
+
+## Audit Log (this iteration)
+- MongoDB `audit_log` collection stores `{id, timestamp, action, actor, ip, user_agent, details}`
+- Helper `audit_log(action, actor, request, details)` records every important admin/user action
+- Instrumented events: `admin.login_success`, `admin.login_failed`, `admin.logout`, `admin.2fa_setup_started`, `admin.2fa_enabled`, `admin.2fa_disabled`, `enquiry.created`, `enquiry.status_updated`, `enquiry.deleted`, `content.save.{section}`, `content.reset.{section}`
+- `GET /api/audit-log?limit&skip&action` returns paginated events (admin-only)
+- Admin → Audit Log tab shows events in a searchable table with action-filter chips, colored badges, pagination, refresh button
 
 ## Test Credentials
-See `/app/memory/test_credentials.md` — admin/admin123. Locks out after 5 wrong attempts.
+See `/app/memory/test_credentials.md` — admin/admin123. TOTP secret is generated in-app; enable via Admin → Security.
 
 ## Backlog (P1 → P2)
-- **P1** Populate CBSE Affiliation No. via Admin
-- **P1** Verify school domain at resend.com/domains
-- **P2** Optional TOTP/OTP 2FA for admin (requires SMS or authenticator app provider)
+- **P1** Populate CBSE Affiliation No.
+- **P1** Verify domain at resend.com/domains
+- **P2** Refactor ContentEditor.jsx into sub-editors
 - **P2** Move brute-force store from in-memory to Redis for multi-worker setups
-- **P2** Refactor ContentEditor.jsx (~2600 lines) into sub-editors
+- **P2** Export audit-log to CSV, retention/pruning policy
+- **P2** Backup recovery codes for lost authenticator
 
 ## Key Files
-- `/app/backend/server.py` — routes, SecurityHeadersMiddleware, brute-force helpers, restricted CORS
-- `/app/backend/.env` — `RESEND_API_KEY`, `SENDER_EMAIL`, optional `ALLOWED_ORIGINS`
-- `/app/frontend/public/robots.txt` — search-engine block for admin/api
-- `/app/frontend/public/index.html` — updated meta + title
-- `/app/frontend/src/components/ThemeVars.jsx` — theme injector + seasonal scheduler
-- `/app/frontend/src/components/ContentEditor.jsx` — Admin CMS
+- `/app/backend/server.py` — all routes + SecurityHeadersMiddleware + TOTP endpoints + audit_log helper
+- `/app/frontend/src/pages/AdminLogin.jsx` — OTP prompt on 401 "OTP required"
+- `/app/frontend/src/pages/AdminDashboard.jsx` — Security + Audit Log tabs
+- `/app/frontend/src/components/TwoFactorPanel.jsx` — QR + enable/disable UI
+- `/app/frontend/src/components/AuditLogPanel.jsx` — event table with filters + pagination
+- `/app/frontend/src/lib/api.js` — 2FA + audit APIs
 
 ## Notes for Next Agent
-- To add another allowed CORS origin without code change, append to `ALLOWED_ORIGINS` env var (comma-separated)
-- Uvicorn's default `Server: uvicorn` header appears alongside `jdps-web` when hitting the backend directly on localhost; the external URL goes through Cloudflare which further overrides. No leak to attackers via the public URL.
-- OpenAPI docs are disabled — if you need `/docs` back for local API exploration, re-enable in the `FastAPI(...)` constructor.
+- TOTP secret is stored plaintext in Mongo (single admin, MVP). For higher security, use client-side field encryption (CSFLE) — see playbook.
+- `valid_window=1` is used for OTP verification (accepts adjacent 30 s windows) to smooth over clock drift; tighten to 0 if you want stricter.
+- Audit log is unbounded — add a TTL index on `timestamp` (e.g., 180 days) once volume warrants.

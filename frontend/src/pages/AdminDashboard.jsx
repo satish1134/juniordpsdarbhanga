@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import {
   GraduationCap, LogOut, Inbox, Newspaper, Loader2, Trash2, Edit3, Plus, X,
   CheckCircle2, Clock, Mail, Phone, User, Calendar as CalIcon, Filter, ExternalLink,
-  Palette,
+  Palette, ShieldCheck, ScrollText,
 } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
@@ -11,6 +11,8 @@ import { Textarea } from "../components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../components/ui/dialog";
 import { useToast } from "../hooks/use-toast";
 import ContentEditor from "../components/ContentEditor";
+import TwoFactorPanel from "../components/TwoFactorPanel";
+import AuditLogPanel from "../components/AuditLogPanel";
 import { useContent } from "../lib/ContentContext";
 import { LOGO_RADIUS_CLASS, fontFamilyFor } from "../lib/displaySizes";
 import { logError } from "../lib/logger";
@@ -172,6 +174,8 @@ const AdminDashboard = () => {
             { key: "enquiries", label: "Enquiries", icon: Inbox, count: counts.all },
             { key: "news", label: "News & Notices", icon: Newspaper, count: news.length },
             { key: "content", label: "Site Content", icon: Palette },
+            { key: "security", label: "Security", icon: ShieldCheck },
+            { key: "audit", label: "Audit Log", icon: ScrollText },
           ].map((t) => (
             <button
               key={t.key}
@@ -193,12 +197,18 @@ const AdminDashboard = () => {
           ))}
         </div>
 
-        {loading && tab !== "content" && <div className="text-center py-24"><Loader2 className="w-6 h-6 animate-spin inline text-[#0a5f3d]" /></div>}
+        {loading && tab !== "content" && tab !== "security" && tab !== "audit" && <div className="text-center py-24"><Loader2 className="w-6 h-6 animate-spin inline text-[#0a5f3d]" /></div>}
 
         {/* Site Content */}
         {tab === "content" && (
           <ContentEditor onSaved={refreshPublic} />
         )}
+
+        {/* Security */}
+        {tab === "security" && <TwoFactorPanel />}
+
+        {/* Audit Log */}
+        {tab === "audit" && <AuditLogPanel />}
 
         {/* Enquiries */}
         {!loading && tab === "enquiries" && (

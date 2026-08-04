@@ -15,6 +15,10 @@ from datetime import datetime, timedelta, timezone
 from collections import deque
 import jwt
 import resend
+import pyotp
+import qrcode
+import base64
+import io
 
 
 ROOT_DIR = Path(__file__).parent
@@ -93,11 +97,17 @@ class News(NewsCreate):
 class LoginRequest(BaseModel):
     username: str
     password: str
+    otp: Optional[str] = None
 
 
 class LoginResponse(BaseModel):
     token: str
     username: str
+    two_factor_enabled: bool = False
+
+
+class OtpCode(BaseModel):
+    code: str = Field(min_length=6, max_length=6)
 
 
 class StatusPatch(BaseModel):
@@ -182,31 +192,139 @@ async def admin_login(req: LoginRequest, response: Response, request: Request):
     _check_lockout(key)
     if req.username != ADMIN_USERNAME or req.password != ADMIN_PASSWORD:
         _record_fail(key)
+        await audit_log("admin.login_failed", actor=req.username or "?", request=request, details={"reason": "bad_password"})
         raise HTTPException(status_code=401, detail="Invalid username or password")
+    # If 2FA is enabled, require a valid OTP before issuing a session.
+    sec_doc = await db.admin_security.find_one({"username": ADMIN_USERNAME})
+    two_factor_enabled = bool(sec_doc and sec_doc.get("enabled") and sec_doc.get("secret"))
+    if two_factor_enabled:
+        code = (req.otp or "").strip()
+        if not code or not code.isdigit() or len(code) != 6:
+            _record_fail(key)
+            await audit_log("admin.login_failed", actor=req.username, request=request, details={"reason": "otp_missing"})
+            raise HTTPException(status_code=401, detail="OTP required")
+        if not pyotp.TOTP(sec_doc["secret"], digits=6, interval=30).verify(code, valid_window=1):
+            _record_fail(key)
+            await audit_log("admin.login_failed", actor=req.username, request=request, details={"reason": "otp_invalid"})
+            raise HTTPException(status_code=401, detail="Invalid OTP")
     _clear_fails(key)
     token = create_token(req.username)
-    # Store as httpOnly cookie so JS (and XSS) can't read it
     response.set_cookie(
-        key=COOKIE_NAME,
-        value=token,
-        max_age=COOKIE_MAX_AGE,
-        httponly=True,
-        secure=True,
-        samesite="lax",
-        path="/",
+        key=COOKIE_NAME, value=token, max_age=COOKIE_MAX_AGE,
+        httponly=True, secure=True, samesite="lax", path="/",
     )
-    return LoginResponse(token=token, username=req.username)
+    await audit_log("admin.login_success", actor=req.username, request=request, details={"two_factor": two_factor_enabled})
+    return LoginResponse(token=token, username=req.username, two_factor_enabled=two_factor_enabled)
 
 
 @api_router.post("/admin/logout")
-async def admin_logout(response: Response):
+async def admin_logout(response: Response, request: Request, payload: dict = Depends(require_admin)):
     response.delete_cookie(COOKIE_NAME, path="/")
+    await audit_log("admin.logout", actor=payload.get("sub", "?"), request=request)
     return {"ok": True}
 
 
 @api_router.get("/admin/me")
 async def admin_me(payload: dict = Depends(require_admin)):
-    return {"username": payload.get("sub"), "role": payload.get("role")}
+    sec_doc = await db.admin_security.find_one({"username": ADMIN_USERNAME})
+    return {
+        "username": payload.get("sub"),
+        "role": payload.get("role"),
+        "two_factor_enabled": bool(sec_doc and sec_doc.get("enabled") and sec_doc.get("secret")),
+    }
+
+
+# ---- Audit log ----
+
+async def audit_log(action: str, actor: Optional[str] = None, request: Optional[Request] = None, details: Optional[dict] = None) -> None:
+    try:
+        ip = None
+        user_agent = None
+        if request is not None:
+            fwd = request.headers.get("x-forwarded-for")
+            ip = (fwd.split(",")[0].strip() if fwd else (request.client.host if request.client else None))
+            user_agent = request.headers.get("user-agent")
+        entry = {
+            "id": str(uuid.uuid4()),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "action": action,
+            "actor": actor or "anonymous",
+            "ip": ip,
+            "user_agent": user_agent,
+            "details": details or {},
+        }
+        await db.audit_log.insert_one(entry)
+    except Exception:
+        logger.exception("audit_log write failed")
+
+
+@api_router.get("/audit-log")
+async def get_audit_log(limit: int = 200, skip: int = 0, action: Optional[str] = None, _: dict = Depends(require_admin)):
+    limit = max(1, min(limit, 500))
+    skip = max(0, skip)
+    query = {"action": action} if action else {}
+    total = await db.audit_log.count_documents(query)
+    cursor = db.audit_log.find(query, {"_id": 0}).sort("timestamp", -1).skip(skip).limit(limit)
+    items = await cursor.to_list(length=limit)
+    return {"total": total, "items": items, "limit": limit, "skip": skip}
+
+
+# ---- Admin two-factor authentication (TOTP) ----
+
+TOTP_ISSUER = "Junior DPS Darbhanga"
+
+
+def _totp_qr_data_url(uri: str) -> str:
+    img = qrcode.make(uri)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+@api_router.get("/admin/2fa/status")
+async def totp_status(_: dict = Depends(require_admin)):
+    doc = await db.admin_security.find_one({"username": ADMIN_USERNAME})
+    return {"enabled": bool(doc and doc.get("enabled") and doc.get("secret"))}
+
+
+@api_router.post("/admin/2fa/setup")
+async def totp_setup(request: Request, payload: dict = Depends(require_admin)):
+    doc = await db.admin_security.find_one({"username": ADMIN_USERNAME})
+    if doc and doc.get("enabled"):
+        raise HTTPException(status_code=400, detail="2FA is already enabled. Disable it first to re-provision.")
+    secret = pyotp.random_base32()
+    uri = pyotp.TOTP(secret, digits=6, interval=30).provisioning_uri(name=ADMIN_USERNAME, issuer_name=TOTP_ISSUER)
+    await db.admin_security.update_one(
+        {"username": ADMIN_USERNAME},
+        {"$set": {"username": ADMIN_USERNAME, "secret": secret, "enabled": False}},
+        upsert=True,
+    )
+    await audit_log("admin.2fa_setup_started", actor=payload.get("sub", "?"), request=request)
+    return {"secret": secret, "otpauth_uri": uri, "qr_data_url": _totp_qr_data_url(uri), "issuer": TOTP_ISSUER}
+
+
+@api_router.post("/admin/2fa/enable")
+async def totp_enable(body: OtpCode, request: Request, payload: dict = Depends(require_admin)):
+    doc = await db.admin_security.find_one({"username": ADMIN_USERNAME})
+    if not doc or not doc.get("secret"):
+        raise HTTPException(status_code=400, detail="Run setup first.")
+    if not pyotp.TOTP(doc["secret"], digits=6, interval=30).verify(body.code, valid_window=1):
+        raise HTTPException(status_code=400, detail="Invalid or expired code.")
+    await db.admin_security.update_one({"username": ADMIN_USERNAME}, {"$set": {"enabled": True}})
+    await audit_log("admin.2fa_enabled", actor=payload.get("sub", "?"), request=request)
+    return {"ok": True, "enabled": True}
+
+
+@api_router.post("/admin/2fa/disable")
+async def totp_disable(body: OtpCode, request: Request, payload: dict = Depends(require_admin)):
+    doc = await db.admin_security.find_one({"username": ADMIN_USERNAME})
+    if not doc or not doc.get("enabled") or not doc.get("secret"):
+        raise HTTPException(status_code=400, detail="2FA is not enabled.")
+    if not pyotp.TOTP(doc["secret"], digits=6, interval=30).verify(body.code, valid_window=1):
+        raise HTTPException(status_code=400, detail="Invalid code. Provide the current authenticator code to disable.")
+    await db.admin_security.delete_one({"username": ADMIN_USERNAME})
+    await audit_log("admin.2fa_disabled", actor=payload.get("sub", "?"), request=request)
+    return {"ok": True, "enabled": False}
 
 
 # ---- Enquiries ----
@@ -333,12 +451,13 @@ async def _send_enquiry_notifications(enquiry: "Enquiry") -> dict:
 
 
 @api_router.post("/enquiries", response_model=Enquiry)
-async def create_enquiry(payload: EnquiryCreate):
+async def create_enquiry(payload: EnquiryCreate, request: Request):
     enquiry = Enquiry(**payload.dict())
     doc = enquiry.dict()
     await db.enquiries.insert_one(doc)
     # Fire notifications in background — do not block user response.
     asyncio.create_task(_send_enquiry_notifications(enquiry))
+    await audit_log("enquiry.created", actor=enquiry.email or "public", request=request, details={"id": enquiry.id, "name": enquiry.name, "grade": enquiry.grade})
     return enquiry
 
 
@@ -358,18 +477,20 @@ async def list_enquiries(_: dict = Depends(require_admin)):
 
 
 @api_router.patch("/enquiries/{enquiry_id}")
-async def update_enquiry_status(enquiry_id: str, patch: StatusPatch, _: dict = Depends(require_admin)):
+async def update_enquiry_status(enquiry_id: str, patch: StatusPatch, request: Request, payload: dict = Depends(require_admin)):
     res = await db.enquiries.update_one({"id": enquiry_id}, {"$set": {"status": patch.status}})
     if res.matched_count == 0:
         raise HTTPException(status_code=404, detail="Not found")
+    await audit_log("enquiry.status_updated", actor=payload.get("sub", "?"), request=request, details={"id": enquiry_id, "status": patch.status})
     return {"ok": True}
 
 
 @api_router.delete("/enquiries/{enquiry_id}")
-async def delete_enquiry(enquiry_id: str, _: dict = Depends(require_admin)):
+async def delete_enquiry(enquiry_id: str, request: Request, payload: dict = Depends(require_admin)):
     res = await db.enquiries.delete_one({"id": enquiry_id})
     if res.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Not found")
+    await audit_log("enquiry.deleted", actor=payload.get("sub", "?"), request=request, details={"id": enquiry_id})
     return {"ok": True}
 
 
@@ -897,7 +1018,7 @@ async def get_content():
 
 
 @api_router.put("/content/{section}")
-async def update_content(section: str, payload: ContentUpdate, _: dict = Depends(require_admin)):
+async def update_content(section: str, payload: ContentUpdate, request: Request, admin: dict = Depends(require_admin)):
     if section not in DEFAULT_CONTENT:
         raise HTTPException(status_code=400, detail=f"Unknown section: {section}")
     await db.content.update_one(
@@ -905,11 +1026,12 @@ async def update_content(section: str, payload: ContentUpdate, _: dict = Depends
         {"$set": {"section": section, "data": payload.data}},
         upsert=True,
     )
+    await audit_log(f"content.save.{section}", actor=admin.get("sub", "?"), request=request, details={"section": section})
     return {"ok": True, "section": section}
 
 
 @api_router.post("/content/{section}/reset")
-async def reset_content(section: str, _: dict = Depends(require_admin)):
+async def reset_content(section: str, request: Request, admin: dict = Depends(require_admin)):
     if section not in DEFAULT_CONTENT:
         raise HTTPException(status_code=400, detail="Unknown section")
     await db.content.update_one(
@@ -917,6 +1039,7 @@ async def reset_content(section: str, _: dict = Depends(require_admin)):
         {"$set": {"section": section, "data": DEFAULT_CONTENT[section]}},
         upsert=True,
     )
+    await audit_log(f"content.reset.{section}", actor=admin.get("sub", "?"), request=request, details={"section": section})
     return {"ok": True}
 
 
