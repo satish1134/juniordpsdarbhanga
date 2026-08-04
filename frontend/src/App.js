@@ -3,7 +3,6 @@ import "./App.css";
 import { BrowserRouter, Routes, Route, useLocation, useNavigate, Outlet } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
-import AdminFloatingLink from "./components/AdminFloatingLink";
 import { Toaster } from "./components/ui/toaster";
 import { ArrowUp } from "lucide-react";
 import HomePage from "./pages/HomePage";
@@ -16,6 +15,7 @@ import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
 import { ContentProvider } from "./lib/ContentContext";
 import ThemeVars from "./components/ThemeVars";
+import AdminAccessHotkey from "./components/AdminAccessHotkey";
 import { ShieldCheck, FileText } from "lucide-react";
 
 const PublicLayout = () => {
@@ -57,7 +57,7 @@ const PublicLayout = () => {
       <Navbar onEnquiry={scrollToEnquiry} />
       <Outlet context={outletCtx} />
       <Footer />
-      <AdminFloatingLink />
+      <AdminAccessHotkey />
       {showTop && (
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}

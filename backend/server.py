@@ -19,6 +19,7 @@ import pyotp
 import qrcode
 import base64
 import io
+import bcrypt
 
 
 ROOT_DIR = Path(__file__).parent
@@ -110,6 +111,11 @@ class OtpCode(BaseModel):
     code: str = Field(min_length=6, max_length=6)
 
 
+class PasswordChange(BaseModel):
+    current_password: str = Field(min_length=1, max_length=200)
+    new_password: str = Field(min_length=10, max_length=200)
+
+
 class StatusPatch(BaseModel):
     status: str
 
@@ -186,11 +192,34 @@ def _clear_fails(key: str):
     LOGIN_FAILS.pop(key, None)
 
 
+def _hash_password(pw: str) -> str:
+    return bcrypt.hashpw(pw.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+
+
+def _verify_password(pw: str, hashed: str) -> bool:
+    try:
+        return bcrypt.checkpw(pw.encode("utf-8"), hashed.encode("utf-8"))
+    except Exception:
+        return False
+
+
+async def _check_admin_password(username: str, password: str) -> bool:
+    """Verify admin password. Prefers DB-stored bcrypt hash if present; falls
+    back to the .env ADMIN_PASSWORD (initial bootstrap)."""
+    if username != ADMIN_USERNAME:
+        return False
+    doc = await db.admin_security.find_one({"username": ADMIN_USERNAME})
+    stored_hash = doc.get("password_hash") if doc else None
+    if stored_hash:
+        return _verify_password(password, stored_hash)
+    return password == ADMIN_PASSWORD
+
+
 @api_router.post("/admin/login", response_model=LoginResponse)
 async def admin_login(req: LoginRequest, response: Response, request: Request):
     key = _client_key(req, request)
     _check_lockout(key)
-    if req.username != ADMIN_USERNAME or req.password != ADMIN_PASSWORD:
+    if req.username != ADMIN_USERNAME or not await _check_admin_password(req.username, req.password):
         _record_fail(key)
         await audit_log("admin.login_failed", actor=req.username or "?", request=request, details={"reason": "bad_password"})
         raise HTTPException(status_code=401, detail="Invalid username or password")
@@ -322,9 +351,29 @@ async def totp_disable(body: OtpCode, request: Request, payload: dict = Depends(
         raise HTTPException(status_code=400, detail="2FA is not enabled.")
     if not pyotp.TOTP(doc["secret"], digits=6, interval=30).verify(body.code, valid_window=1):
         raise HTTPException(status_code=400, detail="Invalid code. Provide the current authenticator code to disable.")
-    await db.admin_security.delete_one({"username": ADMIN_USERNAME})
+    await db.admin_security.update_one({"username": ADMIN_USERNAME}, {"$unset": {"secret": "", "enabled": ""}})
     await audit_log("admin.2fa_disabled", actor=payload.get("sub", "?"), request=request)
     return {"ok": True, "enabled": False}
+
+
+@api_router.post("/admin/password/change")
+async def change_password(body: PasswordChange, request: Request, payload: dict = Depends(require_admin)):
+    username = payload.get("sub") or ADMIN_USERNAME
+    if not await _check_admin_password(username, body.current_password):
+        await audit_log("admin.password_change_failed", actor=username, request=request, details={"reason": "bad_current"})
+        raise HTTPException(status_code=400, detail="Current password is incorrect.")
+    if body.current_password == body.new_password:
+        raise HTTPException(status_code=400, detail="New password must be different from the current password.")
+    if len(body.new_password) < 10:
+        raise HTTPException(status_code=400, detail="New password must be at least 10 characters.")
+    new_hash = _hash_password(body.new_password)
+    await db.admin_security.update_one(
+        {"username": ADMIN_USERNAME},
+        {"$set": {"username": ADMIN_USERNAME, "password_hash": new_hash}},
+        upsert=True,
+    )
+    await audit_log("admin.password_changed", actor=username, request=request)
+    return {"ok": True}
 
 
 # ---- Enquiries ----

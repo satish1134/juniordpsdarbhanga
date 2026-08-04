@@ -5,54 +5,51 @@ Build a revised and advanced website for https://www.juniordpsdarbhanga.com. Pix
 
 ## Architecture
 - **Frontend**: React + TailwindCSS + shadcn/ui + `ContentContext`. Runtime **ThemeVars** re-skins the site and auto-switches on festivals.
-- **Backend**: FastAPI + MongoDB (Motor). HTTPOnly cookie auth + TOTP 2FA. Resend for email. Security-hardened.
+- **Backend**: FastAPI + MongoDB (Motor). HTTPOnly cookie auth + optional TOTP 2FA. bcrypt password hashes with env fallback. Resend for email. Security-hardened middleware.
 - **CMS**: `content` collection stores `{section, data}` docs, falls back to `DEFAULT_CONTENT` seed.
 
 ## Completed
 - Multi-page site with full Admin CMS
 - Editable sections: Mission/Vision/Purpose, Awards, Transport, Brochure, Careers
-- Admission enquiry email alerts via Resend with editor
+- Resend email alerts for admission enquiries
 - Theme Colors editor — 7 presets + 8 custom slots + seasonal auto-swap
 - Security hardening — HSTS, CSP, XFO, nosniff, strict CORS, brute-force lockout, robots.txt
-- **Feb 2026 (this iteration)** TOTP 2FA + Admin Audit Log
+- TOTP 2FA + Admin Audit Log
+- **Feb 2026 (this iteration)** Password change + hidden admin access
 
-## TOTP 2FA (this iteration)
-- `pyotp` + `qrcode[pil]` backend, `qrcode.react` frontend
-- MongoDB `admin_security` collection stores `{username, secret, enabled}`
-- Endpoints: `GET /api/admin/2fa/status`, `POST /api/admin/2fa/setup`, `POST /api/admin/2fa/enable`, `POST /api/admin/2fa/disable`
-- Login (`POST /api/admin/login`) accepts optional `otp`; if 2FA enabled, returns 401 "OTP required" without one, 401 "Invalid OTP" for wrong codes
-- Login UI on `AdminLogin.jsx` shows a 6-digit input when the backend requests OTP
-- Setup UI in Admin → Security tab: QR code + manual secret + verify input
-- Disable requires the current authenticator code
-- End-to-end verified: enable → login-without-OTP 401 → login-with-OTP 200 → disable
+## This iteration
+### Admin password change (owner)
+- `POST /api/admin/password/change` (admin-only) — accepts `{current_password, new_password}`
+- Minimum length 10; must differ from current
+- Stores bcrypt hash in `admin_security.password_hash`; login checks DB first, env fallback second
+- Frontend: Admin → Security → **Change password** block with current-password verification, dual show/hide eye toggles, live strength meter, confirm-password validation
+- Audit events: `admin.password_changed`, `admin.password_change_failed`
+- Verified end-to-end: wrong current → 400, right → 200, old password no longer logs in, same-password rejected
 
-## Audit Log (this iteration)
-- MongoDB `audit_log` collection stores `{id, timestamp, action, actor, ip, user_agent, details}`
-- Helper `audit_log(action, actor, request, details)` records every important admin/user action
-- Instrumented events: `admin.login_success`, `admin.login_failed`, `admin.logout`, `admin.2fa_setup_started`, `admin.2fa_enabled`, `admin.2fa_disabled`, `enquiry.created`, `enquiry.status_updated`, `enquiry.deleted`, `content.save.{section}`, `content.reset.{section}`
-- `GET /api/audit-log?limit&skip&action` returns paginated events (admin-only)
-- Admin → Audit Log tab shows events in a searchable table with action-filter chips, colored badges, pagination, refresh button
+### Hidden Staff Login (bottom-right floater removed)
+- `AdminFloatingLink.jsx` deleted entirely — the public site no longer shows any "Edit Site" / "Staff Login" pill
+- New `AdminAccessHotkey.jsx` mounts on every public page:
+  - Silent (renders nothing)
+  - `Alt+Shift+A` shortcut → jumps signed-in admins to `/admin`, everyone else to `/admin/login`
+- `robots.txt` already disallows `/admin/*` so search engines don't index the console
 
 ## Test Credentials
-See `/app/memory/test_credentials.md` — admin/admin123. TOTP secret is generated in-app; enable via Admin → Security.
+See `/app/memory/test_credentials.md`.
 
 ## Backlog (P1 → P2)
 - **P1** Populate CBSE Affiliation No.
 - **P1** Verify domain at resend.com/domains
-- **P2** Refactor ContentEditor.jsx into sub-editors
-- **P2** Move brute-force store from in-memory to Redis for multi-worker setups
-- **P2** Export audit-log to CSV, retention/pruning policy
-- **P2** Backup recovery codes for lost authenticator
+- **P2** Recovery codes for lost authenticator
+- **P2** CSV export of audit log with retention policy
+- **P2** Refactor ContentEditor.jsx into per-section sub-editors
 
 ## Key Files
-- `/app/backend/server.py` — all routes + SecurityHeadersMiddleware + TOTP endpoints + audit_log helper
-- `/app/frontend/src/pages/AdminLogin.jsx` — OTP prompt on 401 "OTP required"
-- `/app/frontend/src/pages/AdminDashboard.jsx` — Security + Audit Log tabs
-- `/app/frontend/src/components/TwoFactorPanel.jsx` — QR + enable/disable UI
-- `/app/frontend/src/components/AuditLogPanel.jsx` — event table with filters + pagination
-- `/app/frontend/src/lib/api.js` — 2FA + audit APIs
+- `/app/backend/server.py` — `_hash_password`, `_verify_password`, `_check_admin_password`, `/admin/password/change`
+- `/app/frontend/src/components/TwoFactorPanel.jsx` — 2FA + password change (via `PasswordChangeBlock`)
+- `/app/frontend/src/components/AdminAccessHotkey.jsx` — invisible Alt+Shift+A trigger
+- `/app/frontend/src/App.js` — mounts hotkey, removed old floater
 
 ## Notes for Next Agent
-- TOTP secret is stored plaintext in Mongo (single admin, MVP). For higher security, use client-side field encryption (CSFLE) — see playbook.
-- `valid_window=1` is used for OTP verification (accepts adjacent 30 s windows) to smooth over clock drift; tighten to 0 if you want stricter.
-- Audit log is unbounded — add a TTL index on `timestamp` (e.g., 180 days) once volume warrants.
+- bcrypt round=12 default; upgrade with `bcrypt.gensalt(rounds=14)` if compute allows.
+- To reset admin to env password: clear `admin_security.password_hash` in Mongo.
+- The Alt+Shift+A hotkey is captured on `keydown` at the window level — it works on every public page.

@@ -21,6 +21,7 @@ export const twofaStatus = () => api.get("/admin/2fa/status");
 export const twofaSetup = () => api.post("/admin/2fa/setup");
 export const twofaEnable = (code) => api.post("/admin/2fa/enable", { code });
 export const twofaDisable = (code) => api.post("/admin/2fa/disable", { code });
+export const changeAdminPassword = (current_password, new_password) => api.post("/admin/password/change", { current_password, new_password });
 export const fetchAuditLog = ({ limit = 100, skip = 0, action } = {}) => api.get("/audit-log", { params: { limit, skip, ...(action ? { action } : {}) } });
 export const listEnquiries = () => api.get("/enquiries");
 export const updateEnquiryStatus = (id, status) => api.patch(`/enquiries/${id}`, { status });

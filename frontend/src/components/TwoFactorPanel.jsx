@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { ShieldCheck, ShieldAlert, Loader2, CheckCircle2, Copy } from "lucide-react";
+import { ShieldCheck, ShieldAlert, Loader2, CheckCircle2, Copy, KeyRound, Eye, EyeOff } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
-import { twofaStatus, twofaSetup, twofaEnable, twofaDisable } from "../lib/api";
+import { twofaStatus, twofaSetup, twofaEnable, twofaDisable, changeAdminPassword } from "../lib/api";
 import { useToast } from "../hooks/use-toast";
 
 const TwoFactorPanel = () => {
@@ -162,6 +162,141 @@ const TwoFactorPanel = () => {
           </div>
         </div>
       )}
+
+      <PasswordChangeBlock />
+    </div>
+  );
+};
+
+const PasswordChangeBlock = () => {
+  const { toast } = useToast();
+  const [form, setForm] = useState({ current: "", next: "", confirm: "" });
+  const [busy, setBusy] = useState(false);
+  const [show, setShow] = useState({ current: false, next: false });
+
+  const submit = async () => {
+    if (!form.current || !form.next) {
+      toast({ title: "Fill in all fields", description: "Enter the current password and the new one." });
+      return;
+    }
+    if (form.next.length < 10) {
+      toast({ title: "Password too short", description: "Use at least 10 characters." });
+      return;
+    }
+    if (form.next !== form.confirm) {
+      toast({ title: "Passwords don't match", description: "The confirmation doesn't match the new password." });
+      return;
+    }
+    setBusy(true);
+    try {
+      await changeAdminPassword(form.current, form.next);
+      toast({ title: "Password updated", description: "Use the new password on your next sign-in." });
+      setForm({ current: "", next: "", confirm: "" });
+    } catch (err) {
+      toast({ title: "Could not change password", description: err?.response?.data?.detail || err.message });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const strength = (() => {
+    const p = form.next;
+    if (!p) return null;
+    let score = 0;
+    if (p.length >= 10) score++;
+    if (p.length >= 14) score++;
+    if (/[A-Z]/.test(p) && /[a-z]/.test(p)) score++;
+    if (/[0-9]/.test(p)) score++;
+    if (/[^A-Za-z0-9]/.test(p)) score++;
+    return score; // 0-5
+  })();
+
+  return (
+    <div className="mt-10 pt-8 border-t border-[#0a5f3d]/10">
+      <div className="flex items-start gap-4 mb-4">
+        <div className="w-12 h-12 rounded-2xl bg-[#c99f3b]/15 flex items-center justify-center">
+          <KeyRound className="w-6 h-6 text-[#8a6b1e]" />
+        </div>
+        <div>
+          <h3 className="font-display text-xl font-bold text-[#0a3d29]">Change password</h3>
+          <p className="text-[13.5px] text-[#1c2a24]/65 mt-1 max-w-xl">Choose a strong password — at least 10 characters, ideally with a mix of letters, numbers and symbols. You'll sign in with the new password from next time.</p>
+        </div>
+      </div>
+
+      <div className="grid md:grid-cols-2 gap-4 max-w-2xl">
+        <div className="md:col-span-2">
+          <label className="text-[11px] tracking-[0.25em] uppercase text-[#0a5f3d] font-semibold">Current password</label>
+          <div className="mt-2 relative">
+            <Input
+              type={show.current ? "text" : "password"}
+              value={form.current}
+              onChange={(e) => setForm({ ...form, current: e.target.value })}
+              className="h-11 rounded-xl pr-11"
+              placeholder="Enter your current password"
+              data-testid="password-current"
+              autoComplete="current-password"
+            />
+            <button type="button" onClick={() => setShow((s) => ({ ...s, current: !s.current }))}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#1c2a24]/50 hover:text-[#0a3d29]">
+              {show.current ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label className="text-[11px] tracking-[0.25em] uppercase text-[#0a5f3d] font-semibold">New password</label>
+          <div className="mt-2 relative">
+            <Input
+              type={show.next ? "text" : "password"}
+              value={form.next}
+              onChange={(e) => setForm({ ...form, next: e.target.value })}
+              className="h-11 rounded-xl pr-11"
+              placeholder="At least 10 characters"
+              data-testid="password-new"
+              autoComplete="new-password"
+            />
+            <button type="button" onClick={() => setShow((s) => ({ ...s, next: !s.next }))}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#1c2a24]/50 hover:text-[#0a3d29]">
+              {show.next ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+          </div>
+          {strength !== null && (
+            <div className="mt-2 flex items-center gap-1.5">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <span key={n} className={`h-1.5 flex-1 rounded-full ${n <= strength ? (strength <= 2 ? "bg-red-400" : strength <= 3 ? "bg-[#c99f3b]" : "bg-[#0a5f3d]") : "bg-[#0a5f3d]/10"}`} />
+              ))}
+              <span className="text-[11px] font-semibold text-[#1c2a24]/60 ml-2 min-w-[64px]">
+                {strength <= 2 ? "Weak" : strength <= 3 ? "Good" : strength <= 4 ? "Strong" : "Excellent"}
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div>
+          <label className="text-[11px] tracking-[0.25em] uppercase text-[#0a5f3d] font-semibold">Confirm new password</label>
+          <Input
+            type={show.next ? "text" : "password"}
+            value={form.confirm}
+            onChange={(e) => setForm({ ...form, confirm: e.target.value })}
+            className="mt-2 h-11 rounded-xl"
+            placeholder="Retype the new password"
+            data-testid="password-confirm"
+            autoComplete="new-password"
+          />
+          {form.confirm && form.confirm !== form.next && (
+            <div className="mt-1 text-[11.5px] text-red-600">Passwords don't match yet.</div>
+          )}
+        </div>
+      </div>
+
+      <Button
+        onClick={submit}
+        disabled={busy || !form.current || !form.next || form.next !== form.confirm || form.next.length < 10}
+        className="mt-5 bg-[#0a5f3d] hover:bg-[#084a30] text-[#fff9e6] rounded-full h-11 px-6 font-semibold"
+        data-testid="password-change-submit"
+      >
+        {busy ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Updating…</> : "Update password"}
+      </Button>
     </div>
   );
 };
