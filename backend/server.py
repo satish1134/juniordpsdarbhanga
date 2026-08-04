@@ -2,6 +2,7 @@ from fastapi import FastAPI, APIRouter, HTTPException, Depends, status, Request,
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
+from starlette.middleware.base import BaseHTTPMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
@@ -11,6 +12,7 @@ from pydantic import BaseModel, Field, EmailStr
 from typing import List, Optional, Any, Union
 import uuid
 from datetime import datetime, timedelta, timezone
+from collections import deque
 import jwt
 import resend
 
@@ -35,7 +37,23 @@ SENDER_EMAIL = os.environ.get("SENDER_EMAIL", "onboarding@resend.dev")
 if RESEND_API_KEY:
     resend.api_key = RESEND_API_KEY
 
-app = FastAPI()
+# Allowed CORS origins — comma-separated in ALLOWED_ORIGINS env, plus the current preview URL.
+_env_origins = [o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "").split(",") if o.strip()]
+_default_origins = [
+    "http://localhost:3000",
+    "https://dps-redesign-hub.preview.emergentagent.com",
+    "https://www.juniordpsdarbhanga.com",
+    "https://juniordpsdarbhanga.com",
+]
+ALLOWED_ORIGINS = list({*_env_origins, *_default_origins})
+
+# Brute-force protection: track failed login timestamps per username (in-memory).
+LOGIN_FAILS: dict = {}
+LOGIN_MAX_ATTEMPTS = 5
+LOGIN_WINDOW_SEC = 15 * 60  # 15 minutes
+
+
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 api_router = APIRouter(prefix="/api")
 
 security = HTTPBearer(auto_error=False)
@@ -126,11 +144,46 @@ async def root():
     return {"message": "Junior DPS Darbhanga API"}
 
 
-# Admin login
+# Admin login (with brute-force protection)
+def _client_key(req: LoginRequest, request: Request) -> str:
+    ip = request.client.host if request and request.client else "unknown"
+    return f"{req.username}:{ip}"
+
+
+def _check_lockout(key: str):
+    now = datetime.now(timezone.utc).timestamp()
+    q = LOGIN_FAILS.get(key)
+    if not q:
+        return
+    # Drop old entries outside window
+    while q and now - q[0] > LOGIN_WINDOW_SEC:
+        q.popleft()
+    if len(q) >= LOGIN_MAX_ATTEMPTS:
+        retry_after = int(LOGIN_WINDOW_SEC - (now - q[0]))
+        raise HTTPException(
+            status_code=429,
+            detail=f"Too many failed login attempts. Try again in {max(retry_after, 30)} seconds.",
+            headers={"Retry-After": str(max(retry_after, 30))},
+        )
+
+
+def _record_fail(key: str):
+    q = LOGIN_FAILS.setdefault(key, deque(maxlen=LOGIN_MAX_ATTEMPTS + 2))
+    q.append(datetime.now(timezone.utc).timestamp())
+
+
+def _clear_fails(key: str):
+    LOGIN_FAILS.pop(key, None)
+
+
 @api_router.post("/admin/login", response_model=LoginResponse)
-async def admin_login(req: LoginRequest, response: Response):
+async def admin_login(req: LoginRequest, response: Response, request: Request):
+    key = _client_key(req, request)
+    _check_lockout(key)
     if req.username != ADMIN_USERNAME or req.password != ADMIN_PASSWORD:
+        _record_fail(key)
         raise HTTPException(status_code=401, detail="Invalid username or password")
+    _clear_fails(key)
     token = create_token(req.username)
     # Store as httpOnly cookie so JS (and XSS) can't read it
     response.set_cookie(
@@ -916,12 +969,57 @@ async def seed_news():
 
 app.include_router(api_router)
 
+# ---------- Security headers middleware ----------
+class SecurityHeadersMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request: Request, call_next):
+        response = await call_next(request)
+        # Force HTTPS for one year (with preload) — safe because Kubernetes ingress terminates TLS.
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains; preload"
+        # Prevent MIME sniffing
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        # Clickjacking protection
+        response.headers["X-Frame-Options"] = "DENY"
+        # Reasonable referrer policy
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        # Cross-origin resource protections
+        response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
+        # Restrict powerful browser APIs by default
+        response.headers["Permissions-Policy"] = (
+            "camera=(), microphone=(), geolocation=(), payment=(), usb=(), "
+            "magnetometer=(), gyroscope=(), accelerometer=(), interest-cohort=()"
+        )
+        # Content Security Policy — the frontend is a React SPA. Backend only serves JSON so
+        # inline scripts are moot; we still keep a strict frame-ancestors + object-src none.
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; "
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+            "font-src 'self' https://fonts.gstatic.com data:; "
+            "img-src 'self' data: blob: https:; "
+            "media-src 'self' data: blob: https:; "
+            "connect-src 'self' https:; "
+            "frame-ancestors 'none'; "
+            "base-uri 'self'; "
+            "form-action 'self'; "
+            "object-src 'none'"
+        )
+        # Hide server implementation details
+        response.headers["Server"] = "jdps-web"
+        if "X-Powered-By" in response.headers:
+            del response.headers["X-Powered-By"]
+        return response
+
+
+app.add_middleware(SecurityHeadersMiddleware)
+
+# ---------- CORS (restricted) ----------
 app.add_middleware(
     CORSMiddleware,
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_origin_regex=r".*",  # any origin, but paired with credentials this reflects the request origin
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization", "X-Requested-With", "Accept"],
+    max_age=600,
 )
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
