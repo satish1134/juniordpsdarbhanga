@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { navLinks } from "../mock";
 import { useContent } from "../lib/ContentContext";
 import { LOGO_BOX_PX, LOGO_ICON_PX, NAME_SIZE_PX, TAGLINE_SIZE_PX, LOGO_RADIUS_CLASS, fontFamilyFor, pick } from "../lib/displaySizes";
-import { Facebook, Instagram, Youtube, Linkedin, Twitter, MessageCircle, GraduationCap, MapPin, Phone, Mail, LockKeyhole } from "lucide-react";
+import { Facebook, Instagram, Youtube, Linkedin, Twitter, MessageCircle, GraduationCap, MapPin, Phone, Mail } from "lucide-react";
 
 const Footer = () => {
   const { content } = useContent();
@@ -143,13 +143,6 @@ const Footer = () => {
             <Link to="/privacy" className="hover:text-[#c99f3b] transition">Privacy Policy</Link>
             <Link to="/terms" className="hover:text-[#c99f3b] transition">Terms of Use</Link>
             <a href="#" className="hover:text-[#c99f3b] transition">Sitemap</a>
-            <Link
-              to="/admin/login"
-              className="flex items-center gap-1.5 text-[#c99f3b] hover:text-[#fff9e6] transition font-semibold"
-              title="Staff — edit website content"
-            >
-              <LockKeyhole className="w-3.5 h-3.5" /> Staff Login
-            </Link>
           </div>
         </div>
       </div>
