@@ -34,7 +34,7 @@ const AwardsSection = () => {
         <div className="mt-14 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {items.map((a, i) => (
             <article
-              key={i}
+              key={`${a.title || "award"}-${a.year || i}`}
               data-testid={`award-card-${i}`}
               className="lift bg-white border border-[#0a5f3d]/10 rounded-3xl overflow-hidden flex flex-col"
             >

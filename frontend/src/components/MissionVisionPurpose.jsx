@@ -46,7 +46,7 @@ const MissionVisionPurpose = () => {
             const Icon = iconFor(c.kind);
             return (
               <article
-                key={i}
+                key={c.title || `${c.kind || "card"}-${i}`}
                 data-testid={`mvp-card-${i}`}
                 className="lift bg-white border border-[#0a5f3d]/10 rounded-[28px] p-8 relative group"
               >

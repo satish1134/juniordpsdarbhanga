@@ -38,7 +38,7 @@ const Curriculum = () => {
           <div className="lg:col-span-1 space-y-2">
             {classes.map((c, i) => (
               <button
-                key={i}
+                key={c.grade || `class-${i}`}
                 onClick={() => setOpenIdx(i)}
                 data-testid={`curriculum-tab-${i}`}
                 className={`w-full text-left px-5 py-4 rounded-2xl border transition-all ${

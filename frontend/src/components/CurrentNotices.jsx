@@ -37,7 +37,7 @@ const CurrentNotices = () => {
         <div className="grid md:grid-cols-2 gap-4">
           {shown.map((n, i) => (
             <article
-              key={i}
+              key={`${n.title || "notice"}-${n.date || i}`}
               data-testid={`notice-card-${i}`}
               className={`relative rounded-3xl border p-6 flex flex-col gap-3 transition-all hover:-translate-y-0.5 ${
                 n.urgent
