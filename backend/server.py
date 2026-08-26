@@ -46,7 +46,7 @@ if RESEND_API_KEY:
 _env_origins = [o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "").split(",") if o.strip()]
 _default_origins = [
     "http://localhost:3000",
-    "https://dps-redesign-hub.preview.emergentagent.com",
+    "https://juniordpsdarbhanga.vercel.app",
     "https://www.juniordpsdarbhanga.com",
     "https://juniordpsdarbhanga.com",
 ]
