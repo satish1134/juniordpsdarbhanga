@@ -45,7 +45,6 @@ if RESEND_API_KEY:
 # Allowed CORS origins — comma-separated in ALLOWED_ORIGINS env, plus the current preview URL.
 _env_origins = [o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "").split(",") if o.strip()]
 _default_origins = [
-    "http://localhost:3000",
     "https://juniordpsdarbhanga.vercel.app",
     "https://www.juniordpsdarbhanga.com",
     "https://juniordpsdarbhanga.com",
