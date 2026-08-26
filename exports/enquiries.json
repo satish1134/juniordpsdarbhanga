@@ -1,0 +1,82 @@
+[
+  {
+    "name": "Rajesh Kumar",
+    "email": "rajesh.kumar@example.com",
+    "phone": "+91 9876543210",
+    "grade": "Class V",
+    "message": "Interested in admission for my child for the upcoming academic year",
+    "id": "1cec5890-689e-46c3-9a31-d7d0f78fa17d",
+    "status": "new",
+    "created_at": "2026-07-31 04:37:04.185000"
+  },
+  {
+    "name": "Priya Sharma",
+    "email": "priya.sharma@example.com",
+    "phone": "+91 9876543210",
+    "grade": "Class III",
+    "message": "I would like to know about the admission process for my daughter",
+    "id": "ea41d693-5cdd-4bc7-a93b-42ef84f0fc4d",
+    "status": "new",
+    "created_at": "2026-07-31 06:27:32.972000"
+  },
+  {
+    "name": "Priya Sharma",
+    "email": "priya.sharma@example.com",
+    "phone": "+91 9876543210",
+    "grade": "Class III",
+    "message": "I would like to know about the admission process for my daughter",
+    "id": "f0922ded-92e9-4287-ab0a-40488a37aba0",
+    "status": "new",
+    "created_at": "2026-07-31 06:28:18.801000"
+  },
+  {
+    "name": "CHANDAN KUMAR",
+    "email": "chandank950@gmail.com",
+    "phone": "8210390645",
+    "grade": "UKG",
+    "message": "I am looking for admission in class UKG",
+    "id": "45486436-b085-4313-bb81-8212ead5e8e3",
+    "status": "new",
+    "created_at": "2026-07-31 06:42:23.865000"
+  },
+  {
+    "name": "Test Parent",
+    "email": "parent@example.com",
+    "phone": "+919999999999",
+    "grade": "Grade 3",
+    "message": "Interested in admission for my daughter in 2026 session.",
+    "id": "fe4d356b-0e87-470a-bf2b-4d335b286dcb",
+    "status": "new",
+    "created_at": "2026-08-03 15:39:23.583000"
+  },
+  {
+    "name": "Priya Sharma",
+    "email": "priya@example.com",
+    "phone": "+919876543210",
+    "grade": "Grade 5",
+    "message": "Please share details about admissions for the 2026 session.",
+    "id": "c5a21b72-ebf5-4b7b-8197-bbf7ac56204e",
+    "status": "new",
+    "created_at": "2026-08-03 15:41:10.732000"
+  },
+  {
+    "name": "chandan",
+    "email": "chandank950@gmail.com",
+    "phone": "8210390645",
+    "grade": "Class V",
+    "message": "want to take admission",
+    "id": "e66bd6c7-b61c-49de-aa05-7748ca116afd",
+    "status": "new",
+    "created_at": "2026-08-03 15:44:24.414000"
+  },
+  {
+    "name": "TEST_Playwright",
+    "email": "test_pw@example.com",
+    "phone": "9999900000",
+    "grade": "Class II",
+    "message": "Automated regression test",
+    "id": "2910d8cb-7320-4ef3-982c-9a83c53f8c2a",
+    "status": "new",
+    "created_at": "2026-08-07 19:54:13.581000"
+  }
+]

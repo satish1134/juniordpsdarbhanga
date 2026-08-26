@@ -1,0 +1,35 @@
+[
+  {
+    "title": "Admissions open for Session 2025-26",
+    "excerpt": "Registrations now open for PLAY to Class IX. Limited seats available — apply early to secure your child's future.",
+    "body": "Junior DPS Darbhanga is now accepting applications for the academic session 2025-26. Interested parents can visit our campus between 9 AM and 2 PM on all working days, or fill out the online enquiry form for a callback.",
+    "tag": "Admissions",
+    "date": "12 Jul 2025",
+    "cover_image": "https://images.unsplash.com/photo-1524069290683-0457abfe42c3?crop=entropy&cs=srgb&fm=jpg&w=1200&q=80",
+    "published": true,
+    "id": "7a28d8cc-b48f-46fc-9664-a7c7ad9f2346",
+    "created_at": "2026-07-31 03:57:44.580000"
+  },
+  {
+    "title": "Our students shine at CBSE Region-level Science Fair",
+    "excerpt": "Three of our senior students bagged medals at the CBSE regional science exhibition held in Patna.",
+    "body": "We are proud to announce that Aarav, Sneha and Rohan of Class IX have won gold, silver and bronze medals respectively at the CBSE regional science exhibition. Their working model on solar-powered rural irrigation was appreciated by the chief guest.",
+    "tag": "Achievement",
+    "date": "28 Jun 2025",
+    "cover_image": "https://images.pexels.com/photos/18471527/pexels-photo-18471527.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "published": true,
+    "id": "bf626ba7-5a3a-4306-85aa-823e02b8c04f",
+    "created_at": "2026-07-31 03:57:44.591000"
+  },
+  {
+    "title": "Summer Reading Challenge launched",
+    "excerpt": "An 8-week reading marathon with rewards, book clubs and author interactions for students of all ages.",
+    "body": "Books open doors. Our new Summer Reading Challenge runs from 15 June to 10 August 2025, with grade-wise reading lists, weekly book clubs and a live session with a bestselling children's author.",
+    "tag": "Event",
+    "date": "14 Jun 2025",
+    "cover_image": "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?crop=entropy&cs=srgb&fm=jpg&w=1200&q=80",
+    "published": true,
+    "id": "de96820a-7464-4f93-a4a1-d80380f79276",
+    "created_at": "2026-07-31 03:57:44.592000"
+  }
+]
