@@ -239,7 +239,7 @@ async def admin_login(req: LoginRequest, response: Response, request: Request):
     token = create_token(req.username)
     response.set_cookie(
         key=COOKIE_NAME, value=token, max_age=COOKIE_MAX_AGE,
-        httponly=True, secure=True, samesite="lax", path="/",
+        httponly=True, secure=True, samesite="none", path="/",
     )
     await audit_log("admin.login_success", actor=req.username, request=request, details={"two_factor": two_factor_enabled})
     return LoginResponse(token=token, username=req.username, two_factor_enabled=two_factor_enabled)
